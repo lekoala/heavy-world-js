@@ -64,7 +64,7 @@ The contract-equivalence probe establishes what several validation approaches ac
 - Valibot strict schemas with exact optional keys;
 - ArkType schemas with undeclared-key rejection.
 
-The probe deliberately performs no timing measurement. Its first result is semantic: similar acceptance behavior can hide different string-length semantics and copy-versus-original object-graph guarantees, and TypeScript types alone provide no runtime proof.
+The probe deliberately performs no timing measurement. Cases are classified as JSON-representable or JavaScript-object-only because a divergence may be reachable at an internal object boundary but unreachable immediately after `JSON.parse()`. Its first result is semantic: similar acceptance behavior can hide different string-length semantics and copy-versus-original object-graph guarantees, and TypeScript types alone provide no runtime proof.
 
 ## Commands
 

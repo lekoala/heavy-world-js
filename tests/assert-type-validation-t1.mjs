@@ -13,6 +13,15 @@ assert.equal(artifact.corpus.length, 32);
 assert.equal(artifact.corpus.filter((entry) => entry.expectedAccepted).length, 5);
 assert.equal(artifact.corpus.filter((entry) => !entry.expectedAccepted).length, 27);
 const positiveCaseIds = artifact.corpus.filter((entry) => entry.expectedAccepted).map((entry) => entry.id);
+assert.equal(artifact.corpus.filter((entry) => entry.inputDomain === 'json').length, 30);
+assert.deepEqual(
+  artifact.corpus.filter((entry) => entry.inputDomain === 'javascript-object').map((entry) => entry.id),
+  ['invalid-coupon-undefined-present', 'invalid-note-undefined-present'],
+);
+for (const entry of artifact.corpus) {
+  assert(entry.inputDomain === 'json' || entry.inputDomain === 'javascript-object', `${entry.id}: invalid input domain`);
+}
+
 
 const expectedValidatorIds = [
   'typescript-control',
@@ -46,6 +55,7 @@ for (const validatorId of expectedValidatorIds) {
     `${validatorId}: accepted output differs from input`,
   );
   for (const entry of validatorResult.cases) {
+    assert(entry.inputDomain === 'json' || entry.inputDomain === 'javascript-object', `${validatorId}/${entry.caseId}: missing input domain`);
     assert.equal(typeof entry.inputDigest, 'string');
     assert.equal(entry.inputDigest.length, 64);
     if (entry.accepted) {

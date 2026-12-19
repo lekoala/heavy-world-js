@@ -2,7 +2,7 @@
   "experiment": "type-validation-economics",
   "probe": "t1-contract-equivalence",
   "evidenceLevel": 1,
-  "generatedAt": "2026-12-19T18:07:54.627Z",
+  "generatedAt": "2026-12-19T20:00:24.416Z",
   "platform": {
     "arch": "x64",
     "platform": "linux",
@@ -54,6 +54,7 @@
         "optional-absent"
       ],
       "expectedAccepted": true,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -65,6 +66,7 @@
         "multiple-items"
       ],
       "expectedAccepted": true,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"Leave at reception\",\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -74,6 +76,7 @@
         "nullability"
       ],
       "expectedAccepted": true,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"coupon\":null,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -83,6 +86,7 @@
         "string-length-boundary"
       ],
       "expectedAccepted": true,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -92,6 +96,7 @@
         "malformed-input"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "null"
     },
     {
@@ -101,6 +106,7 @@
         "malformed-input"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "array:[]"
     },
     {
@@ -110,6 +116,7 @@
         "malformed-input"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "string:\"ORD-000042\""
     },
     {
@@ -119,6 +126,7 @@
         "missing-property"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}]}"
     },
     {
@@ -129,6 +137,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -139,6 +148,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -149,6 +159,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -159,6 +170,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -168,6 +180,7 @@
         "unknown-property"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\",\"unexpected\":boolean:true}"
     },
     {
@@ -178,6 +191,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\",\"nickname\":string:\"buyer\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -188,6 +202,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"discount\":number:100,\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -197,6 +212,7 @@
         "string-constraint"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORDER-42\"}"
     },
     {
@@ -207,6 +223,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"not-an-email\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -217,6 +234,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"sku-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -228,6 +246,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":string:\"42\",\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -238,6 +257,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42.5,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -248,6 +268,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:17,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -258,6 +279,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:0,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -269,6 +291,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":string:\"2\",\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -279,6 +302,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:-1}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -289,6 +313,7 @@
         "nested-structure"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":string:\"true\",\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -298,6 +323,7 @@
         "array-constraint"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -308,6 +334,7 @@
         "nullability"
       ],
       "expectedAccepted": false,
+      "inputDomain": "javascript-object",
       "inputCanonical": "object:{\"coupon\":undefined,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -317,6 +344,7 @@
         "exact-optional-key"
       ],
       "expectedAccepted": false,
+      "inputDomain": "javascript-object",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":undefined,\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -327,6 +355,7 @@
         "coercion-control"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"coupon\":number:42,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -337,6 +366,7 @@
         "unicode-length-semantics"
       ],
       "expectedAccepted": true,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -347,6 +377,7 @@
         "unicode-length-semantics"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}"
     },
     {
@@ -356,6 +387,7 @@
         "string-length-boundary"
       ],
       "expectedAccepted": false,
+      "inputDomain": "json",
       "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}"
     }
   ],
@@ -477,6 +509,7 @@
             "optional-absent"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7f963ddbe9b23aef202fb4a0bcf16ba51096ef19ae95353b4917ee1fcd9238e7",
           "accepted": true,
@@ -508,6 +541,7 @@
             "multiple-items"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"Leave at reception\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7fefe75829f204f9cd13cd1111d268eb7be61f9581537872b57a0ac91fdc0684",
           "accepted": true,
@@ -537,6 +571,7 @@
             "nullability"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":null,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4da392632a82af401565e5b76bb808f1e72877a3a224d0d86ea6d1d1ba5cf300",
           "accepted": true,
@@ -566,6 +601,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4138ef2f66cf349dc1e431883a5f3edf97e3a06b1dc8f4e0d1fc42ac92169728",
           "accepted": true,
@@ -595,6 +631,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "null",
           "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
           "accepted": true,
@@ -624,6 +661,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "array:[]",
           "inputDigest": "9231272fdbf2a6e99b038d03cec1f6cd3197afb4edb320706103002888d74d6a",
           "accepted": true,
@@ -653,6 +691,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "string:\"ORD-000042\"",
           "inputDigest": "92e312c0a32fdaadcb995f0d105abe7b95fcbb5eff430e4947a9be5573830f8c",
           "accepted": true,
@@ -682,6 +721,7 @@
             "missing-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}]}",
           "inputDigest": "33a9d77e9ceb139290ea92b2464370319ed1e37b9aa997eee5609c4a2f910410",
           "accepted": true,
@@ -712,6 +752,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7df6885fe6ca67fc3046451448b0f38161dfa1bbdbaa65dabd0ee297d5e6385c",
           "accepted": true,
@@ -742,6 +783,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "b07d888fa832ee27a54a47014a156a8fdacb960d6283b8c8e214ad9435b0b5f7",
           "accepted": true,
@@ -772,6 +814,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "49170fbde07cb2243560aa56c2660bcd7b5072659d93d80c055efae52f89600c",
           "accepted": true,
@@ -802,6 +845,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "84233f0e0b445a81d6d6655274be1348b38c4a809e4b955451e8e35bc1510964",
           "accepted": true,
@@ -831,6 +875,7 @@
             "unknown-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\",\"unexpected\":boolean:true}",
           "inputDigest": "3f50265cd29ae43b3a2073f2ebe78e5f263a1ea4f62ba1fa3ecd72df63be4acd",
           "accepted": true,
@@ -861,6 +906,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\",\"nickname\":string:\"buyer\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "44be4be94cc4c64f26b863d21568227a56aaa6f2f2e691e780118a9c4892327e",
           "accepted": true,
@@ -891,6 +937,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"discount\":number:100,\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "9e84579f9f6b69c643658247954f3a1cd36fce277719fbe48e21427d7f567cb1",
           "accepted": true,
@@ -920,6 +967,7 @@
             "string-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORDER-42\"}",
           "inputDigest": "156aa2d2a2ebe6f07bfc0068ec3d9c7a51fa0ceb83de02a28074c12f65401c7b",
           "accepted": true,
@@ -950,6 +998,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"not-an-email\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "401d488bb0b470426cc315e8b255bb455d45a80e0e1641ee5acdaebd5d60bcc1",
           "accepted": true,
@@ -980,6 +1029,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"sku-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "79642db4cba334e9770131634995f2c4e328f4c75766088a34adc9692e29496b",
           "accepted": true,
@@ -1011,6 +1061,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":string:\"42\",\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "eac91ba86fcb696539509aef2bf5905d66558ae45e180d68696f7f366c78f235",
           "accepted": true,
@@ -1041,6 +1092,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42.5,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "a0bc6fd5d5e3f5a927b4a899e7eade4889969695365e915b064beacfff9db955",
           "accepted": true,
@@ -1071,6 +1123,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:17,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7199bdb06353f0b9905b9496b3090b3048015876570cc17cab72bd91f752f4f0",
           "accepted": true,
@@ -1101,6 +1154,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:0,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "ff1e7caed48e77d5f1f412b0cdd9dd3c7f149c02089ceafa22124f78236ffd97",
           "accepted": true,
@@ -1132,6 +1186,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":string:\"2\",\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "6c842aa06336a3c42737425cb528be3cfb32ee6786d44d7c10160cd9d700e55e",
           "accepted": true,
@@ -1162,6 +1217,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:-1}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "829b2caf0dfc8bdaa8b1b427503f9bcdf74324323819bbf1fcf282320655dba8",
           "accepted": true,
@@ -1192,6 +1248,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":string:\"true\",\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3cf4f758c3c286c7a1d64caa42a018b7173052dd5140bf1db104f2a6d3ed68c9",
           "accepted": true,
@@ -1221,6 +1278,7 @@
             "array-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "126f5a45a33535ac9ae267fd659d35359a313b1c9d2a17fc6e9a6142765464af",
           "accepted": true,
@@ -1251,6 +1309,7 @@
             "nullability"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"coupon\":undefined,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "68629ea35a553e055f50d4e09799cccb47ac535b376fd967bb1fcbd05f44b19c",
           "accepted": true,
@@ -1280,6 +1339,7 @@
             "exact-optional-key"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":undefined,\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "06b97737a586992ab8cf52bf56f3b936f065a07fab1c7c7f963bd6ddcd629617",
           "accepted": true,
@@ -1310,6 +1370,7 @@
             "coercion-control"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":number:42,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "10525c81969962027410b1ca1c166afcec470fd43f1857225a3467df312fb750",
           "accepted": true,
@@ -1340,6 +1401,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "8c22ecd04f89f85d589ecc3c573f3d50200e4c6f04a7f116b94196cd34f334f6",
           "accepted": true,
@@ -1370,6 +1432,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3f99eab560f1dc59deee5439062b5340191e15862745357b3fa17a02e47e719d",
           "accepted": true,
@@ -1399,6 +1462,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "5e060d46a5ff8e08e8ce4076419d5db688f535f0123ee96f9b2d2ea8273ef924",
           "accepted": true,
@@ -1516,6 +1580,7 @@
             "optional-absent"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7f963ddbe9b23aef202fb4a0bcf16ba51096ef19ae95353b4917ee1fcd9238e7",
           "accepted": true,
@@ -1547,6 +1612,7 @@
             "multiple-items"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"Leave at reception\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7fefe75829f204f9cd13cd1111d268eb7be61f9581537872b57a0ac91fdc0684",
           "accepted": true,
@@ -1576,6 +1642,7 @@
             "nullability"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":null,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4da392632a82af401565e5b76bb808f1e72877a3a224d0d86ea6d1d1ba5cf300",
           "accepted": true,
@@ -1605,6 +1672,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4138ef2f66cf349dc1e431883a5f3edf97e3a06b1dc8f4e0d1fc42ac92169728",
           "accepted": true,
@@ -1634,6 +1702,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "null",
           "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
           "accepted": false,
@@ -1660,6 +1729,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "array:[]",
           "inputDigest": "9231272fdbf2a6e99b038d03cec1f6cd3197afb4edb320706103002888d74d6a",
           "accepted": false,
@@ -1686,6 +1756,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "string:\"ORD-000042\"",
           "inputDigest": "92e312c0a32fdaadcb995f0d105abe7b95fcbb5eff430e4947a9be5573830f8c",
           "accepted": false,
@@ -1712,6 +1783,7 @@
             "missing-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}]}",
           "inputDigest": "33a9d77e9ceb139290ea92b2464370319ed1e37b9aa997eee5609c4a2f910410",
           "accepted": false,
@@ -1744,6 +1816,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7df6885fe6ca67fc3046451448b0f38161dfa1bbdbaa65dabd0ee297d5e6385c",
           "accepted": false,
@@ -1776,6 +1849,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "b07d888fa832ee27a54a47014a156a8fdacb960d6283b8c8e214ad9435b0b5f7",
           "accepted": false,
@@ -1808,6 +1882,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "49170fbde07cb2243560aa56c2660bcd7b5072659d93d80c055efae52f89600c",
           "accepted": false,
@@ -1840,6 +1915,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "84233f0e0b445a81d6d6655274be1348b38c4a809e4b955451e8e35bc1510964",
           "accepted": false,
@@ -1871,6 +1947,7 @@
             "unknown-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\",\"unexpected\":boolean:true}",
           "inputDigest": "3f50265cd29ae43b3a2073f2ebe78e5f263a1ea4f62ba1fa3ecd72df63be4acd",
           "accepted": false,
@@ -1898,6 +1975,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\",\"nickname\":string:\"buyer\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "44be4be94cc4c64f26b863d21568227a56aaa6f2f2e691e780118a9c4892327e",
           "accepted": false,
@@ -1925,6 +2003,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"discount\":number:100,\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "9e84579f9f6b69c643658247954f3a1cd36fce277719fbe48e21427d7f567cb1",
           "accepted": false,
@@ -1951,6 +2030,7 @@
             "string-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORDER-42\"}",
           "inputDigest": "156aa2d2a2ebe6f07bfc0068ec3d9c7a51fa0ceb83de02a28074c12f65401c7b",
           "accepted": false,
@@ -1978,6 +2058,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"not-an-email\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "401d488bb0b470426cc315e8b255bb455d45a80e0e1641ee5acdaebd5d60bcc1",
           "accepted": false,
@@ -2005,6 +2086,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"sku-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "79642db4cba334e9770131634995f2c4e328f4c75766088a34adc9692e29496b",
           "accepted": false,
@@ -2033,6 +2115,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":string:\"42\",\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "eac91ba86fcb696539509aef2bf5905d66558ae45e180d68696f7f366c78f235",
           "accepted": false,
@@ -2060,6 +2143,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42.5,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "a0bc6fd5d5e3f5a927b4a899e7eade4889969695365e915b064beacfff9db955",
           "accepted": false,
@@ -2087,6 +2171,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:17,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7199bdb06353f0b9905b9496b3090b3048015876570cc17cab72bd91f752f4f0",
           "accepted": false,
@@ -2114,6 +2199,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:0,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "ff1e7caed48e77d5f1f412b0cdd9dd3c7f149c02089ceafa22124f78236ffd97",
           "accepted": false,
@@ -2142,6 +2228,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":string:\"2\",\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "6c842aa06336a3c42737425cb528be3cfb32ee6786d44d7c10160cd9d700e55e",
           "accepted": false,
@@ -2169,6 +2256,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:-1}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "829b2caf0dfc8bdaa8b1b427503f9bcdf74324323819bbf1fcf282320655dba8",
           "accepted": false,
@@ -2196,6 +2284,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":string:\"true\",\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3cf4f758c3c286c7a1d64caa42a018b7173052dd5140bf1db104f2a6d3ed68c9",
           "accepted": false,
@@ -2222,6 +2311,7 @@
             "array-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "126f5a45a33535ac9ae267fd659d35359a313b1c9d2a17fc6e9a6142765464af",
           "accepted": false,
@@ -2249,6 +2339,7 @@
             "nullability"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"coupon\":undefined,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "68629ea35a553e055f50d4e09799cccb47ac535b376fd967bb1fcbd05f44b19c",
           "accepted": true,
@@ -2278,6 +2369,7 @@
             "exact-optional-key"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":undefined,\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "06b97737a586992ab8cf52bf56f3b936f065a07fab1c7c7f963bd6ddcd629617",
           "accepted": true,
@@ -2308,6 +2400,7 @@
             "coercion-control"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":number:42,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "10525c81969962027410b1ca1c166afcec470fd43f1857225a3467df312fb750",
           "accepted": false,
@@ -2335,6 +2428,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "8c22ecd04f89f85d589ecc3c573f3d50200e4c6f04a7f116b94196cd34f334f6",
           "accepted": true,
@@ -2365,6 +2459,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3f99eab560f1dc59deee5439062b5340191e15862745357b3fa17a02e47e719d",
           "accepted": false,
@@ -2391,6 +2486,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "5e060d46a5ff8e08e8ce4076419d5db688f535f0123ee96f9b2d2ea8273ef924",
           "accepted": false,
@@ -2504,6 +2600,7 @@
             "optional-absent"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7f963ddbe9b23aef202fb4a0bcf16ba51096ef19ae95353b4917ee1fcd9238e7",
           "accepted": true,
@@ -2535,6 +2632,7 @@
             "multiple-items"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"Leave at reception\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7fefe75829f204f9cd13cd1111d268eb7be61f9581537872b57a0ac91fdc0684",
           "accepted": true,
@@ -2564,6 +2662,7 @@
             "nullability"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":null,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4da392632a82af401565e5b76bb808f1e72877a3a224d0d86ea6d1d1ba5cf300",
           "accepted": true,
@@ -2593,6 +2692,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4138ef2f66cf349dc1e431883a5f3edf97e3a06b1dc8f4e0d1fc42ac92169728",
           "accepted": true,
@@ -2622,6 +2722,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "null",
           "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
           "accepted": false,
@@ -2648,6 +2749,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "array:[]",
           "inputDigest": "9231272fdbf2a6e99b038d03cec1f6cd3197afb4edb320706103002888d74d6a",
           "accepted": false,
@@ -2674,6 +2776,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "string:\"ORD-000042\"",
           "inputDigest": "92e312c0a32fdaadcb995f0d105abe7b95fcbb5eff430e4947a9be5573830f8c",
           "accepted": false,
@@ -2700,6 +2803,7 @@
             "missing-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}]}",
           "inputDigest": "33a9d77e9ceb139290ea92b2464370319ed1e37b9aa997eee5609c4a2f910410",
           "accepted": false,
@@ -2727,6 +2831,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7df6885fe6ca67fc3046451448b0f38161dfa1bbdbaa65dabd0ee297d5e6385c",
           "accepted": false,
@@ -2754,6 +2859,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "b07d888fa832ee27a54a47014a156a8fdacb960d6283b8c8e214ad9435b0b5f7",
           "accepted": false,
@@ -2781,6 +2887,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "49170fbde07cb2243560aa56c2660bcd7b5072659d93d80c055efae52f89600c",
           "accepted": false,
@@ -2808,6 +2915,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "84233f0e0b445a81d6d6655274be1348b38c4a809e4b955451e8e35bc1510964",
           "accepted": false,
@@ -2834,6 +2942,7 @@
             "unknown-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\",\"unexpected\":boolean:true}",
           "inputDigest": "3f50265cd29ae43b3a2073f2ebe78e5f263a1ea4f62ba1fa3ecd72df63be4acd",
           "accepted": false,
@@ -2861,6 +2970,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\",\"nickname\":string:\"buyer\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "44be4be94cc4c64f26b863d21568227a56aaa6f2f2e691e780118a9c4892327e",
           "accepted": false,
@@ -2888,6 +2998,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"discount\":number:100,\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "9e84579f9f6b69c643658247954f3a1cd36fce277719fbe48e21427d7f567cb1",
           "accepted": false,
@@ -2914,6 +3025,7 @@
             "string-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORDER-42\"}",
           "inputDigest": "156aa2d2a2ebe6f07bfc0068ec3d9c7a51fa0ceb83de02a28074c12f65401c7b",
           "accepted": false,
@@ -2941,6 +3053,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"not-an-email\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "401d488bb0b470426cc315e8b255bb455d45a80e0e1641ee5acdaebd5d60bcc1",
           "accepted": false,
@@ -2968,6 +3081,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"sku-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "79642db4cba334e9770131634995f2c4e328f4c75766088a34adc9692e29496b",
           "accepted": false,
@@ -2996,6 +3110,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":string:\"42\",\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "eac91ba86fcb696539509aef2bf5905d66558ae45e180d68696f7f366c78f235",
           "accepted": false,
@@ -3023,6 +3138,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42.5,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "a0bc6fd5d5e3f5a927b4a899e7eade4889969695365e915b064beacfff9db955",
           "accepted": false,
@@ -3050,6 +3166,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:17,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7199bdb06353f0b9905b9496b3090b3048015876570cc17cab72bd91f752f4f0",
           "accepted": false,
@@ -3077,6 +3194,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:0,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "ff1e7caed48e77d5f1f412b0cdd9dd3c7f149c02089ceafa22124f78236ffd97",
           "accepted": false,
@@ -3105,6 +3223,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":string:\"2\",\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "6c842aa06336a3c42737425cb528be3cfb32ee6786d44d7c10160cd9d700e55e",
           "accepted": false,
@@ -3132,6 +3251,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:-1}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "829b2caf0dfc8bdaa8b1b427503f9bcdf74324323819bbf1fcf282320655dba8",
           "accepted": false,
@@ -3159,6 +3279,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":string:\"true\",\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3cf4f758c3c286c7a1d64caa42a018b7173052dd5140bf1db104f2a6d3ed68c9",
           "accepted": false,
@@ -3185,6 +3306,7 @@
             "array-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "126f5a45a33535ac9ae267fd659d35359a313b1c9d2a17fc6e9a6142765464af",
           "accepted": false,
@@ -3212,6 +3334,7 @@
             "nullability"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"coupon\":undefined,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "68629ea35a553e055f50d4e09799cccb47ac535b376fd967bb1fcbd05f44b19c",
           "accepted": false,
@@ -3248,6 +3371,7 @@
             "exact-optional-key"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":undefined,\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "06b97737a586992ab8cf52bf56f3b936f065a07fab1c7c7f963bd6ddcd629617",
           "accepted": false,
@@ -3275,6 +3399,7 @@
             "coercion-control"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":number:42,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "10525c81969962027410b1ca1c166afcec470fd43f1857225a3467df312fb750",
           "accepted": false,
@@ -3312,6 +3437,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "8c22ecd04f89f85d589ecc3c573f3d50200e4c6f04a7f116b94196cd34f334f6",
           "accepted": true,
@@ -3342,6 +3468,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3f99eab560f1dc59deee5439062b5340191e15862745357b3fa17a02e47e719d",
           "accepted": true,
@@ -3371,6 +3498,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "5e060d46a5ff8e08e8ce4076419d5db688f535f0123ee96f9b2d2ea8273ef924",
           "accepted": false,
@@ -3482,6 +3610,7 @@
             "optional-absent"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7f963ddbe9b23aef202fb4a0bcf16ba51096ef19ae95353b4917ee1fcd9238e7",
           "accepted": true,
@@ -3513,6 +3642,7 @@
             "multiple-items"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"Leave at reception\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7fefe75829f204f9cd13cd1111d268eb7be61f9581537872b57a0ac91fdc0684",
           "accepted": true,
@@ -3542,6 +3672,7 @@
             "nullability"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":null,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4da392632a82af401565e5b76bb808f1e72877a3a224d0d86ea6d1d1ba5cf300",
           "accepted": true,
@@ -3571,6 +3702,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4138ef2f66cf349dc1e431883a5f3edf97e3a06b1dc8f4e0d1fc42ac92169728",
           "accepted": true,
@@ -3600,6 +3732,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "null",
           "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
           "accepted": false,
@@ -3626,6 +3759,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "array:[]",
           "inputDigest": "9231272fdbf2a6e99b038d03cec1f6cd3197afb4edb320706103002888d74d6a",
           "accepted": false,
@@ -3662,6 +3796,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "string:\"ORD-000042\"",
           "inputDigest": "92e312c0a32fdaadcb995f0d105abe7b95fcbb5eff430e4947a9be5573830f8c",
           "accepted": false,
@@ -3688,6 +3823,7 @@
             "missing-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}]}",
           "inputDigest": "33a9d77e9ceb139290ea92b2464370319ed1e37b9aa997eee5609c4a2f910410",
           "accepted": false,
@@ -3715,6 +3851,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7df6885fe6ca67fc3046451448b0f38161dfa1bbdbaa65dabd0ee297d5e6385c",
           "accepted": false,
@@ -3742,6 +3879,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "b07d888fa832ee27a54a47014a156a8fdacb960d6283b8c8e214ad9435b0b5f7",
           "accepted": false,
@@ -3769,6 +3907,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "49170fbde07cb2243560aa56c2660bcd7b5072659d93d80c055efae52f89600c",
           "accepted": false,
@@ -3796,6 +3935,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "84233f0e0b445a81d6d6655274be1348b38c4a809e4b955451e8e35bc1510964",
           "accepted": false,
@@ -3822,6 +3962,7 @@
             "unknown-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\",\"unexpected\":boolean:true}",
           "inputDigest": "3f50265cd29ae43b3a2073f2ebe78e5f263a1ea4f62ba1fa3ecd72df63be4acd",
           "accepted": false,
@@ -3849,6 +3990,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\",\"nickname\":string:\"buyer\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "44be4be94cc4c64f26b863d21568227a56aaa6f2f2e691e780118a9c4892327e",
           "accepted": false,
@@ -3876,6 +4018,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"discount\":number:100,\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "9e84579f9f6b69c643658247954f3a1cd36fce277719fbe48e21427d7f567cb1",
           "accepted": false,
@@ -3902,6 +4045,7 @@
             "string-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORDER-42\"}",
           "inputDigest": "156aa2d2a2ebe6f07bfc0068ec3d9c7a51fa0ceb83de02a28074c12f65401c7b",
           "accepted": false,
@@ -3929,6 +4073,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"not-an-email\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "401d488bb0b470426cc315e8b255bb455d45a80e0e1641ee5acdaebd5d60bcc1",
           "accepted": false,
@@ -3956,6 +4101,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"sku-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "79642db4cba334e9770131634995f2c4e328f4c75766088a34adc9692e29496b",
           "accepted": false,
@@ -3984,6 +4130,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":string:\"42\",\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "eac91ba86fcb696539509aef2bf5905d66558ae45e180d68696f7f366c78f235",
           "accepted": false,
@@ -4011,6 +4158,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42.5,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "a0bc6fd5d5e3f5a927b4a899e7eade4889969695365e915b064beacfff9db955",
           "accepted": false,
@@ -4038,6 +4186,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:17,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7199bdb06353f0b9905b9496b3090b3048015876570cc17cab72bd91f752f4f0",
           "accepted": false,
@@ -4065,6 +4214,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:0,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "ff1e7caed48e77d5f1f412b0cdd9dd3c7f149c02089ceafa22124f78236ffd97",
           "accepted": false,
@@ -4093,6 +4243,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":string:\"2\",\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "6c842aa06336a3c42737425cb528be3cfb32ee6786d44d7c10160cd9d700e55e",
           "accepted": false,
@@ -4120,6 +4271,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:-1}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "829b2caf0dfc8bdaa8b1b427503f9bcdf74324323819bbf1fcf282320655dba8",
           "accepted": false,
@@ -4147,6 +4299,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":string:\"true\",\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3cf4f758c3c286c7a1d64caa42a018b7173052dd5140bf1db104f2a6d3ed68c9",
           "accepted": false,
@@ -4173,6 +4326,7 @@
             "array-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "126f5a45a33535ac9ae267fd659d35359a313b1c9d2a17fc6e9a6142765464af",
           "accepted": false,
@@ -4200,6 +4354,7 @@
             "nullability"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"coupon\":undefined,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "68629ea35a553e055f50d4e09799cccb47ac535b376fd967bb1fcbd05f44b19c",
           "accepted": false,
@@ -4236,6 +4391,7 @@
             "exact-optional-key"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":undefined,\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "06b97737a586992ab8cf52bf56f3b936f065a07fab1c7c7f963bd6ddcd629617",
           "accepted": false,
@@ -4263,6 +4419,7 @@
             "coercion-control"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":number:42,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "10525c81969962027410b1ca1c166afcec470fd43f1857225a3467df312fb750",
           "accepted": false,
@@ -4300,6 +4457,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "8c22ecd04f89f85d589ecc3c573f3d50200e4c6f04a7f116b94196cd34f334f6",
           "accepted": true,
@@ -4330,6 +4488,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3f99eab560f1dc59deee5439062b5340191e15862745357b3fa17a02e47e719d",
           "accepted": false,
@@ -4356,6 +4515,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "5e060d46a5ff8e08e8ce4076419d5db688f535f0123ee96f9b2d2ea8273ef924",
           "accepted": false,
@@ -4467,6 +4627,7 @@
             "optional-absent"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7f963ddbe9b23aef202fb4a0bcf16ba51096ef19ae95353b4917ee1fcd9238e7",
           "accepted": true,
@@ -4498,6 +4659,7 @@
             "multiple-items"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"Leave at reception\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7fefe75829f204f9cd13cd1111d268eb7be61f9581537872b57a0ac91fdc0684",
           "accepted": true,
@@ -4527,6 +4689,7 @@
             "nullability"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":null,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4da392632a82af401565e5b76bb808f1e72877a3a224d0d86ea6d1d1ba5cf300",
           "accepted": true,
@@ -4556,6 +4719,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "4138ef2f66cf349dc1e431883a5f3edf97e3a06b1dc8f4e0d1fc42ac92169728",
           "accepted": true,
@@ -4585,6 +4749,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "null",
           "inputDigest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
           "accepted": false,
@@ -4611,6 +4776,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "array:[]",
           "inputDigest": "9231272fdbf2a6e99b038d03cec1f6cd3197afb4edb320706103002888d74d6a",
           "accepted": false,
@@ -4647,6 +4813,7 @@
             "malformed-input"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "string:\"ORD-000042\"",
           "inputDigest": "92e312c0a32fdaadcb995f0d105abe7b95fcbb5eff430e4947a9be5573830f8c",
           "accepted": false,
@@ -4673,6 +4840,7 @@
             "missing-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}]}",
           "inputDigest": "33a9d77e9ceb139290ea92b2464370319ed1e37b9aa997eee5609c4a2f910410",
           "accepted": false,
@@ -4700,6 +4868,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7df6885fe6ca67fc3046451448b0f38161dfa1bbdbaa65dabd0ee297d5e6385c",
           "accepted": false,
@@ -4727,6 +4896,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "b07d888fa832ee27a54a47014a156a8fdacb960d6283b8c8e214ad9435b0b5f7",
           "accepted": false,
@@ -4754,6 +4924,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "49170fbde07cb2243560aa56c2660bcd7b5072659d93d80c055efae52f89600c",
           "accepted": false,
@@ -4781,6 +4952,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "84233f0e0b445a81d6d6655274be1348b38c4a809e4b955451e8e35bc1510964",
           "accepted": false,
@@ -4807,6 +4979,7 @@
             "unknown-property"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\",\"unexpected\":boolean:true}",
           "inputDigest": "3f50265cd29ae43b3a2073f2ebe78e5f263a1ea4f62ba1fa3ecd72df63be4acd",
           "accepted": false,
@@ -4834,6 +5007,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\",\"nickname\":string:\"buyer\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "44be4be94cc4c64f26b863d21568227a56aaa6f2f2e691e780118a9c4892327e",
           "accepted": false,
@@ -4861,6 +5035,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"discount\":number:100,\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "9e84579f9f6b69c643658247954f3a1cd36fce277719fbe48e21427d7f567cb1",
           "accepted": false,
@@ -4887,6 +5062,7 @@
             "string-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORDER-42\"}",
           "inputDigest": "156aa2d2a2ebe6f07bfc0068ec3d9c7a51fa0ceb83de02a28074c12f65401c7b",
           "accepted": false,
@@ -4914,6 +5090,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"not-an-email\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "401d488bb0b470426cc315e8b255bb455d45a80e0e1641ee5acdaebd5d60bcc1",
           "accepted": false,
@@ -4941,6 +5118,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"sku-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "79642db4cba334e9770131634995f2c4e328f4c75766088a34adc9692e29496b",
           "accepted": false,
@@ -4969,6 +5147,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":string:\"42\",\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "eac91ba86fcb696539509aef2bf5905d66558ae45e180d68696f7f366c78f235",
           "accepted": false,
@@ -4996,6 +5175,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42.5,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "a0bc6fd5d5e3f5a927b4a899e7eade4889969695365e915b064beacfff9db955",
           "accepted": false,
@@ -5023,6 +5203,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:17,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "7199bdb06353f0b9905b9496b3090b3048015876570cc17cab72bd91f752f4f0",
           "accepted": false,
@@ -5050,6 +5231,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:0,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "ff1e7caed48e77d5f1f412b0cdd9dd3c7f149c02089ceafa22124f78236ffd97",
           "accepted": false,
@@ -5078,6 +5260,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":string:\"2\",\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "6c842aa06336a3c42737425cb528be3cfb32ee6786d44d7c10160cd9d700e55e",
           "accepted": false,
@@ -5105,6 +5288,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:-1}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "829b2caf0dfc8bdaa8b1b427503f9bcdf74324323819bbf1fcf282320655dba8",
           "accepted": false,
@@ -5132,6 +5316,7 @@
             "nested-structure"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":string:\"true\",\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3cf4f758c3c286c7a1d64caa42a018b7173052dd5140bf1db104f2a6d3ed68c9",
           "accepted": false,
@@ -5158,6 +5343,7 @@
             "array-constraint"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "126f5a45a33535ac9ae267fd659d35359a313b1c9d2a17fc6e9a6142765464af",
           "accepted": false,
@@ -5185,6 +5371,7 @@
             "nullability"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"coupon\":undefined,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "68629ea35a553e055f50d4e09799cccb47ac535b376fd967bb1fcbd05f44b19c",
           "accepted": false,
@@ -5211,6 +5398,7 @@
             "exact-optional-key"
           ],
           "expectedAccepted": false,
+          "inputDomain": "javascript-object",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":undefined,\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "06b97737a586992ab8cf52bf56f3b936f065a07fab1c7c7f963bd6ddcd629617",
           "accepted": false,
@@ -5238,6 +5426,7 @@
             "coercion-control"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":number:42,\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "10525c81969962027410b1ca1c166afcec470fd43f1857225a3467df312fb750",
           "accepted": false,
@@ -5265,6 +5454,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": true,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "8c22ecd04f89f85d589ecc3c573f3d50200e4c6f04a7f116b94196cd34f334f6",
           "accepted": true,
@@ -5295,6 +5485,7 @@
             "unicode-length-semantics"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299}],\"note\":string:\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "3f99eab560f1dc59deee5439062b5340191e15862745357b3fa17a02e47e719d",
           "accepted": false,
@@ -5321,6 +5512,7 @@
             "string-length-boundary"
           ],
           "expectedAccepted": false,
+          "inputDomain": "json",
           "inputCanonical": "object:{\"coupon\":string:\"SPRING\",\"customer\":object:{\"age\":number:42,\"email\":string:\"buyer@example.test\"},\"items\":array:[object:{\"paid\":boolean:true,\"quantity\":number:2,\"sku\":string:\"SKU-01\",\"unitPriceMinor\":number:1299},object:{\"paid\":boolean:false,\"quantity\":number:1,\"sku\":string:\"SKU-02\",\"unitPriceMinor\":number:4999}],\"note\":string:\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"reference\":string:\"ORD-000042\"}",
           "inputDigest": "5e060d46a5ff8e08e8ce4076419d5db688f535f0123ee96f9b2d2ea8273ef924",
           "accepted": false,
@@ -5572,6 +5764,8 @@
     "performanceBenchmark": false,
     "reason": "T1 establishes contract equivalence before timing comparisons; no throughput or latency conclusion is drawn here",
     "errorCaptureLimitPerCase": 8,
-    "identityMeaning": "identity is measured as object-reference preservation and is not prescribed by the target contract"
+    "identityMeaning": "identity is measured as object-reference preservation and is not prescribed by the target contract",
+    "inputDomainMeaning": "json means the value is representable as JSON data; javascript-object means the corpus value relies on JavaScript-only semantics such as present undefined. JSON parsing also does not preserve shared object identity.",
+    "mutationDetection": "canonical before/after comparison on this acyclic corpus; prototype, property-descriptor and temporary restored mutations are outside the detector contract"
   }
 }

@@ -18,11 +18,14 @@ export interface OrderPayload {
   note?: string;
 }
 
+export type InputDomain = 'json' | 'javascript-object';
+
 export interface CorpusCase {
   id: string;
   category: 'positive' | 'negative';
   probes: string[];
   input: unknown;
+  inputDomain: InputDomain;
   expectedAccepted: boolean;
 }
 
@@ -112,7 +115,29 @@ function firstItemOf(value: Record<string, unknown>): Record<string, unknown> {
   return (value.items as unknown[])[0] as Record<string, unknown>;
 }
 
-export const corpusCases: CorpusCase[] = [
+type CorpusSeed = Omit<CorpusCase, 'inputDomain'>;
+
+function isJsonCompatible(value: unknown): boolean {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') {
+    return true;
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value);
+  }
+  if (Array.isArray(value)) {
+    return value.every((entry) => isJsonCompatible(entry));
+  }
+  if (typeof value === 'object' && value !== null) {
+    const prototype = Object.getPrototypeOf(value) as object | null;
+    if (prototype !== Object.prototype && prototype !== null) {
+      return false;
+    }
+    return Object.values(value).every((entry) => isJsonCompatible(entry));
+  }
+  return false;
+}
+
+const corpusSeeds: CorpusSeed[] = [
   {
     id: 'valid-minimal',
     category: 'positive',
@@ -378,3 +403,8 @@ export const corpusCases: CorpusCase[] = [
     expectedAccepted: false,
   },
 ];
+
+export const corpusCases: CorpusCase[] = corpusSeeds.map((seed) => ({
+  ...seed,
+  inputDomain: isJsonCompatible(seed.input) ? 'json' : 'javascript-object',
+}));

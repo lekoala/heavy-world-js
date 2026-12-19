@@ -46,6 +46,17 @@ The corpus contains 32 deterministic cases:
 
 The corpus is intentionally small enough to inspect case by case. Agreement on this corpus is evidence of equivalence **on this corpus**, not a proof of complete schema semantics.
 
+Each case is also classified by input domain:
+
+| Input situation | Representable as JSON data | Representable in a JavaScript object graph |
+|---|---:|---:|
+| absent property | yes | yes |
+| `coupon: null` | yes | yes |
+| `coupon: undefined` present | no | yes |
+| shared identity between two objects | no — `JSON.parse()` creates a tree, not the original graph | yes |
+
+Thirty cases are JSON-representable. The two present-`undefined` cases are JavaScript-object cases. This distinction matters at the boundary: a validator immediately after `request.json()` cannot receive a JSON document containing `undefined`, while the same validator applied to an internally constructed or transformed object can. The classification does not mean JSON input preserves object identity or aliases; it does not.
+
 ## Implementations
 
 | Implementation | Version | Role | Configuration |
@@ -64,7 +75,7 @@ Typia is not included in T1. Its generated validators require a build/transforma
 
 ### Acceptance and returned values
 
-| Implementation | Target agreement | False accepts | False rejects | Accepted output deeply equal to input | Input mutated |
+| Implementation | Target agreement | False accepts | False rejects | Accepted output deeply equal to input | Input mutation observed |
 |---|---:|---:|---:|---|---|
 | TypeScript control | 5/32 | 27 | 0 | yes | no |
 | TypeBox `Value.Check` | 30/32 | 2 | 0 | yes | no |
@@ -74,7 +85,7 @@ Typia is not included in T1. Its generated validators require a build/transforma
 
 The TypeScript control behaves as expected for a negative control: static annotations alone accept every malformed runtime input. Its 5/32 agreement is only the five positive cases.
 
-TypeBox diverges on exactly two cases: `coupon` or `note` present with the value `undefined`. `Type.Optional` treats those cases like absent optional keys in this configuration. This is not presented as a defect: JSON Schema semantics do not naturally model JavaScript's distinction between an absent property and a property present with `undefined`. It is nevertheless a real contract difference when the target does make that distinction.
+TypeBox diverges on exactly two cases: `coupon` or `note` present with the value `undefined`. Both are JavaScript-object-domain cases rather than JSON-representable inputs. `Type.Optional` treats those cases like absent optional keys in this configuration. This is not presented as a defect: JSON Schema semantics do not naturally model JavaScript's distinction between an absent property and a property present with `undefined`. It is nevertheless a real contract difference when the target does make that distinction, especially for internally constructed objects rather than data freshly produced by `JSON.parse()`.
 
 Zod diverges on one additional boundary case: 101 astral characters are 202 UTF-16 code units and therefore invalid under the target, but Zod 4.6.7 accepts them. The measured behavior is consistent with counting Unicode code points rather than UTF-16 code units; this probe does not inspect or assert Zod's implementation mechanism. Valibot and ArkType agree with the target on every corpus case. Whenever two runtime validators accepted the same case, their accepted output values were also deeply equal.
 
@@ -95,7 +106,7 @@ This is the central guarantee-propagation distinction found by T1. Even among va
 - TypeBox `Value.Check` only checks and therefore returns the original input reference;
 - ArkType preserves the original object graph for this non-transforming schema;
 - Zod and Valibot returned copies at every measured object level — root, customer, items array and first line item — in this corpus and these pinned versions;
-- none of the implementations froze the output object graph.
+- none of the implementations froze the measured levels of the output object graph.
 
 Similar validation verdicts therefore do **not** imply identical downstream aliasing, mutation-invalidation or memory behavior. Those consequences belong to T3, but T1 establishes that they exist before any timing measurement.
 
@@ -116,12 +127,13 @@ Therefore an implementation must not treat error count, exact path shape, code o
 ## Interpretation
 
 1. **Runtime contract equivalence must be established before performance comparison.** Otherwise a benchmark can compare validators with different unknown-key, optional-key, coercion, copying or diagnostic semantics.
-2. **Interface compatibility is not semantic equivalence.** This probe does not test Standard Schema directly, but the observed differences reinforce that a shared interface cannot be assumed to imply identical contract semantics.
-3. **The exact optional-key distinction is empirically important.** TypeBox's standard optional-property approximation differs from the explicit JavaScript target, while Zod `exactOptional`, Valibot `exactOptional` and ArkType optional keys express it in these configurations.
-4. **String length is part of the contract.** The target deliberately uses UTF-16 code units. Zod diverges on an astral-character boundary that the other strict validators classify according to the target. ASCII-only conformance cases would have hidden that difference. Grapheme-cluster semantics remain outside this probe.
-5. **Acceptance similarity can hide representation differences.** Copy-versus-original object identity differs even among validators that accept the valid positive cases. That difference is invisible if a probe compares only booleans or canonical JSON.
-6. **Validation does not establish immutability.** Every accepted output remained mutable. A successful validation says nothing by itself about later mutations of the value or aliases to it.
-7. **TypeScript types are not runtime proof.** The unsafe control accepts malformed input even when the desired static type is precise.
+2. **The entry boundary determines which divergences are reachable.** A JSON boundary cannot produce present-`undefined` object properties, while an internal JavaScript boundary can. T2/T3 scenarios must therefore state whether validation happens immediately after parsing or later in an object graph.
+3. **Interface compatibility is not semantic equivalence.** This probe does not test Standard Schema directly, but the observed differences reinforce that a shared interface cannot be assumed to imply identical contract semantics.
+4. **The exact optional-key distinction is empirically important.** TypeBox's standard optional-property approximation differs from the explicit JavaScript target, while Zod `exactOptional`, Valibot `exactOptional` and ArkType optional keys express it in these configurations.
+5. **String length is part of the contract.** The target deliberately uses UTF-16 code units. Zod diverges on an astral-character boundary that the other strict validators classify according to the target. ASCII-only conformance cases would have hidden that difference. Grapheme-cluster semantics remain outside this probe.
+6. **Acceptance similarity can hide representation differences.** Copy-versus-original object identity differs even among validators that accept the valid positive cases. That difference is invisible if a probe compares only booleans or canonical JSON.
+7. **Validation does not establish immutability.** No measured output level was frozen. A successful validation says nothing by itself about later mutations of the value or aliases to it. The mutation control is also limited: canonical comparison detects value changes in this acyclic corpus, not prototype changes, property-descriptor changes or temporary mutations restored before comparison.
+8. **TypeScript types are not runtime proof.** The unsafe control accepts malformed input even when the desired static type is precise.
 
 ## Validity perimeter and limitations
 
@@ -130,6 +142,9 @@ Therefore an implementation must not treat error count, exact path shape, code o
 - The schemas were written to approximate one strict target. Different application contracts may make other library defaults appropriate.
 - Error normalization captures top-level errors and a small amount of nested union detail; it is not a complete diagnostic model.
 - The target deliberately defines note length in UTF-16 code units so the corpus can expose implementation differences. Grapheme-cluster and normalization semantics are outside scope.
+- Input mutation is reported as "not observed in this corpus", not as a universal library guarantee. Canonical comparison does not detect prototype/descriptor mutations or temporary mutations that are restored.
+- Freezing is measured only at root, customer, items-array and first-item levels; it is not a proof of deep immutable structure.
+- The structural assertions intentionally pin characterization results for these exact versions. They are regression controls for the artifact, not permanent claims that changed future library behavior would be incorrect.
 - No performance, memory, schema-construction, startup or build cost is measured here.
 - Typia, TypeBox compilation strategies, ArkType precompilation and Bun application AOT are deliberately deferred to lifecycle work.
 
@@ -142,6 +157,6 @@ T2 should not time all implementations as if they were one undifferentiated matr
 - strict parsing/copying validation represented by Zod and Valibot, while preserving their measured Unicode-length difference;
 - non-transforming original-graph validation represented by ArkType in this corpus.
 
-Lifecycle measurements can then compare preparation, first validation, warm validation, memory and artifact cost within and across those classes without confusing semantic differences with performance differences.
+Lifecycle measurements can then compare preparation, first validation, warm validation, memory and artifact cost within and across those classes without confusing semantic differences with performance differences. T2 should distinguish idiomatic library performance from strategies that produce comparable downstream guarantees, including any explicit copy or normalization needed to make those guarantees comparable. It should also state whether the measured input is freshly parsed JSON or a JavaScript object graph.
 
 T3 should explicitly test mutation, aliasing and repeated downstream consumption. T1 already shows why that experiment is necessary: equal validation verdicts do not imply the same propagation guarantee.

@@ -70,6 +70,7 @@ const validatorResults = validators.map((validator) => {
       category: corpusCase.category,
       probes: corpusCase.probes,
       expectedAccepted: corpusCase.expectedAccepted,
+      inputDomain: corpusCase.inputDomain,
       inputCanonical: inputBeforeCanonical,
       inputDigest: sha256(inputBeforeCanonical),
       accepted: run.accepted,
@@ -176,6 +177,7 @@ const artifact = {
     category: entry.category,
     probes: entry.probes,
     expectedAccepted: entry.expectedAccepted,
+    inputDomain: entry.inputDomain,
     inputCanonical: canonicalize(entry.input),
   })),
   validatorResults,
@@ -185,6 +187,8 @@ const artifact = {
     reason: 'T1 establishes contract equivalence before timing comparisons; no throughput or latency conclusion is drawn here',
     errorCaptureLimitPerCase: 8,
     identityMeaning: 'identity is measured as object-reference preservation and is not prescribed by the target contract',
+    inputDomainMeaning: 'json means the value is representable as JSON data; javascript-object means the corpus value relies on JavaScript-only semantics such as present undefined. JSON parsing also does not preserve shared object identity.',
+    mutationDetection: 'canonical before/after comparison on this acyclic corpus; prototype, property-descriptor and temporary restored mutations are outside the detector contract',
   },
 };
 
