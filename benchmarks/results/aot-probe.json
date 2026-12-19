@@ -1,0 +1,4097 @@
+{
+  "experiment": "aot-runtime-shift",
+  "probe": "feasibility-v1",
+  "profile": {
+    "name": "full",
+    "cliRepetitions": 9,
+    "cliItemCount": 100000,
+    "coldRepetitions": 7,
+    "coldServerItemCount": 10,
+    "warmupRequests": 150,
+    "measuredRequests": 600,
+    "warmRepetitions": 5,
+    "concurrency": 12,
+    "serverItemCount": 20000
+  },
+  "generatedAt": "2026-12-19T16:53:34.748Z",
+  "platform": {
+    "platform": "linux",
+    "release": "6.8.0-1060-aws",
+    "arch": "x64",
+    "cpuCount": 8,
+    "cpuModel": "Intel(R) Xeon(R) Processor"
+  },
+  "toolchains": {
+    "node": {
+      "exitCode": 0,
+      "stdout": "v24.11.1",
+      "stderr": ""
+    },
+    "bun": {
+      "exitCode": 0,
+      "stdout": "1.5.0",
+      "stderr": ""
+    },
+    "bunRevision": {
+      "exitCode": 0,
+      "stdout": "1.5.0+9749a871a",
+      "stderr": ""
+    }
+  },
+  "methodology": {
+    "sharedBundle": "Node.js and Bun JIT execute the same minified JavaScript bundle built by bun build --target node.",
+    "aot": "The AOT cell executes standalone binaries built by bun compile --production from the TypeScript entrypoints.",
+    "httpServer": "All runtimes use the same node:http server, not Bun.serve().",
+    "typedWorkload": "The typed workload builds type-stable objects, aggregates integer fields and serializes a small canonical result. It is a favorable but explicit type-stability case, not a general prediction.",
+    "dynamicWorkload": "The dynamic workload parses serialized JSON and validates fields through unknown/record types before aggregation. The normalized workload performs the same validation but copies items into typed objects before aggregation. They are guarantee-propagation controls, not directly equivalent to the typed trusted-producer workload.",
+    "cliTiming": "A small C wait4 helper measures each CLI child for wall time, CPU and peak RSS; measured wall time starts immediately before forking the workload child. The dynamic CLI includes fixture object construction and serialization before parsing/validation.",
+    "coldHttpTiming": "Cold HTTP time starts immediately before spawning the server process and ends after the first complete typed /summary response body.",
+    "warmHttpTiming": "Warm HTTP throughput uses a Node.js fetch client against loopback with fixed concurrency after same-endpoint warmup. Typed, dynamic and normalized endpoints are measured in separate fresh-server windows; full-profile repetitions alternate cell order.",
+    "cpu": "Server CPU is derived from /proc/pid/stat utime+stime over each measured endpoint window and includes all threads of the server process. Harness CPU is process.cpuUsage() for the same window. CLI CPU is wait4 user+system CPU.",
+    "memory": "Peak RSS is Linux VmHWM where available; server peak RSS covers the warmup plus measured window of one freshly started endpoint server. CLI peak RSS is wait4 maximum resident set size."
+  },
+  "cli": {
+    "canonicalDigests": {
+      "typed": [
+        "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65"
+      ],
+      "dynamic": [
+        "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b"
+      ],
+      "normalized": [
+        "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358"
+      ]
+    },
+    "samples": [
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 49.171,
+        "systemCpuMs": 18.189,
+        "maxRssKiB": 74476,
+        "wallMs": 53.647
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 95.978,
+        "systemCpuMs": 47.271,
+        "maxRssKiB": 95128,
+        "wallMs": 118.247
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 187.114,
+        "systemCpuMs": 84.659,
+        "maxRssKiB": 122144,
+        "wallMs": 208.51
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 42.366,
+        "systemCpuMs": 9.854,
+        "maxRssKiB": 37632,
+        "wallMs": 35.857
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 80.17,
+        "systemCpuMs": 18.159,
+        "maxRssKiB": 60416,
+        "wallMs": 69.675
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 72.324,
+        "systemCpuMs": 30.879,
+        "maxRssKiB": 61824,
+        "wallMs": 73.126
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 9.792,
+        "systemCpuMs": 6.997,
+        "maxRssKiB": 29184,
+        "wallMs": 14.341
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 21.092,
+        "systemCpuMs": 22.361,
+        "maxRssKiB": 54144,
+        "wallMs": 38.648
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 0,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 22.786,
+        "systemCpuMs": 17.363,
+        "maxRssKiB": 54912,
+        "wallMs": 37.12
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 9.898,
+        "systemCpuMs": 3.959,
+        "maxRssKiB": 29056,
+        "wallMs": 11.86
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 17.013,
+        "systemCpuMs": 23.352,
+        "maxRssKiB": 51332,
+        "wallMs": 37.121
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 26.242,
+        "systemCpuMs": 21.44,
+        "maxRssKiB": 56452,
+        "wallMs": 41.787
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 32.428,
+        "systemCpuMs": 10.582,
+        "maxRssKiB": 37248,
+        "wallMs": 29.715
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 59.877,
+        "systemCpuMs": 23.349,
+        "maxRssKiB": 61312,
+        "wallMs": 54.149
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 58.36,
+        "systemCpuMs": 34.067,
+        "maxRssKiB": 61568,
+        "wallMs": 66.848
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 57.666,
+        "systemCpuMs": 29.859,
+        "maxRssKiB": 76220,
+        "wallMs": 76.042
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 150.454,
+        "systemCpuMs": 59.837,
+        "maxRssKiB": 95332,
+        "wallMs": 149.036
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 1,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 173.106,
+        "systemCpuMs": 63.871,
+        "maxRssKiB": 110208,
+        "wallMs": 188.667
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 69.733,
+        "systemCpuMs": 42.341,
+        "maxRssKiB": 74452,
+        "wallMs": 90.521
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 113.767,
+        "systemCpuMs": 40.859,
+        "maxRssKiB": 95236,
+        "wallMs": 125.72
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 128.505,
+        "systemCpuMs": 62.409,
+        "maxRssKiB": 121684,
+        "wallMs": 151.82
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 31.535,
+        "systemCpuMs": 10.581,
+        "maxRssKiB": 38144,
+        "wallMs": 24.407
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 63.768,
+        "systemCpuMs": 27.675,
+        "maxRssKiB": 61184,
+        "wallMs": 63.583
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 62.266,
+        "systemCpuMs": 32.62,
+        "maxRssKiB": 68608,
+        "wallMs": 60.53
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 10.094,
+        "systemCpuMs": 8.895,
+        "maxRssKiB": 29184,
+        "wallMs": 16.565
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 27.428,
+        "systemCpuMs": 16.273,
+        "maxRssKiB": 51588,
+        "wallMs": 37.752
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 2,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 26.855,
+        "systemCpuMs": 19.646,
+        "maxRssKiB": 54528,
+        "wallMs": 43.229
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 8.945,
+        "systemCpuMs": 5.757,
+        "maxRssKiB": 29184,
+        "wallMs": 12.571
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 22.914,
+        "systemCpuMs": 18.093,
+        "maxRssKiB": 51204,
+        "wallMs": 38.247
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 28.772,
+        "systemCpuMs": 17.338,
+        "maxRssKiB": 56580,
+        "wallMs": 40.875
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 24.834,
+        "systemCpuMs": 13.404,
+        "maxRssKiB": 38016,
+        "wallMs": 23.668
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 68.039,
+        "systemCpuMs": 24.308,
+        "maxRssKiB": 60416,
+        "wallMs": 67.567
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 60.023,
+        "systemCpuMs": 24.955,
+        "maxRssKiB": 61696,
+        "wallMs": 55.335
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 60.216,
+        "systemCpuMs": 34.045,
+        "maxRssKiB": 79276,
+        "wallMs": 74.016
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 126.995,
+        "systemCpuMs": 46.077,
+        "maxRssKiB": 95552,
+        "wallMs": 147.571
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 3,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 129.481,
+        "systemCpuMs": 44.657,
+        "maxRssKiB": 111572,
+        "wallMs": 146.858
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 60.161,
+        "systemCpuMs": 28.404,
+        "maxRssKiB": 79920,
+        "wallMs": 66.54
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 96.538,
+        "systemCpuMs": 50.498,
+        "maxRssKiB": 95752,
+        "wallMs": 124.273
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 130.538,
+        "systemCpuMs": 64.481,
+        "maxRssKiB": 120824,
+        "wallMs": 157.641
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 29.854,
+        "systemCpuMs": 10.174,
+        "maxRssKiB": 37760,
+        "wallMs": 23.969
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 60.196,
+        "systemCpuMs": 35.364,
+        "maxRssKiB": 61312,
+        "wallMs": 65.949
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 106.311,
+        "systemCpuMs": 25.434,
+        "maxRssKiB": 61568,
+        "wallMs": 98.316
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 7.214,
+        "systemCpuMs": 9.362,
+        "maxRssKiB": 29056,
+        "wallMs": 13.676
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 23.118,
+        "systemCpuMs": 19.141,
+        "maxRssKiB": 51652,
+        "wallMs": 37.989
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 4,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 21.763,
+        "systemCpuMs": 22.816,
+        "maxRssKiB": 52804,
+        "wallMs": 39.959
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 7.086,
+        "systemCpuMs": 7.033,
+        "maxRssKiB": 29056,
+        "wallMs": 12.2
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 40.1,
+        "systemCpuMs": 23.678,
+        "maxRssKiB": 54276,
+        "wallMs": 58.613
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 31.583,
+        "systemCpuMs": 13.806,
+        "maxRssKiB": 55812,
+        "wallMs": 40.478
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 24.08,
+        "systemCpuMs": 15.299,
+        "maxRssKiB": 37632,
+        "wallMs": 26.361
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 58.308,
+        "systemCpuMs": 28.082,
+        "maxRssKiB": 61184,
+        "wallMs": 57.814
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 85.69,
+        "systemCpuMs": 28.944,
+        "maxRssKiB": 61568,
+        "wallMs": 85.294
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 51.547,
+        "systemCpuMs": 23.826,
+        "maxRssKiB": 75148,
+        "wallMs": 57.751
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 111.41,
+        "systemCpuMs": 42.231,
+        "maxRssKiB": 95420,
+        "wallMs": 125.891
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 5,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 122.679,
+        "systemCpuMs": 51.923,
+        "maxRssKiB": 111528,
+        "wallMs": 145.926
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 49.565,
+        "systemCpuMs": 30.441,
+        "maxRssKiB": 79036,
+        "wallMs": 58.484
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 133.667,
+        "systemCpuMs": 50.002,
+        "maxRssKiB": 95696,
+        "wallMs": 159.954
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 116.481,
+        "systemCpuMs": 51.854,
+        "maxRssKiB": 110932,
+        "wallMs": 139.618
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 26.831,
+        "systemCpuMs": 16.348,
+        "maxRssKiB": 36992,
+        "wallMs": 28.661
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 72.703,
+        "systemCpuMs": 35.115,
+        "maxRssKiB": 60800,
+        "wallMs": 78.831
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 63.435,
+        "systemCpuMs": 25.116,
+        "maxRssKiB": 60800,
+        "wallMs": 58.457
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 8.895,
+        "systemCpuMs": 8.682,
+        "maxRssKiB": 29056,
+        "wallMs": 14.932
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 25.059,
+        "systemCpuMs": 22.107,
+        "maxRssKiB": 51332,
+        "wallMs": 44.222
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 6,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 46.614,
+        "systemCpuMs": 34.291,
+        "maxRssKiB": 55176,
+        "wallMs": 74.725
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 8.368,
+        "systemCpuMs": 6.276,
+        "maxRssKiB": 29056,
+        "wallMs": 12.332
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 26.606,
+        "systemCpuMs": 18.413,
+        "maxRssKiB": 51716,
+        "wallMs": 40.642
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 30.746,
+        "systemCpuMs": 31.22,
+        "maxRssKiB": 55428,
+        "wallMs": 54.021
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 26.121,
+        "systemCpuMs": 13.711,
+        "maxRssKiB": 37504,
+        "wallMs": 24.057
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 55.463,
+        "systemCpuMs": 27.506,
+        "maxRssKiB": 60544,
+        "wallMs": 57.69
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 57.903,
+        "systemCpuMs": 24.719,
+        "maxRssKiB": 61568,
+        "wallMs": 55.802
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 60.409,
+        "systemCpuMs": 26.942,
+        "maxRssKiB": 76448,
+        "wallMs": 61.683
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 101.869,
+        "systemCpuMs": 39.139,
+        "maxRssKiB": 95152,
+        "wallMs": 120.825
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 7,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 116.513,
+        "systemCpuMs": 53.538,
+        "maxRssKiB": 110648,
+        "wallMs": 138.287
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "typed",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 48.683,
+        "systemCpuMs": 22.058,
+        "maxRssKiB": 75456,
+        "wallMs": 54.279
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 100.94,
+        "systemCpuMs": 44.349,
+        "maxRssKiB": 95404,
+        "wallMs": 121.002
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 132.108,
+        "systemCpuMs": 59.422,
+        "maxRssKiB": 119960,
+        "wallMs": 155.813
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "typed",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 30.131,
+        "systemCpuMs": 9.796,
+        "maxRssKiB": 37760,
+        "wallMs": 24.546
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 76.7,
+        "systemCpuMs": 34.756,
+        "maxRssKiB": 61312,
+        "wallMs": 80.979
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 61.129,
+        "systemCpuMs": 29.636,
+        "maxRssKiB": 61952,
+        "wallMs": 60.765
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "typed",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 157,
+        "stdoutSha256": "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65",
+        "stderrTail": "",
+        "userCpuMs": 5.226,
+        "systemCpuMs": 10.453,
+        "maxRssKiB": 29056,
+        "wallMs": 13.273
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 159,
+        "stdoutSha256": "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b",
+        "stderrTail": "",
+        "userCpuMs": 19.304,
+        "systemCpuMs": 20.269,
+        "maxRssKiB": 51332,
+        "wallMs": 36.526
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 8,
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 162,
+        "stdoutSha256": "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358",
+        "stderrTail": "",
+        "userCpuMs": 34.306,
+        "systemCpuMs": 26.025,
+        "maxRssKiB": 56260,
+        "wallMs": 53.336
+      }
+    ],
+    "summary": {
+      "node-bundle": {
+        "typed": {
+          "wallMs": {
+            "count": 9,
+            "median": 61.683,
+            "p90": 90.521,
+            "min": 53.647,
+            "max": 90.521
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 87.351,
+            "p90": 112.07400000000001,
+            "min": 67.36,
+            "max": 112.07400000000001
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 76220,
+            "p90": 79920,
+            "min": 74452,
+            "max": 79920
+          },
+          "stdoutDigests": [
+            "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65"
+          ],
+          "failures": 0
+        },
+        "dynamic": {
+          "wallMs": {
+            "count": 9,
+            "median": 125.72,
+            "p90": 159.954,
+            "min": 118.247,
+            "max": 159.954
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 153.641,
+            "p90": 210.291,
+            "min": 141.008,
+            "max": 210.291
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 95404,
+            "p90": 95752,
+            "min": 95128,
+            "max": 95752
+          },
+          "stdoutDigests": [
+            "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b"
+          ],
+          "failures": 0
+        },
+        "normalized": {
+          "wallMs": {
+            "count": 9,
+            "median": 151.82,
+            "p90": 208.51,
+            "min": 138.287,
+            "max": 208.51
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 190.914,
+            "p90": 271.773,
+            "min": 168.33499999999998,
+            "max": 271.773
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 111572,
+            "p90": 122144,
+            "min": 110208,
+            "max": 122144
+          },
+          "stdoutDigests": [
+            "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358"
+          ],
+          "failures": 0
+        }
+      },
+      "bun-jit-bundle": {
+        "typed": {
+          "wallMs": {
+            "count": 9,
+            "median": 24.546,
+            "p90": 35.857,
+            "min": 23.668,
+            "max": 35.857
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 40.028,
+            "p90": 52.22,
+            "min": 38.238,
+            "max": 52.22
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 37632,
+            "p90": 38144,
+            "min": 36992,
+            "max": 38144
+          },
+          "stdoutDigests": [
+            "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65"
+          ],
+          "failures": 0
+        },
+        "dynamic": {
+          "wallMs": {
+            "count": 9,
+            "median": 65.949,
+            "p90": 80.979,
+            "min": 54.149,
+            "max": 80.979
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 92.34700000000001,
+            "p90": 111.456,
+            "min": 82.969,
+            "max": 111.456
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 61184,
+            "p90": 61312,
+            "min": 60416,
+            "max": 61312
+          },
+          "stdoutDigests": [
+            "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b"
+          ],
+          "failures": 0
+        },
+        "normalized": {
+          "wallMs": {
+            "count": 9,
+            "median": 60.765,
+            "p90": 98.316,
+            "min": 55.335,
+            "max": 98.316
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 92.42699999999999,
+            "p90": 131.745,
+            "min": 82.622,
+            "max": 131.745
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 61568,
+            "p90": 68608,
+            "min": 60800,
+            "max": 68608
+          },
+          "stdoutDigests": [
+            "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358"
+          ],
+          "failures": 0
+        }
+      },
+      "bun-aot": {
+        "typed": {
+          "wallMs": {
+            "count": 9,
+            "median": 13.273,
+            "p90": 16.565,
+            "min": 11.86,
+            "max": 16.565
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 15.678999999999998,
+            "p90": 18.988999999999997,
+            "min": 13.857,
+            "max": 18.988999999999997
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 29056,
+            "p90": 29184,
+            "min": 29056,
+            "max": 29184
+          },
+          "stdoutDigests": [
+            "18528c3ddddf59bc46d712258a253e71c920d9b05d58ec0d8fc819188b21dd65"
+          ],
+          "failures": 0
+        },
+        "dynamic": {
+          "wallMs": {
+            "count": 9,
+            "median": 38.247,
+            "p90": 58.613,
+            "min": 36.526,
+            "max": 58.613
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 43.453,
+            "p90": 63.778000000000006,
+            "min": 39.57299999999999,
+            "max": 63.778000000000006
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 51588,
+            "p90": 54276,
+            "min": 51204,
+            "max": 54276
+          },
+          "stdoutDigests": [
+            "045ff1cd822fdc3ab976d8dc44d91f2416451b5605cf976a141744f4fc27aa3b"
+          ],
+          "failures": 0
+        },
+        "normalized": {
+          "wallMs": {
+            "count": 9,
+            "median": 41.787,
+            "p90": 74.725,
+            "min": 37.12,
+            "max": 74.725
+          },
+          "totalCpuMs": {
+            "count": 9,
+            "median": 46.501000000000005,
+            "p90": 80.905,
+            "min": 40.149,
+            "max": 80.905
+          },
+          "maxRssKiB": {
+            "count": 9,
+            "median": 55428,
+            "p90": 56580,
+            "min": 52804,
+            "max": 56580
+          },
+          "stdoutDigests": [
+            "a3975c3976e561f250336f1725e0a205aa746a44b1df5206e444799b5e15a358"
+          ],
+          "failures": 0
+        }
+      }
+    }
+  },
+  "negativeControls": {
+    "description": "One CLI execution per boundary workload with the first quantity corrupted to a string. Rejection is structural evidence; exact uncaught-error text is not compared.",
+    "samples": [
+      {
+        "cell": "node-bundle",
+        "workload": "dynamic",
+        "repetition": 0,
+        "exitCode": 1,
+        "signal": null,
+        "stdoutBytes": 0,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrTail": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      ^\n\nError: quantity must be a safe integer\n    at s (file:///home/ubuntu/repos/heavy-world-js/dist/cli-dynamic.js:1:932)\n    at g (file:///home/ubuntu/repos/heavy-world-js/dist/cli-dynamic.js:1:1266)\n    at file:///home/ubuntu/repos/heavy-world-js/dist/cli-dynamic.js:1:2479\n    at ModuleJob.run (node:internal/modules/esm/module_job:377:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:671:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.11.1\n",
+        "userCpuMs": 19.815,
+        "systemCpuMs": 17.989,
+        "maxRssKiB": 47440,
+        "wallMs": 35.931
+      },
+      {
+        "cell": "node-bundle",
+        "workload": "normalized",
+        "repetition": 0,
+        "exitCode": 1,
+        "signal": null,
+        "stdoutBytes": 0,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrTail": "                                                                                                                                                                                                                                                                                                                                                                                           ^\n\nError: quantity must be a safe integer\n    at s (file:///home/ubuntu/repos/heavy-world-js/dist/cli-normalized.js:1:932)\n    at S (file:///home/ubuntu/repos/heavy-world-js/dist/cli-normalized.js:1:2007)\n    at w (file:///home/ubuntu/repos/heavy-world-js/dist/cli-normalized.js:1:2241)\n    at file:///home/ubuntu/repos/heavy-world-js/dist/cli-normalized.js:1:2479\n    at ModuleJob.run (node:internal/modules/esm/module_job:377:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:671:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.11.1\n",
+        "userCpuMs": 20.291,
+        "systemCpuMs": 9.572,
+        "maxRssKiB": 47444,
+        "wallMs": 27.967
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "dynamic",
+        "repetition": 0,
+        "exitCode": 1,
+        "signal": null,
+        "stdoutBytes": 0,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrTail": "r(`${t} must be a non-negative safe integer`);return n}function d(t){let r=[];for(let e=0;e<t;e+=1)r.push({id:e+1,sku:`SKU-${String(e%97).padStart(2,\"0\")}`,unitPriceMinor:100+e*37%2500,quantity:1+e%7,paid:e%5!==0});return r}function l(t){let r=0,e=0,n=0,i=0;for(let o of t){let u=o.unitPriceMinor*o.quantity;if(n+=u,e+=o.quantity,o.paid)r+=1;i=i+Math.imul(u,31)+Math.imul(o.id,17)+o.sku.length>>>0}return{itemCount:t.length,paidCount:r,quantity:e,totalMinor:n,checksumHex:i.toString(16).padStart(8,\"0\")}}function I(t){return JSON.stringify(t)}function s(t,r){let e=t[r];if(typeof e!==\"number\"||!Number.isSafeInteger(e))throw Error(`${r} must be a safe integer`);return e}function g(t){let r=JSON.parse(t);if(!Array.isA\n\nerror: quantity must be a safe integer\n      at s (/home/ubuntu/repos/heavy-world-js/dist/cli-dynamic.js:1:932)\n      at g (/home/ubuntu/repos/heavy-world-js/dist/cli-dynamic.js:1:1266)\n      at /home/ubuntu/repos/heavy-world-js/dist/cli-dynamic.js:1:2479\n\nBun v1.5.0 (Linux x64)\n",
+        "userCpuMs": 5.21,
+        "systemCpuMs": 2.647,
+        "maxRssKiB": 20864,
+        "wallMs": 6.956
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "workload": "normalized",
+        "repetition": 0,
+        "exitCode": 1,
+        "signal": null,
+        "stdoutBytes": 0,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrTail": "e=0;e<r;e+=1)t.push({id:e+1,sku:`SKU-${String(e%97).padStart(2,\"0\")}`,unitPriceMinor:100+e*37%2500,quantity:1+e%7,paid:e%5!==0});return t}function d(r){let t=0,e=0,n=0,i=0;for(let o of r){let a=o.unitPriceMinor*o.quantity;if(n+=a,e+=o.quantity,o.paid)t+=1;i=i+Math.imul(a,31)+Math.imul(o.id,17)+o.sku.length>>>0}return{itemCount:r.length,paidCount:t,quantity:e,totalMinor:n,checksumHex:i.toString(16).padStart(8,\"0\")}}function I(r){return JSON.stringify(r)}function s(r,t){let e=r[t];if(typeof e!==\"number\"||!Number.isSafeInteger(e))throw Error(`${t} must be a safe integer`);return e}function M(r){let t=JSON.parse(r);if(!Array.isA\n\nerror: quantity must be a safe integer\n      at s (/home/ubuntu/repos/heavy-world-js/dist/cli-normalized.js:1:932)\n      at S (/home/ubuntu/repos/heavy-world-js/dist/cli-normalized.js:1:2007)\n      at w (/home/ubuntu/repos/heavy-world-js/dist/cli-normalized.js:1:2241)\n      at /home/ubuntu/repos/heavy-world-js/dist/cli-normalized.js:1:2479\n\nBun v1.5.0 (Linux x64)\n",
+        "userCpuMs": 1.999,
+        "systemCpuMs": 5.04,
+        "maxRssKiB": 20608,
+        "wallMs": 6.283
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "dynamic",
+        "repetition": 0,
+        "exitCode": 1,
+        "signal": null,
+        "stdoutBytes": 0,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrTail": "error: quantity must be a safe integer\n      at Ytb (./src/shared/order-workload.ts:92:15)\n      at OSb (./src/shared/order-workload.ts:116:26)\n      at ./src/workloads/cli-dynamic.ts:9:16\n\nBun v1.5.0 (Linux x64)\n",
+        "userCpuMs": 2.08,
+        "systemCpuMs": 3.225,
+        "maxRssKiB": 18304,
+        "wallMs": 5.389
+      },
+      {
+        "cell": "bun-aot",
+        "workload": "normalized",
+        "repetition": 0,
+        "exitCode": 1,
+        "signal": null,
+        "stdoutBytes": 0,
+        "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderrTail": "error: quantity must be a safe integer\n      at Ytb (./src/shared/order-workload.ts:92:15)\n      at UJd (./src/shared/order-workload.ts:176:26)\n      at wFe (./src/shared/order-workload.ts:196:25)\n      at ./src/workloads/cli-normalized.ts:9:16\n\nBun v1.5.0 (Linux x64)\n",
+        "userCpuMs": 3.677,
+        "systemCpuMs": 4.149,
+        "maxRssKiB": 18560,
+        "wallMs": 7.915
+      }
+    ]
+  },
+  "httpCold": {
+    "canonicalDigests": [
+      "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01"
+    ],
+    "samples": [
+      {
+        "cell": "node-bundle",
+        "repetition": 0,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 88.11657500000001,
+        "rssAfterFirstResponseKiB": 58348,
+        "hwmAfterFirstResponseKiB": 58348,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "repetition": 0,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 26.620671999999104,
+        "rssAfterFirstResponseKiB": 27280,
+        "hwmAfterFirstResponseKiB": 27280,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-aot",
+        "repetition": 0,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 11.939641999999367,
+        "rssAfterFirstResponseKiB": 26948,
+        "hwmAfterFirstResponseKiB": 26948,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-aot",
+        "repetition": 1,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 11.347614999999678,
+        "rssAfterFirstResponseKiB": 26860,
+        "hwmAfterFirstResponseKiB": 26860,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "repetition": 1,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 44.69417799999974,
+        "rssAfterFirstResponseKiB": 27216,
+        "hwmAfterFirstResponseKiB": 27216,
+        "stderrTail": ""
+      },
+      {
+        "cell": "node-bundle",
+        "repetition": 1,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 57.91241500000069,
+        "rssAfterFirstResponseKiB": 58288,
+        "hwmAfterFirstResponseKiB": 58288,
+        "stderrTail": ""
+      },
+      {
+        "cell": "node-bundle",
+        "repetition": 2,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 67.10506600000008,
+        "rssAfterFirstResponseKiB": 58316,
+        "hwmAfterFirstResponseKiB": 58316,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "repetition": 2,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 25.647961000000578,
+        "rssAfterFirstResponseKiB": 27416,
+        "hwmAfterFirstResponseKiB": 27416,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-aot",
+        "repetition": 2,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 12.329163000000335,
+        "rssAfterFirstResponseKiB": 26844,
+        "hwmAfterFirstResponseKiB": 26844,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-aot",
+        "repetition": 3,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 17.223111000000245,
+        "rssAfterFirstResponseKiB": 27016,
+        "hwmAfterFirstResponseKiB": 27016,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "repetition": 3,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 28.035417000000052,
+        "rssAfterFirstResponseKiB": 27436,
+        "hwmAfterFirstResponseKiB": 27436,
+        "stderrTail": ""
+      },
+      {
+        "cell": "node-bundle",
+        "repetition": 3,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 66.10570800000005,
+        "rssAfterFirstResponseKiB": 58144,
+        "hwmAfterFirstResponseKiB": 58144,
+        "stderrTail": ""
+      },
+      {
+        "cell": "node-bundle",
+        "repetition": 4,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 55.95150300000023,
+        "rssAfterFirstResponseKiB": 58344,
+        "hwmAfterFirstResponseKiB": 58344,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "repetition": 4,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 28.953032999999778,
+        "rssAfterFirstResponseKiB": 27528,
+        "hwmAfterFirstResponseKiB": 27528,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-aot",
+        "repetition": 4,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 11.362503000000288,
+        "rssAfterFirstResponseKiB": 26892,
+        "hwmAfterFirstResponseKiB": 26892,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-aot",
+        "repetition": 5,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 10.310308000000077,
+        "rssAfterFirstResponseKiB": 26832,
+        "hwmAfterFirstResponseKiB": 26832,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "repetition": 5,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 24.654582999999548,
+        "rssAfterFirstResponseKiB": 27360,
+        "hwmAfterFirstResponseKiB": 27360,
+        "stderrTail": ""
+      },
+      {
+        "cell": "node-bundle",
+        "repetition": 5,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 57.515150999999605,
+        "rssAfterFirstResponseKiB": 58216,
+        "hwmAfterFirstResponseKiB": 58216,
+        "stderrTail": ""
+      },
+      {
+        "cell": "node-bundle",
+        "repetition": 6,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 59.83832799999982,
+        "rssAfterFirstResponseKiB": 58284,
+        "hwmAfterFirstResponseKiB": 58284,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-jit-bundle",
+        "repetition": 6,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 24.953894999999648,
+        "rssAfterFirstResponseKiB": 27440,
+        "hwmAfterFirstResponseKiB": 27440,
+        "stderrTail": ""
+      },
+      {
+        "cell": "bun-aot",
+        "repetition": 6,
+        "status": 200,
+        "responseBytes": 139,
+        "responseSha256": "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01",
+        "firstResponseMs": 11.387861999999586,
+        "rssAfterFirstResponseKiB": 26824,
+        "hwmAfterFirstResponseKiB": 26824,
+        "stderrTail": ""
+      }
+    ],
+    "summary": {
+      "node-bundle": {
+        "firstResponseMs": {
+          "count": 7,
+          "median": 59.83832799999982,
+          "p90": 88.11657500000001,
+          "min": 55.95150300000023,
+          "max": 88.11657500000001
+        },
+        "rssAfterFirstResponseKiB": {
+          "count": 7,
+          "median": 58288,
+          "p90": 58348,
+          "min": 58144,
+          "max": 58348
+        },
+        "responseDigests": [
+          "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01"
+        ],
+        "non200Responses": 0
+      },
+      "bun-jit-bundle": {
+        "firstResponseMs": {
+          "count": 7,
+          "median": 26.620671999999104,
+          "p90": 44.69417799999974,
+          "min": 24.654582999999548,
+          "max": 44.69417799999974
+        },
+        "rssAfterFirstResponseKiB": {
+          "count": 7,
+          "median": 27416,
+          "p90": 27528,
+          "min": 27216,
+          "max": 27528
+        },
+        "responseDigests": [
+          "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01"
+        ],
+        "non200Responses": 0
+      },
+      "bun-aot": {
+        "firstResponseMs": {
+          "count": 7,
+          "median": 11.387861999999586,
+          "p90": 17.223111000000245,
+          "min": 10.310308000000077,
+          "max": 17.223111000000245
+        },
+        "rssAfterFirstResponseKiB": {
+          "count": 7,
+          "median": 26860,
+          "p90": 27016,
+          "min": 26824,
+          "max": 27016
+        },
+        "responseDigests": [
+          "e3150a9d29fffff5f474df020cd9aa766f01c1173d7d0caa70236a18f1c26a01"
+        ],
+        "non200Responses": 0
+      }
+    }
+  },
+  "httpWarm": {
+    "node-bundle": {
+      "measurements": {
+        "typed": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 235.4158070000003,
+                "throughputPerSecond": 637.1704683364775,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 10.956701500000236,
+                  "p90": 25.97555900000043,
+                  "min": 5.526533999999629,
+                  "max": 118.55090000000018
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 723.9560030000002,
+              "throughputPerSecond": 828.7796461575853,
+              "latencyMs": {
+                "count": 600,
+                "median": 11.184483999999884,
+                "p90": 23.412006999999903,
+                "min": 1.3813829999999143,
+                "max": 50.31921299999976
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.74,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0221615635943553,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.365163,
+              "rssAfterMeasuredWindowKiB": 143968,
+              "peakRssAfterMeasuredWindowKiB": 145804,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 267.84002200000396,
+                "throughputPerSecond": 560.0357962933477,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 14.764452499995969,
+                  "p90": 33.100092000000586,
+                  "min": 2.5477850000024773,
+                  "max": 133.43927400000393
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 784.1075720000008,
+              "throughputPerSecond": 765.2011298266093,
+              "latencyMs": {
+                "count": 600,
+                "median": 12.362030999996932,
+                "p90": 26.378705999995873,
+                "min": 1.4230580000003101,
+                "max": 56.5965739999956
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.81,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0330215252659225,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.202748,
+              "rssAfterMeasuredWindowKiB": 146520,
+              "peakRssAfterMeasuredWindowKiB": 148788,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 253.80451499999617,
+                "throughputPerSecond": 591.0060347035286,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 12.897029499996279,
+                  "p90": 34.71468900000036,
+                  "min": 4.681351999999606,
+                  "max": 117.28613900000346
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 678.4923119999949,
+              "throughputPerSecond": 884.3136309553418,
+              "latencyMs": {
+                "count": 600,
+                "median": 10.340834499998891,
+                "p90": 21.67915499999799,
+                "min": 1.257497999999032,
+                "max": 48.74243099999876
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.71,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0464377966304876,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.142568,
+              "rssAfterMeasuredWindowKiB": 150164,
+              "peakRssAfterMeasuredWindowKiB": 151584,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 247.54892600000312,
+                "throughputPerSecond": 605.9408231890213,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 13.433592000001227,
+                  "p90": 29.60677399999986,
+                  "min": 4.738616999995429,
+                  "max": 121.78888999999617
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 570.0619519999891,
+              "throughputPerSecond": 1052.5171832552182,
+              "latencyMs": {
+                "count": 600,
+                "median": 9.012652999997954,
+                "p90": 18.556844999999157,
+                "min": 1.2348990000027698,
+                "max": 54.51506700000027
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.6,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0525171832552183,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.162419,
+              "rssAfterMeasuredWindowKiB": 151828,
+              "peakRssAfterMeasuredWindowKiB": 152808,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 269.9577270000009,
+                "throughputPerSecond": 555.6425506575683,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 15.084241500000644,
+                  "p90": 33.05130000000645,
+                  "min": 4.897326000005705,
+                  "max": 127.5108070000133
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 676.1550560000032,
+              "throughputPerSecond": 887.3704258746194,
+              "latencyMs": {
+                "count": 600,
+                "median": 10.80650099999184,
+                "p90": 21.584451000002446,
+                "min": 1.094429000004311,
+                "max": 51.63375399999495
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.71,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.050055003951633,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.169706,
+              "rssAfterMeasuredWindowKiB": 151144,
+              "peakRssAfterMeasuredWindowKiB": 152568,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 884.3136309553418,
+              "p90": 1052.5171832552182,
+              "min": 765.2011298266093,
+              "max": 1052.5171832552182
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 10.80650099999184,
+              "p90": 12.362030999996932,
+              "min": 9.012652999997954,
+              "max": 12.362030999996932
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 21.67915499999799,
+              "p90": 26.378705999995873,
+              "min": 18.556844999999157,
+              "max": 26.378705999995873
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 1.1833333333333333,
+              "p90": 1.35,
+              "min": 1,
+              "max": 1.35
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.28284333333333334,
+              "p90": 0.6086050000000001,
+              "min": 0.23761333333333334,
+              "max": 0.6086050000000001
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 151584,
+              "p90": 152808,
+              "min": 145804,
+              "max": 152808
+            },
+            "canonicalDigests": [
+              "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        },
+        "dynamic": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 958.5420560000002,
+                "throughputPerSecond": 156.4876564998625,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 58.41412750000018,
+                  "p90": 118.50127599999905,
+                  "min": 11.620617999999922,
+                  "max": 430.2022100000004
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 3927.6122699999996,
+              "throughputPerSecond": 152.7645701137399,
+              "latencyMs": {
+                "count": 600,
+                "median": 62.980852499999855,
+                "p90": 127.59353600000031,
+                "min": 6.411540000000969,
+                "max": 192.61487699999998
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 3.97,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0107922389192456,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.350141,
+              "rssAfterMeasuredWindowKiB": 150988,
+              "peakRssAfterMeasuredWindowKiB": 151480,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 1328.9545320000034,
+                "throughputPerSecond": 112.87067870881802,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 85.89959400000225,
+                  "p90": 183.22855100000015,
+                  "min": 17.051439000002574,
+                  "max": 536.6041939999996
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 4526.559023000002,
+              "throughputPerSecond": 132.551016556136,
+              "latencyMs": {
+                "count": 600,
+                "median": 80.43680399999721,
+                "p90": 149.29936400000588,
+                "min": 6.753171000003931,
+                "max": 249.79373099999793
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 4.57,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0095969094359025,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.232007,
+              "rssAfterMeasuredWindowKiB": 150184,
+              "peakRssAfterMeasuredWindowKiB": 150716,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 1241.1244680000018,
+                "throughputPerSecond": 120.85814426148255,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 83.80158199999642,
+                  "p90": 175.06145000000106,
+                  "min": 12.11193700000149,
+                  "max": 506.0646140000026
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 3906.993503999998,
+              "throughputPerSecond": 153.5707697967036,
+              "latencyMs": {
+                "count": 600,
+                "median": 62.51235400000223,
+                "p90": 121.59555800000089,
+                "min": 16.0158750000046,
+                "max": 214.7540480000025
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 3.96,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0135670806582435,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.252341,
+              "rssAfterMeasuredWindowKiB": 150424,
+              "peakRssAfterMeasuredWindowKiB": 151248,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 912.3732010000094,
+                "throughputPerSecond": 164.40640719783534,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 55.782627999993565,
+                  "p90": 115.36569400000735,
+                  "min": 11.659994999994524,
+                  "max": 424.314194999999
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 3281.1353390000004,
+              "throughputPerSecond": 182.8635328961662,
+              "latencyMs": {
+                "count": 600,
+                "median": 54.697495000000345,
+                "p90": 113.03578400000697,
+                "min": 5.974702999999863,
+                "max": 128.24263700000301
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 3.33,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0148926075737223,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.20873,
+              "rssAfterMeasuredWindowKiB": 151812,
+              "peakRssAfterMeasuredWindowKiB": 151896,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 926.3998240000074,
+                "throughputPerSecond": 161.91712920705262,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 56.03016399999615,
+                  "p90": 117.62540199999057,
+                  "min": 13.696492999995826,
+                  "max": 435.05184700000973
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 3333.803581,
+              "throughputPerSecond": 179.97461020784715,
+              "latencyMs": {
+                "count": 600,
+                "median": 55.43766999999934,
+                "p90": 114.3702970000013,
+                "min": 5.6653280000027735,
+                "max": 133.98212699999567
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 3.37,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0108573940007415,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.232307,
+              "rssAfterMeasuredWindowKiB": 145772,
+              "peakRssAfterMeasuredWindowKiB": 146152,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 153.5707697967036,
+              "p90": 182.8635328961662,
+              "min": 132.551016556136,
+              "max": 182.8635328961662
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 62.51235400000223,
+              "p90": 80.43680399999721,
+              "min": 54.697495000000345,
+              "max": 80.43680399999721
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 121.59555800000089,
+              "p90": 149.29936400000588,
+              "min": 113.03578400000697,
+              "max": 149.29936400000588
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 6.6,
+              "p90": 7.616666666666666,
+              "min": 5.55,
+              "max": 7.616666666666666
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.38717833333333335,
+              "p90": 0.5835683333333332,
+              "min": 0.3478833333333333,
+              "max": 0.5835683333333332
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 151248,
+              "p90": 151896,
+              "min": 146152,
+              "max": 151896
+            },
+            "canonicalDigests": [
+              "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        },
+        "normalized": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 1118.606018999999,
+                "throughputPerSecond": 134.09547012280126,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 62.22876500000075,
+                  "p90": 134.30681499999992,
+                  "min": 17.95317199999954,
+                  "max": 531.3841960000009
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 3784.453732,
+              "throughputPerSecond": 158.54335724245024,
+              "latencyMs": {
+                "count": 600,
+                "median": 63.13129399999889,
+                "p90": 129.5009599999994,
+                "min": 6.622843999999532,
+                "max": 155.6994679999989
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 3.89,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0278894327885524,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.312358,
+              "rssAfterMeasuredWindowKiB": 228932,
+              "peakRssAfterMeasuredWindowKiB": 235532,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 999.3678240000008,
+                "throughputPerSecond": 150.09488638489515,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 59.107161500000075,
+                  "p90": 123.22615600000427,
+                  "min": 16.272986000003584,
+                  "max": 485.7891940000045
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 3724.9606110000022,
+              "throughputPerSecond": 161.07552875275212,
+              "latencyMs": {
+                "count": 600,
+                "median": 60.455315999999584,
+                "p90": 124.89052600000286,
+                "min": 6.241257000001497,
+                "max": 191.21743499999866
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 3.83,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0281987918717344,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.195633,
+              "rssAfterMeasuredWindowKiB": 229248,
+              "peakRssAfterMeasuredWindowKiB": 235220,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 983.0581870000024,
+                "throughputPerSecond": 152.58506768328215,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 59.303570000003674,
+                  "p90": 124.75779600000533,
+                  "min": 16.546830999999656,
+                  "max": 471.17169999999896
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 4372.451986,
+              "throughputPerSecond": 137.22277612678627,
+              "latencyMs": {
+                "count": 600,
+                "median": 73.40580499999851,
+                "p90": 138.66841299999942,
+                "min": 6.492721000002348,
+                "max": 225.92483699999866
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 4.52,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0337449134884564,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.304309,
+              "rssAfterMeasuredWindowKiB": 235672,
+              "peakRssAfterMeasuredWindowKiB": 240868,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 1089.0507849999995,
+                "throughputPerSecond": 137.7346236429186,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 63.468525000003865,
+                  "p90": 131.48681600000418,
+                  "min": 16.709054999999353,
+                  "max": 544.1718330000003
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 5084.400977999991,
+              "throughputPerSecond": 118.0080018464667,
+              "latencyMs": {
+                "count": 600,
+                "median": 90.77374399999826,
+                "p90": 169.67511399999785,
+                "min": 6.864549999998417,
+                "max": 255.02370599999267
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 5.21,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.024702816033486,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.260991,
+              "rssAfterMeasuredWindowKiB": 228500,
+              "peakRssAfterMeasuredWindowKiB": 235304,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 1331.335779000001,
+                "throughputPerSecond": 112.66879653205797,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 69.8164270000052,
+                  "p90": 153.99234699999215,
+                  "min": 25.93586399999913,
+                  "max": 597.4224749999994
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 3908.7602800000022,
+              "throughputPerSecond": 153.50135516624715,
+              "latencyMs": {
+                "count": 600,
+                "median": 65.74751199999446,
+                "p90": 130.21715199999744,
+                "min": 6.85262099999818,
+                "max": 183.6097609999997
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 4.04,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0335757914527308,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.222482,
+              "rssAfterMeasuredWindowKiB": 227284,
+              "peakRssAfterMeasuredWindowKiB": 234204,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 153.50135516624715,
+              "p90": 161.07552875275212,
+              "min": 118.0080018464667,
+              "max": 161.07552875275212
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 65.74751199999446,
+              "p90": 90.77374399999826,
+              "min": 60.455315999999584,
+              "max": 90.77374399999826
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 130.21715199999744,
+              "p90": 169.67511399999785,
+              "min": 124.89052600000286,
+              "max": 169.67511399999785
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 6.733333333333333,
+              "p90": 8.683333333333334,
+              "min": 6.383333333333334,
+              "max": 8.683333333333334
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.43498499999999996,
+              "p90": 0.5205966666666667,
+              "min": 0.32605500000000004,
+              "max": 0.5205966666666667
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 235304,
+              "p90": 240868,
+              "min": 234204,
+              "max": 240868
+            },
+            "canonicalDigests": [
+              "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        }
+      }
+    },
+    "bun-jit-bundle": {
+      "measurements": {
+        "typed": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 221.56504499999937,
+                "throughputPerSecond": 677.0020966077949,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 13.808900499998344,
+                  "p90": 32.18630099999791,
+                  "min": 7.708579999998619,
+                  "max": 42.74928
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 793.7710079999997,
+              "throughputPerSecond": 755.8855059619415,
+              "latencyMs": {
+                "count": 600,
+                "median": 12.658476999999039,
+                "p90": 26.164129000000685,
+                "min": 0.8518369999983406,
+                "max": 51.959633999998914
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.32,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.662948113116271,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.21969,
+              "rssAfterMeasuredWindowKiB": 75896,
+              "peakRssAfterMeasuredWindowKiB": 75896,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 197.91063600000052,
+                "throughputPerSecond": 757.9178311568844,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 12.872120500000165,
+                  "p90": 24.973391999999876,
+                  "min": 8.521136999999726,
+                  "max": 30.60811399999875
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 714.6092329999992,
+              "throughputPerSecond": 839.6197142333881,
+              "latencyMs": {
+                "count": 600,
+                "median": 11.453591000001325,
+                "p90": 23.217579999996815,
+                "min": 1.2337960000004387,
+                "max": 43.95667400000093
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.28,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.7911887236978947,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.171133,
+              "rssAfterMeasuredWindowKiB": 72244,
+              "peakRssAfterMeasuredWindowKiB": 72244,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 299.06300600000395,
+                "throughputPerSecond": 501.5665494915744,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 21.69501400000081,
+                  "p90": 36.609918000001926,
+                  "min": 7.672772000005352,
+                  "max": 49.869746999997005
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 1113.806752000004,
+              "throughputPerSecond": 538.6930891939842,
+              "latencyMs": {
+                "count": 600,
+                "median": 17.803971000001184,
+                "p90": 43.67402700000093,
+                "min": 1.7687460000015562,
+                "max": 94.1385719999962
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.77,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.5891446131222533,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.195135,
+              "rssAfterMeasuredWindowKiB": 79608,
+              "peakRssAfterMeasuredWindowKiB": 79608,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 195.2416089999897,
+                "throughputPerSecond": 768.2788559686984,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 13.227279999999155,
+                  "p90": 24.661655999996583,
+                  "min": 8.7533540000004,
+                  "max": 28.216107999993255
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 625.5951659999992,
+              "throughputPerSecond": 959.0866947331891,
+              "latencyMs": {
+                "count": 600,
+                "median": 10.489303500005917,
+                "p90": 20.814517999999225,
+                "min": 1.5747229999979027,
+                "max": 33.06603200000245
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.1,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.7583256070108468,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.121606,
+              "rssAfterMeasuredWindowKiB": 74168,
+              "peakRssAfterMeasuredWindowKiB": 74168,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 203.7406239999982,
+                "throughputPerSecond": 736.2301982544302,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 12.786504999996396,
+                  "p90": 25.253578000003472,
+                  "min": 7.526940000010654,
+                  "max": 32.428902999992715
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 675.75291499999,
+              "throughputPerSecond": 887.8985005932366,
+              "latencyMs": {
+                "count": 600,
+                "median": 11.330341500004579,
+                "p90": 22.50565399999323,
+                "min": 0.9394929999980377,
+                "max": 44.13854299999366
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.16,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.7166037678135906,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.124304,
+              "rssAfterMeasuredWindowKiB": 77476,
+              "peakRssAfterMeasuredWindowKiB": 77476,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 839.6197142333881,
+              "p90": 959.0866947331891,
+              "min": 538.6930891939842,
+              "max": 959.0866947331891
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 11.453591000001325,
+              "p90": 17.803971000001184,
+              "min": 10.489303500005917,
+              "max": 17.803971000001184
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 23.217579999996815,
+              "p90": 43.67402700000093,
+              "min": 20.814517999999225,
+              "max": 43.67402700000093
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 2.1333333333333333,
+              "p90": 2.95,
+              "min": 1.8333333333333333,
+              "max": 2.95
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.2852216666666667,
+              "p90": 0.36615,
+              "min": 0.20267666666666667,
+              "max": 0.36615
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 75896,
+              "p90": 79608,
+              "min": 72244,
+              "max": 79608
+            },
+            "canonicalDigests": [
+              "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        },
+        "dynamic": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 436.5113769999989,
+                "throughputPerSecond": 343.63365516587754,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 29.61402850000013,
+                  "p90": 52.61991299999863,
+                  "min": 14.914620999999897,
+                  "max": 72.19463700000051
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 1580.4523310000004,
+              "throughputPerSecond": 379.6381505669087,
+              "latencyMs": {
+                "count": 600,
+                "median": 25.207774000000427,
+                "p90": 51.91283199999816,
+                "min": 2.9468500000002678,
+                "max": 79.32762199999706
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.73,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0946233341345868,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.261758,
+              "rssAfterMeasuredWindowKiB": 71672,
+              "peakRssAfterMeasuredWindowKiB": 71672,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 405.9624079999994,
+                "throughputPerSecond": 369.4923397931964,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 26.688161000000036,
+                  "p90": 51.72980500000267,
+                  "min": 13.781553999997413,
+                  "max": 64.43768099999943
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 1720.575875999999,
+              "throughputPerSecond": 348.7204536395583,
+              "latencyMs": {
+                "count": 600,
+                "median": 26.3882665000001,
+                "p90": 54.63915199999974,
+                "min": 2.650277000000642,
+                "max": 105.71029600000111
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.95,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.1333414743285644,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.236683,
+              "rssAfterMeasuredWindowKiB": 74396,
+              "peakRssAfterMeasuredWindowKiB": 74396,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 490.1633769999971,
+                "throughputPerSecond": 306.0204149034188,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 32.17301199999929,
+                  "p90": 58.84647500000574,
+                  "min": 13.358231000005617,
+                  "max": 103.0504529999962
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 1602.5736069999984,
+              "throughputPerSecond": 374.3977795336302,
+              "latencyMs": {
+                "count": 600,
+                "median": 25.851897000000463,
+                "p90": 52.50295200000255,
+                "min": 3.740981000002648,
+                "max": 81.89390199999616
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.84,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.1481531905697995,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.173243,
+              "rssAfterMeasuredWindowKiB": 74308,
+              "peakRssAfterMeasuredWindowKiB": 74704,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 403.0341550000012,
+                "throughputPerSecond": 372.1768940401579,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 25.919464999999036,
+                  "p90": 51.278049000000465,
+                  "min": 18.50532799999928,
+                  "max": 58.74384500000451
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 1794.091763999997,
+              "throughputPerSecond": 334.43105421891954,
+              "latencyMs": {
+                "count": 600,
+                "median": 29.53565649999655,
+                "p90": 58.19200499998988,
+                "min": 4.193833999990602,
+                "max": 87.6287880000018
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.99,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.109196329826083,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.196514,
+              "rssAfterMeasuredWindowKiB": 73412,
+              "peakRssAfterMeasuredWindowKiB": 73412,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 434.8407140000054,
+                "throughputPerSecond": 344.95389960195433,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 27.13697699999466,
+                  "p90": 53.452178000006825,
+                  "min": 20.650978000005125,
+                  "max": 67.44937899999786
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 1826.9147960000118,
+              "throughputPerSecond": 328.42254127761527,
+              "latencyMs": {
+                "count": 600,
+                "median": 28.79245250000531,
+                "p90": 59.872386000002734,
+                "min": 2.629352000003564,
+                "max": 131.73563299998932
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 2.11,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.154952603492947,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.19569,
+              "rssAfterMeasuredWindowKiB": 74220,
+              "peakRssAfterMeasuredWindowKiB": 74220,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 348.7204536395583,
+              "p90": 379.6381505669087,
+              "min": 328.42254127761527,
+              "max": 379.6381505669087
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 26.3882665000001,
+              "p90": 29.53565649999655,
+              "min": 25.207774000000427,
+              "max": 29.53565649999655
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 54.63915199999974,
+              "p90": 59.872386000002734,
+              "min": 51.91283199999816,
+              "max": 59.872386000002734
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 3.25,
+              "p90": 3.5166666666666666,
+              "min": 2.8833333333333333,
+              "max": 3.5166666666666666
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.3275233333333333,
+              "p90": 0.4362633333333333,
+              "min": 0.2887383333333333,
+              "max": 0.4362633333333333
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 74220,
+              "p90": 74704,
+              "min": 71672,
+              "max": 74704
+            },
+            "canonicalDigests": [
+              "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        },
+        "normalized": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 550.2109090000013,
+                "throughputPerSecond": 272.62272984122103,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 37.738036499999,
+                  "p90": 66.77845700000034,
+                  "min": 17.563317000000097,
+                  "max": 93.09912199999962
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 1983.141012,
+              "throughputPerSecond": 302.5503463290789,
+              "latencyMs": {
+                "count": 600,
+                "median": 32.107459499999095,
+                "p90": 64.82707400000072,
+                "min": 3.339183000000048,
+                "max": 101.37300999999934
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 2.61,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.316094006531493,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.238525,
+              "rssAfterMeasuredWindowKiB": 88788,
+              "peakRssAfterMeasuredWindowKiB": 89652,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 525.2158869999985,
+                "throughputPerSecond": 285.59684448387685,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 32.35971449999852,
+                  "p90": 68.0267559999993,
+                  "min": 24.660275000002002,
+                  "max": 97.73029200000019
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 1746.7317910000056,
+              "throughputPerSecond": 343.49864306099306,
+              "latencyMs": {
+                "count": 600,
+                "median": 28.862450000000536,
+                "p90": 58.64035099999455,
+                "min": 3.400006999996549,
+                "max": 77.61118800000258
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 2.31,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.3224697757848232,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.197954,
+              "rssAfterMeasuredWindowKiB": 91204,
+              "peakRssAfterMeasuredWindowKiB": 91264,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 483.297169999998,
+                "throughputPerSecond": 310.3680495377215,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 31.209731000002648,
+                  "p90": 62.48088099999586,
+                  "min": 17.441584000000148,
+                  "max": 71.01836899999762
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 1801.2668780000022,
+              "throughputPerSecond": 333.0988913015472,
+              "latencyMs": {
+                "count": 600,
+                "median": 29.832777499996155,
+                "p90": 61.60245799999393,
+                "min": 2.5494269999981043,
+                "max": 84.40228700000443
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 2.41,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.337947213394548,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.193872,
+              "rssAfterMeasuredWindowKiB": 90240,
+              "peakRssAfterMeasuredWindowKiB": 90240,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 506.9209389999887,
+                "throughputPerSecond": 295.9041311173839,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 35.662112000005436,
+                  "p90": 65.28059899999062,
+                  "min": 17.499156999998377,
+                  "max": 76.48374499999045
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 1886.8635219999996,
+              "throughputPerSecond": 317.98802245327425,
+              "latencyMs": {
+                "count": 600,
+                "median": 30.040587999996205,
+                "p90": 61.002210000006016,
+                "min": 2.8482490000023972,
+                "max": 135.71822599999723
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 2.47,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.3090506924326457,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.191925,
+              "rssAfterMeasuredWindowKiB": 92184,
+              "peakRssAfterMeasuredWindowKiB": 92184,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 755.6065430000017,
+                "throughputPerSecond": 198.5160152325463,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 49.272708999989845,
+                  "p90": 94.73618100000022,
+                  "min": 21.24385300000722,
+                  "max": 123.38327500000014
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 2096.7947069999937,
+              "throughputPerSecond": 286.1510466413066,
+              "latencyMs": {
+                "count": 600,
+                "median": 32.698719500011066,
+                "p90": 65.53081200001179,
+                "min": 3.3091500000009546,
+                "max": 133.0182749999949
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 2.76,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.3162948145500102,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.21833,
+              "rssAfterMeasuredWindowKiB": 85876,
+              "peakRssAfterMeasuredWindowKiB": 87540,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 317.98802245327425,
+              "p90": 343.49864306099306,
+              "min": 286.1510466413066,
+              "max": 343.49864306099306
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 30.040587999996205,
+              "p90": 32.698719500011066,
+              "min": 28.862450000000536,
+              "max": 32.698719500011066
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 61.60245799999393,
+              "p90": 65.53081200001179,
+              "min": 58.64035099999455,
+              "max": 65.53081200001179
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 4.116666666666666,
+              "p90": 4.6,
+              "min": 3.85,
+              "max": 4.6
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.3299233333333333,
+              "p90": 0.3975416666666666,
+              "min": 0.319875,
+              "max": 0.3975416666666666
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 90240,
+              "p90": 92184,
+              "min": 87540,
+              "max": 92184
+            },
+            "canonicalDigests": [
+              "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        }
+      }
+    },
+    "bun-aot": {
+      "measurements": {
+        "typed": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 144.72318899999664,
+                "throughputPerSecond": 1036.4614063334625,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 8.763724499998716,
+                  "p90": 20.079138000000967,
+                  "min": 1.3931980000015756,
+                  "max": 32.99039099999936
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 519.458415000001,
+              "throughputPerSecond": 1155.0491486407027,
+              "latencyMs": {
+                "count": 600,
+                "median": 7.873674500000561,
+                "p90": 17.63479500000176,
+                "min": 0.6810640000003332,
+                "max": 36.65956500000175
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.61,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.1742999677847143,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.194538,
+              "rssAfterMeasuredWindowKiB": 58876,
+              "peakRssAfterMeasuredWindowKiB": 59584,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 149.38225100000273,
+                "throughputPerSecond": 1004.135357419385,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 10.284453500000382,
+                  "p90": 18.752103999999235,
+                  "min": 5.210155000000668,
+                  "max": 22.51817800000208
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 492.9015679999975,
+              "throughputPerSecond": 1217.2815810559625,
+              "latencyMs": {
+                "count": 600,
+                "median": 7.697035000001051,
+                "p90": 16.207968000002438,
+                "min": 0.8144200000024284,
+                "max": 33.352726000000985
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.57,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.1564175020031644,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.174936,
+              "rssAfterMeasuredWindowKiB": 58156,
+              "peakRssAfterMeasuredWindowKiB": 58596,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 124.0870270000014,
+                "throughputPerSecond": 1208.829026099548,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 7.570157000001927,
+                  "p90": 16.288977000003797,
+                  "min": 4.628706999996211,
+                  "max": 23.48354599999584
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 394.3471409999984,
+              "throughputPerSecond": 1521.502091985504,
+              "latencyMs": {
+                "count": 600,
+                "median": 6.563498999999865,
+                "p90": 13.127756000001682,
+                "min": 1.2961939999950118,
+                "max": 22.973615999995673
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.5,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.26791840998792,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.109434,
+              "rssAfterMeasuredWindowKiB": 54656,
+              "peakRssAfterMeasuredWindowKiB": 55412,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 107.28319000000192,
+                "throughputPerSecond": 1398.1687159003875,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 6.76093750000291,
+                  "p90": 13.326048999995692,
+                  "min": 3.404366000002483,
+                  "max": 15.494158999994397
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 365.18265000000247,
+              "throughputPerSecond": 1643.0134345100894,
+              "latencyMs": {
+                "count": 600,
+                "median": 6.192730499999016,
+                "p90": 12.323537999996915,
+                "min": 0.545985999997356,
+                "max": 14.787962000002153
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.45,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.232260075882567,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.106775,
+              "rssAfterMeasuredWindowKiB": 52948,
+              "peakRssAfterMeasuredWindowKiB": 53736,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+                "wallMs": 127.67254200000025,
+                "throughputPerSecond": 1174.8806567977608,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 7.782912000009674,
+                  "p90": 15.293021999998018,
+                  "min": 3.4195309999922756,
+                  "max": 25.960149000005913
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0",
+              "wallMs": 535.9094590000022,
+              "throughputPerSecond": 1119.5921063225674,
+              "latencyMs": {
+                "count": 600,
+                "median": 7.403546000008646,
+                "p90": 17.75688299999456,
+                "min": 0.814327999993111,
+                "max": 35.45834100000502
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.63,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.1755717116386957,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.118258,
+              "rssAfterMeasuredWindowKiB": 65004,
+              "peakRssAfterMeasuredWindowKiB": 65440,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 1217.2815810559625,
+              "p90": 1643.0134345100894,
+              "min": 1119.5921063225674,
+              "max": 1643.0134345100894
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 7.403546000008646,
+              "p90": 7.873674500000561,
+              "min": 6.192730499999016,
+              "max": 7.873674500000561
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 16.207968000002438,
+              "p90": 17.75688299999456,
+              "min": 12.323537999996915,
+              "max": 17.75688299999456
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.95,
+              "p90": 1.05,
+              "min": 0.75,
+              "max": 1.05
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.19709666666666667,
+              "p90": 0.32422999999999996,
+              "min": 0.17795833333333333,
+              "max": 0.32422999999999996
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 58596,
+              "p90": 65440,
+              "min": 53736,
+              "max": 65440
+            },
+            "canonicalDigests": [
+              "0e08a095086704d011003a7b9ed608172ba474f2bc595af87b76a04c1a9141f0"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        },
+        "dynamic": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 213.36241599999994,
+                "throughputPerSecond": 703.0291595498246,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 12.649516499999663,
+                  "p90": 26.914498000001913,
+                  "min": 10.343753999997716,
+                  "max": 36.67513599999802
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 749.397071000003,
+              "throughputPerSecond": 800.6436416936536,
+              "latencyMs": {
+                "count": 600,
+                "median": 11.87520349999977,
+                "p90": 24.119353000001865,
+                "min": 1.5038300000014715,
+                "max": 53.97055999999793
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.76,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0141486128119612,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.264091,
+              "rssAfterMeasuredWindowKiB": 53516,
+              "peakRssAfterMeasuredWindowKiB": 54656,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 220.69883499999924,
+                "throughputPerSecond": 679.6592288310019,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 13.250571499998841,
+                  "p90": 27.806981000001542,
+                  "min": 10.428424000001542,
+                  "max": 40.037452000000485
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 813.1730609999977,
+              "throughputPerSecond": 737.8503159735167,
+              "latencyMs": {
+                "count": 600,
+                "median": 12.575232499997583,
+                "p90": 26.79191499999797,
+                "min": 1.8178270000025805,
+                "max": 56.42175700000007
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.82,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0083954318304726,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.259333,
+              "rssAfterMeasuredWindowKiB": 52964,
+              "peakRssAfterMeasuredWindowKiB": 54144,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 179.10081700000592,
+                "throughputPerSecond": 837.5171175237858,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 11.485779000002367,
+                  "p90": 23.047119000002567,
+                  "min": 9.622022000003199,
+                  "max": 25.03014300000359
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 698.5023379999984,
+              "throughputPerSecond": 858.9806609924352,
+              "latencyMs": {
+                "count": 600,
+                "median": 11.26028949999818,
+                "p90": 22.833928000000014,
+                "min": 1.3981070000008913,
+                "max": 41.33697499999835
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.71,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0164604488410482,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.161498,
+              "rssAfterMeasuredWindowKiB": 53580,
+              "peakRssAfterMeasuredWindowKiB": 54528,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 179.4866869999969,
+                "throughputPerSecond": 835.7165788012043,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 11.620437499994296,
+                  "p90": 23.27309200000309,
+                  "min": 8.565061999994214,
+                  "max": 25.433577999996487
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 722.937758,
+              "throughputPerSecond": 829.9469675783623,
+              "latencyMs": {
+                "count": 600,
+                "median": 11.794585500007088,
+                "p90": 24.237933000011253,
+                "min": 1.3033500000019558,
+                "max": 50.23483800000395
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.73,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0097688105536742,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.181474,
+              "rssAfterMeasuredWindowKiB": 53540,
+              "peakRssAfterMeasuredWindowKiB": 54272,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+                "wallMs": 185.61441300000297,
+                "throughputPerSecond": 808.1268990678951,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 11.842534499999601,
+                  "p90": 23.288077000004705,
+                  "min": 8.259968999991543,
+                  "max": 32.6083409999992
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc",
+              "wallMs": 691.8367460000009,
+              "throughputPerSecond": 867.2566229952741,
+              "latencyMs": {
+                "count": 600,
+                "median": 11.374573000000964,
+                "p90": 22.782947999992757,
+                "min": 1.3106199999892851,
+                "max": 34.386613000009675
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.7,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0117993934944864,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.181613,
+              "rssAfterMeasuredWindowKiB": 53340,
+              "peakRssAfterMeasuredWindowKiB": 54144,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 829.9469675783623,
+              "p90": 867.2566229952741,
+              "min": 737.8503159735167,
+              "max": 867.2566229952741
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 11.794585500007088,
+              "p90": 12.575232499997583,
+              "min": 11.26028949999818,
+              "max": 12.575232499997583
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 24.119353000001865,
+              "p90": 26.79191499999797,
+              "min": 22.782947999992757,
+              "max": 26.79191499999797
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 1.2166666666666666,
+              "p90": 1.3666666666666667,
+              "min": 1.1666666666666667,
+              "max": 1.3666666666666667
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.30268833333333334,
+              "p90": 0.44015166666666666,
+              "min": 0.2691633333333333,
+              "max": 0.44015166666666666
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 54272,
+              "p90": 54656,
+              "min": 54144,
+              "max": 54656
+            },
+            "canonicalDigests": [
+              "498fa09e02ad14ea05775b3dd932c04513a319dfc3139d9a3d9c1f0a1aa219dc"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        },
+        "normalized": {
+          "samples": [
+            {
+              "repetition": 0,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 232.36379899999883,
+                "throughputPerSecond": 645.5394542761833,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 14.976803999999902,
+                  "p90": 30.191565000000992,
+                  "min": 9.699409999997442,
+                  "max": 33.852012000003015
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 1020.521729,
+              "throughputPerSecond": 587.9345661634608,
+              "latencyMs": {
+                "count": 600,
+                "median": 15.19919850000042,
+                "p90": 32.65127199999915,
+                "min": 2.4085439999980736,
+                "max": 59.87604199999987
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.09,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0680811285302871,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.183285,
+              "rssAfterMeasuredWindowKiB": 62912,
+              "peakRssAfterMeasuredWindowKiB": 64800,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 1,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 315.8992530000032,
+                "throughputPerSecond": 474.8349309961758,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 19.33790399999998,
+                  "p90": 44.26672099999996,
+                  "min": 9.783140999999887,
+                  "max": 56.52104899999904
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 946.7068810000019,
+              "throughputPerSecond": 633.775894146056,
+              "latencyMs": {
+                "count": 600,
+                "median": 15.110749000001306,
+                "p90": 31.329076000001805,
+                "min": 4.732641999999032,
+                "max": 66.8887939999986
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.98,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0351672937718914,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.256337,
+              "rssAfterMeasuredWindowKiB": 62188,
+              "peakRssAfterMeasuredWindowKiB": 64792,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 2,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 241.9613720000052,
+                "throughputPerSecond": 619.9336644528398,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 15.88160649999918,
+                  "p90": 29.805552999998326,
+                  "min": 6.023750000007567,
+                  "max": 36.16866499999014
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 992.7217970000056,
+              "throughputPerSecond": 604.3989381649455,
+              "latencyMs": {
+                "count": 600,
+                "median": 15.137420500002918,
+                "p90": 32.01774999999907,
+                "min": 2.6173819999967236,
+                "max": 68.6021480000054
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 1.07,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0778447730608196,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.166582,
+              "rssAfterMeasuredWindowKiB": 70368,
+              "peakRssAfterMeasuredWindowKiB": 70368,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 3,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 215.17204100001254,
+                "throughputPerSecond": 697.1165923921837,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 13.819499000004726,
+                  "p90": 27.79191699999501,
+                  "min": 9.578269000005093,
+                  "max": 32.70445300001302
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 892.4765040000057,
+              "throughputPerSecond": 672.2866062141129,
+              "latencyMs": {
+                "count": 600,
+                "median": 13.988264499996149,
+                "p90": 29.358290999996825,
+                "min": 1.3478560000075959,
+                "max": 64.80032799999753
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.93,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0420442396318752,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.145168,
+              "rssAfterMeasuredWindowKiB": 63332,
+              "peakRssAfterMeasuredWindowKiB": 64860,
+              "stderrTail": ""
+            },
+            {
+              "repetition": 4,
+              "warmup": {
+                "totalRequests": 150,
+                "completed": 150,
+                "errors": 0,
+                "canonicalMismatches": 0,
+                "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+                "wallMs": 231.38839200000803,
+                "throughputPerSecond": 648.2606958087803,
+                "latencyMs": {
+                  "count": 150,
+                  "median": 15.30215699999826,
+                  "p90": 29.622803999998723,
+                  "min": 9.21656799998891,
+                  "max": 34.458169000005
+                }
+              },
+              "totalRequests": 600,
+              "completed": 600,
+              "errors": 0,
+              "canonicalMismatches": 0,
+              "canonicalSha256": "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53",
+              "wallMs": 807.4759820000036,
+              "throughputPerSecond": 743.0561569322285,
+              "latencyMs": {
+                "count": 600,
+                "median": 13.610188999991806,
+                "p90": 27.863916000002064,
+                "min": 1.361399999994319,
+                "max": 32.29580900000292
+              },
+              "serverCpuSecondsDuringMeasuredWindow": 0.86,
+              "serverCpuUtilizationDuringMeasuredWindow": 1.0650471582695276,
+              "harnessCpuSecondsDuringMeasuredWindow": 0.150528,
+              "rssAfterMeasuredWindowKiB": 65192,
+              "peakRssAfterMeasuredWindowKiB": 65192,
+              "stderrTail": ""
+            }
+          ],
+          "summary": {
+            "throughputPerSecond": {
+              "count": 5,
+              "median": 633.775894146056,
+              "p90": 743.0561569322285,
+              "min": 587.9345661634608,
+              "max": 743.0561569322285
+            },
+            "latencyMedianMs": {
+              "count": 5,
+              "median": 15.110749000001306,
+              "p90": 15.19919850000042,
+              "min": 13.610188999991806,
+              "max": 15.19919850000042
+            },
+            "latencyP90Ms": {
+              "count": 5,
+              "median": 31.329076000001805,
+              "p90": 32.65127199999915,
+              "min": 27.863916000002064,
+              "max": 32.65127199999915
+            },
+            "serverCpuMsPerRequest": {
+              "count": 5,
+              "median": 1.6333333333333333,
+              "p90": 1.8166666666666667,
+              "min": 1.4333333333333333,
+              "max": 1.8166666666666667
+            },
+            "harnessCpuMsPerRequest": {
+              "count": 5,
+              "median": 0.27763666666666664,
+              "p90": 0.4272283333333333,
+              "min": 0.24194666666666664,
+              "max": 0.4272283333333333
+            },
+            "peakRssAfterMeasuredWindowKiB": {
+              "count": 5,
+              "median": 64860,
+              "p90": 70368,
+              "min": 64792,
+              "max": 70368
+            },
+            "canonicalDigests": [
+              "e30b36d0af4d01c2c814ccf91b70a7eb1fb1c446cb4e4af621e12f343e1bcc53"
+            ],
+            "completed": 3000,
+            "errors": 0,
+            "canonicalMismatches": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "experiment": "aot-runtime-shift",
+  "phase": "build",
+  "generatedAt": "2026-12-19T16:51:48.884Z",
+  "platform": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpuCount": 8
+  },
+  "toolchains": {
+    "node": {
+      "exitCode": 0,
+      "stdout": "v24.11.1",
+      "stderr": ""
+    },
+    "bun": {
+      "exitCode": 0,
+      "stdout": "1.5.0",
+      "stderr": ""
+    },
+    "bunRevision": {
+      "exitCode": 0,
+      "stdout": "1.5.0+9749a871a",
+      "stderr": ""
+    },
+    "nodeExecutable": {
+      "path": "/home/ubuntu/.local/node/bin/node",
+      "bytes": 121116896
+    },
+    "bunExecutable": {
+      "path": "/home/ubuntu/.bun/bin/bun",
+      "bytes": 159201928
+    }
+  },
+  "measurementHelper": {
+    "id": "measure-process-helper",
+    "command": [
+      "cc",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-o",
+      "artifacts/measure-process",
+      "scripts/measure-process.c"
+    ],
+    "wallMs": 75.410207,
+    "exitCode": 0,
+    "stdoutTail": "",
+    "stderrTail": "",
+    "output": "artifacts/measure-process",
+    "bytes": 16712
+  },
+  "builds": [
+    {
+      "id": "shared-node-bundle",
+      "command": [
+        "bun",
+        "build",
+        "src/workloads/cli-typed.ts",
+        "src/workloads/cli-dynamic.ts",
+        "src/workloads/cli-normalized.ts",
+        "src/workloads/server.ts",
+        "--outdir",
+        "dist",
+        "--target",
+        "node",
+        "--minify"
+      ],
+      "wallMs": 12.153971000000013,
+      "reportedPhasesMs": {},
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "Bundled 5 modules in 4ms\n\n  cli-typed.js       2.49 KB  (entry point)\n  cli-dynamic.js     2.58 KB  (entry point)\n  cli-normalized.js  2.58 KB  (entry point)\n  server.js          3.40 KB  (entry point)\n\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "dist/cli-typed.js",
+          "bytes": 2487
+        },
+        {
+          "path": "dist/cli-dynamic.js",
+          "bytes": 2577
+        },
+        {
+          "path": "dist/cli-normalized.js",
+          "bytes": 2580
+        },
+        {
+          "path": "dist/server.js",
+          "bytes": 3401
+        }
+      ]
+    },
+    {
+      "id": "bun-aot-cli",
+      "command": [
+        "bun",
+        "compile",
+        "--production",
+        "src/workloads/cli-typed.ts",
+        "--outfile",
+        "artifacts/cli-typed-aot"
+      ],
+      "wallMs": 297.16509900000005,
+      "reportedPhasesMs": {
+        "bundle": 57,
+        "check": 88,
+        "compile": 144
+      },
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "   [57ms]  bundle  2 modules\n   [88ms]   check  220 lines\n  [144ms] compile  artifacts/cli-typed-aot  71.5 MB\n         build id  90f85cd695cd3fff8b8836395a833a05\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts/cli-typed-aot",
+          "bytes": 71466704
+        }
+      ]
+    },
+    {
+      "id": "bun-aot-cli-dynamic",
+      "command": [
+        "bun",
+        "compile",
+        "--production",
+        "src/workloads/cli-dynamic.ts",
+        "--outfile",
+        "artifacts/cli-dynamic-aot"
+      ],
+      "wallMs": 301.781459,
+      "reportedPhasesMs": {
+        "bundle": 69,
+        "check": 83,
+        "compile": 130
+      },
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "   [69ms]  bundle  2 modules\n   [83ms]   check  230 lines\n  [130ms] compile  artifacts/cli-dynamic-aot  71.6 MB\n         build id  f77c03aa85501d10dd8cb1c19ce0dcf8\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts/cli-dynamic-aot",
+          "bytes": 71585360
+        }
+      ]
+    },
+    {
+      "id": "bun-aot-cli-normalized",
+      "command": [
+        "bun",
+        "compile",
+        "--production",
+        "src/workloads/cli-normalized.ts",
+        "--outfile",
+        "artifacts/cli-normalized-aot"
+      ],
+      "wallMs": 284.9251330000001,
+      "reportedPhasesMs": {
+        "bundle": 55,
+        "check": 89,
+        "compile": 133
+      },
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "   [55ms]  bundle  2 modules\n   [89ms]   check  230 lines\n  [133ms] compile  artifacts/cli-normalized-aot  71.6 MB\n         build id  b2406f3022751f2081d5bb3b1336fa38\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts/cli-normalized-aot",
+          "bytes": 71585360
+        }
+      ]
+    },
+    {
+      "id": "bun-aot-server",
+      "command": [
+        "bun",
+        "compile",
+        "--production",
+        "src/workloads/server.ts",
+        "--outfile",
+        "artifacts/server-aot"
+      ],
+      "wallMs": 587.688281,
+      "reportedPhasesMs": {
+        "bundle": 56,
+        "check": 115,
+        "compile": 405
+      },
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "   [56ms]  bundle  2 modules\n  [115ms]   check  292 lines\n  [405ms] compile  artifacts/server-aot  74.6 MB\n         build id  25b22582adb581c8d47359ed37b9fb8c\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts/server-aot",
+          "bytes": 74567056
+        }
+      ]
+    }
+  ],
+  "explanations": [
+    {
+      "id": "bun-aot-cli",
+      "command": [
+        "bun",
+        "check",
+        "--no-script",
+        "--aot",
+        "--explain=json",
+        "src/workloads/cli-typed.ts"
+      ],
+      "exitCode": 0,
+      "output": "benchmarks/results/cli-typed-aot-explain.jsonl",
+      "stdoutBytes": 1918,
+      "stderrTail": "✓ No type errors in 2 files, 220 lines\n"
+    },
+    {
+      "id": "bun-aot-cli-dynamic",
+      "command": [
+        "bun",
+        "check",
+        "--no-script",
+        "--aot",
+        "--explain=json",
+        "src/workloads/cli-dynamic.ts"
+      ],
+      "exitCode": 0,
+      "output": "benchmarks/results/cli-dynamic-aot-explain.jsonl",
+      "stdoutBytes": 3971,
+      "stderrTail": "✓ No type errors in 2 files, 230 lines\n"
+    },
+    {
+      "id": "bun-aot-cli-normalized",
+      "command": [
+        "bun",
+        "check",
+        "--no-script",
+        "--aot",
+        "--explain=json",
+        "src/workloads/cli-normalized.ts"
+      ],
+      "exitCode": 0,
+      "output": "benchmarks/results/cli-normalized-aot-explain.jsonl",
+      "stdoutBytes": 4688,
+      "stderrTail": "✓ No type errors in 2 files, 230 lines\n"
+    },
+    {
+      "id": "bun-aot-server",
+      "command": [
+        "bun",
+        "check",
+        "--no-script",
+        "--aot",
+        "--explain=json",
+        "src/workloads/server.ts"
+      ],
+      "exitCode": 0,
+      "output": "benchmarks/results/server-aot-explain.jsonl",
+      "stdoutBytes": 12872,
+      "stderrTail": "✓ No type errors in 2 files, 292 lines\n"
+    }
+  ]
+}

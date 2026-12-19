@@ -1,2 +1,61 @@
-# heavy-world-js
-Empirical JavaScript runtime and validation-cost laboratory inspired by Heavy World
+# Heavy World JS
+
+Empirical JavaScript runtime and validation-cost laboratory inspired by [Heavy World](https://github.com/lekoala/heavy-world-experiment).
+
+Heavy World JS is an independent research laboratory. Its objective is to discover transferable architectural principles across modern JavaScript runtimes and frameworks, including native Bun, Hono, Elysia and Node.js environments. It is not intended to drive the development of `kaly-js` or any other framework.
+
+The laboratory does not try to prove that Bun is better than Node.js, or that ahead-of-time compilation is better than a JIT. It studies what changes when work moves between build time, startup time and steady-state execution.
+
+## Evidence levels
+
+The repository distinguishes three levels of evidence:
+
+1. **Fundamental phenomenon isolation** — a small controlled probe establishes that a runtime or representation phenomenon exists inside a narrow validity perimeter.
+2. **Cross-runtime and cross-framework transfer** — equivalent application behavior is measured across selected runtimes or frameworks to test whether the phenomenon survives implementation transfer.
+3. **Real application transfer** — a production-shaped application measures whether the isolated phenomenon remains decision-relevant after module graphs, dependencies, framework behavior and application work are included.
+
+A generalizable hypothesis is not demonstrated transferability. Transfer targets are selected according to the phenomenon under investigation; not every experiment needs to cover every framework. A finding that existing frameworks already handle a problem adequately is a successful research outcome.
+
+## First experiment: the AOT runtime shift
+
+Bun 1.5 can compile TypeScript and JavaScript ahead of time into standalone executables. The upstream claims are plausible but not evidence for this repository: the probe compares the same workloads under:
+
+- Node.js running a minified JavaScript bundle;
+- Bun running the same minified JavaScript bundle;
+- a Bun AOT standalone executable.
+
+It measures:
+
+- build time and artifact size;
+- CLI process cold start, CPU and peak RSS;
+- HTTP server time to first response and peak RSS;
+- warm HTTP throughput, latency, CPU and peak RSS;
+- exact output/response equivalence against independent expected results.
+
+The probe uses three deliberately small workload shapes:
+
+- a trusted type-stable producer;
+- a guarded JSON boundary that validates fields but aggregates through unknown object shapes;
+- a normalized JSON boundary that validates and copies items into typed objects before aggregation.
+
+They produce the same summary, but they do not provide the same guarantees. That distinction is part of the experiment: TypeScript types and Bun AOT compilation can change runtime cost without making external input conform to the type contract.
+
+The first implementation intentionally uses `node:http` in all runtimes. This is **level 1 evidence**: it isolates a fundamental runtime lifecycle effect more than a Bun-native server API would, but it does not demonstrate transfer to `Bun.serve()`, framework implementations or real applications. The probe is measurement infrastructure, not a proposal for another JavaScript framework.
+
+## Commands
+
+Requirements: Linux, Node.js 24+, Bun 1.5+ and a C compiler for the small `wait4` measurement helper.
+
+```sh
+bun install         # installs the pinned type definitions
+make check          # type checks the TypeScript workload sources
+make build          # builds the measurement helper, bundles and AOT executables
+make bench-aot-ci   # small CI-sized probe plus structural assertions
+make bench-aot      # larger local probe plus structural assertions
+```
+
+Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifact is intentionally not committed.
+
+## Status
+
+This repository currently contains level 1 feasibility evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md) for the current findings and validity perimeter.
