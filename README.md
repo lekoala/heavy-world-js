@@ -78,6 +78,13 @@ The compiler-provisioning probe examines the toolchain cost exposed by Typia's n
 
 The central question is not whether Typia is desirable; it is how much of the multi-gibibyte intermediate compiler cache is required in each environment, and which parts are construction or acceleration state rather than reusable artifacts. Manual cache transplantation is measured as cache-admission feasibility, not assumed to be a supported or secure distribution mechanism.
 
+
+### Rendering Economics — level 1 feasibility evidence
+
+The rendering probe isolates template composition, escaping, materialization and streaming without designing a rendering API. It compares byte-identical escaped HTML across concatenation, array joins, item partials, nested tagged templates and a lazy generator under Node.js and Bun, with a deliberately insecure trusted control.
+
+Its central result is lifecycle-shaped: escaping cost is strongly input-shaped, concatenation is not universally worse than array joining, and streaming is primarily a first-byte/memory-lifetime trade rather than a throughput trick. The probe measures in-memory production only, not HTTP backpressure or real framework rendering.
+
 ## Commands
 
 Requirements: Linux, Node.js 24+, Bun 1.5+ and a C compiler for the small `wait4` measurement helper.
@@ -95,10 +102,12 @@ make bench-type-validation-t2-ci # small CI-sized validation lifecycle probe
 make bench-type-validation-t2  # full validation lifecycle probe
 make bench-compiler-provisioning-ci # CI-sized compiler provisioning probe
 make bench-compiler-provisioning  # full compiler provisioning probe, including cold install
+make bench-rendering-ci     # CI-sized rendering economics probe
+make bench-rendering        # full rendering economics probe
 ```
 
 Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifact is intentionally not committed.
 
 ## Status
 
-The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md), [experiments/type-validation-economics](experiments/type-validation-economics/README.md), and [experiments/compiler-provisioning-tax](experiments/compiler-provisioning-tax/README.md) for the current findings and validity perimeters.
+The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md), [experiments/type-validation-economics](experiments/type-validation-economics/README.md), [experiments/compiler-provisioning-tax](experiments/compiler-provisioning-tax/README.md), and [experiments/rendering-economics](experiments/rendering-economics/README.md) for the current findings and validity perimeters.
