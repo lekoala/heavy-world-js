@@ -16,7 +16,9 @@ The repository distinguishes three levels of evidence:
 
 A generalizable hypothesis is not demonstrated transferability. Transfer targets are selected according to the phenomenon under investigation; not every experiment needs to cover every framework. A finding that existing frameworks already handle a problem adequately is a successful research outcome.
 
-## First experiment: the AOT runtime shift
+## Experiments
+
+### AOT runtime shift — level 1 feasibility
 
 Bun 1.5 can compile TypeScript and JavaScript ahead of time into standalone executables. The upstream claims are plausible but not evidence for this repository: the probe compares the same workloads under:
 
@@ -42,20 +44,32 @@ They produce the same summary, but they do not provide the same guarantees. That
 
 The first implementation intentionally uses `node:http` in all runtimes. This is **level 1 evidence**: it isolates a fundamental runtime lifecycle effect more than a Bun-native server API would, but it does not demonstrate transfer to `Bun.serve()`, framework implementations or real applications. The probe is measurement infrastructure, not a proposal for another JavaScript framework.
 
+### Runtime shift transfer — level 2 cross-framework evidence
+
+The transfer probe compares equivalent `GET /empty` and `GET /summary` endpoints implemented with native `Bun.serve`, Hono and Elysia. Each implementation is measured under three Bun packaging modes:
+
+- direct TypeScript execution;
+- a minified bundled JavaScript artifact;
+- a Bun AOT standalone executable.
+
+All framework implementations are hosted through the same `Bun.serve` adapter and return the same `Response` bodies. This isolates framework dispatch and packaging transfer; it does not evaluate framework-specific features, Node adapters or production application shape.
+
 ## Commands
 
 Requirements: Linux, Node.js 24+, Bun 1.5+ and a C compiler for the small `wait4` measurement helper.
 
 ```sh
-bun install         # installs the pinned type definitions
+bun install         # installs the pinned dependencies
 make check          # type checks the TypeScript workload sources
 make build          # builds the measurement helper, bundles and AOT executables
 make bench-aot-ci   # small CI-sized probe plus structural assertions
 make bench-aot      # larger local probe plus structural assertions
+make bench-transfer-ci  # small CI-sized transfer probe plus assertions
+make bench-transfer     # larger local transfer probe plus assertions
 ```
 
 Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifact is intentionally not committed.
 
 ## Status
 
-This repository currently contains level 1 feasibility evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md) for the current findings and validity perimeter.
+The repository currently contains level 1 feasibility evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md) and [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md) for the current findings and validity perimeters.

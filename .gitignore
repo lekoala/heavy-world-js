@@ -1,5 +1,8 @@
 node_modules/
 dist/
 artifacts/
+dist-transfer/
+artifacts-transfer/
 benchmarks/results/ci-aot-probe.json
+benchmarks/results/ci-transfer-probe.json
 *.log
