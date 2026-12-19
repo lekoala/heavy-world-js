@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type &amp; Validation Economics — Heavy World JS</title>
+<meta name="description" content="What do runtime guarantees cost across their validation lifecycle?">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main>
+<section class="research-hero">
+<div class="topbar">
+  <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
+  <nav aria-label="Public research navigation"><a href="../methodology.html">Research</a><a href="../findings.html">Findings</a><a href="https://github.com/lekoala/heavy-world-js">GitHub</a></nav>
+</div>
+<span class="status measured">Level 1 · Measured</span>
+<h1>Type &amp; Validation Economics</h1>
+<p>What do runtime guarantees cost across their validation lifecycle?</p>
+</section>
+
+<section>
+<h2>Research question</h2>
+<p>What do runtime guarantees cost across their validation lifecycle?</p>
+</section>
+
+<section>
+<h2>Hypothesis</h2>
+<p>Runtime validation cost depends on where schema preparation, first use and repeated validation happen, and semantic guarantees differ even when acceptance verdicts appear similar.</p>
+</section>
+
+<section>
+<h2>Experimental design</h2>
+<p>First compare validators against one shared positive/negative corpus, then measure preparation, cold process startup, first valid/invalid validation and warm repeated validation across build modes.</p>
+</section>
+
+<section>
+<h2>Correctness contract</h2>
+<p>Validators are compared through declared target verdicts, returned-value behavior, object identity and mutation observations; TypeScript is retained only as a deliberately unsafe control.</p>
+</section>
+
+<section>
+<h2>Evidence</h2>
+<div class="evidence-grid">
+<div class="evidence"><strong>5/32</strong><span>TypeScript unsafe control agreement with target verdicts</span></div>
+<div class="evidence"><strong>15.49 ms</strong><span>ArkType runtime first valid validation, bundle median</span></div>
+<div class="evidence"><strong>0.057 ms</strong><span>ArkType precompiled first valid validation, AOT median</span></div>
+</div>
+<p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+
+<section>
+<h2>Findings</h2>
+<ul><li>TypeScript annotations are compile-time evidence, not runtime guarantees.</li><li>Similar acceptance verdicts can hide different returned-object identity, copying and mutation guarantees.</li><li>Validator precompilation, application bundling and application AOT are distinct movements of work.</li><li>Runtime compilation can amortize over repeated validations, but the current evidence does not establish a universal break-even point.</li></ul>
+</section>
+
+<section>
+<h2>Validity perimeter</h2>
+<ul><li>Thirty-two shared contract cases and one deliberately small validation workload.</li><li>Exact dependency versions are part of the evidence; validator behavior may evolve.</li><li>JSON-domain inputs and JavaScript object-domain inputs are explicitly distinguished.</li></ul>
+</section>
+
+<section>
+<h2>Counterexamples and negative controls</h2>
+<ul><li>TypeBox diverges on present undefined optional properties in the JavaScript object domain.</li><li>Zod diverges on the astral/UTF-16 length boundary.</li><li>Object-identity preservation differs even when acceptance verdicts are close.</li></ul>
+</section>
+
+<section>
+<h2>Reproduction</h2>
+<p><code>make bench-type-validation-t1 &amp;&amp; make bench-type-validation-t2</code></p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/type-validation-economics/README.md">Experiment report ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/type-validation-t1.json">T1 raw artifact ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/type-validation-lifecycle.json">Lifecycle raw artifact ↗</a> · <a href="../index.html">All research pages</a></p>
+</section>
+
+<section>
+<h2>Next questions</h2>
+<ul><li>Measure repeated downstream consumption under explicitly comparable downstream guarantees.</li><li>Separate wrong-runtime-type fallback from explicit validation failure in a dedicated probe.</li></ul>
+</section>
+</main>
+</body>
+</html>

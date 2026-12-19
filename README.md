@@ -85,6 +85,16 @@ The rendering probe isolates template composition, escaping, materialization and
 
 Its central result is lifecycle-shaped: escaping cost is strongly input-shaped, concatenation is not universally worse than array joining, and streaming is primarily a first-byte/memory-lifetime trade rather than a throughput trick. The probe measures in-memory production only, not HTTP backpressure or real framework rendering.
 
+### Public research pages
+
+The `docs/` site is the public research surface for Heavy World JS. Generated experiment pages are produced from committed artifacts by `scripts/build-public-pages.mjs`; editorial overview, methodology and findings pages remain deliberately small. The site uses static HTML, CSS and Markdown only, with no server runtime or JavaScript framework.
+
+```sh
+make docs              # regenerate generated public research pages
+make check-public-pages # verify freshness, required evidence and local links
+```
+
+
 ## Commands
 
 Requirements: Linux, Node.js 24+, Bun 1.5+ and a C compiler for the small `wait4` measurement helper.

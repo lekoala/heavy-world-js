@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heavy World JS — The economics of moving work</title>
+<meta name="description" content="An empirical JavaScript laboratory for runtime architecture, compilation, validation, provisioning and rendering.">
+<link rel="stylesheet" href="./assets/site.css">
+</head>
+<body>
+<main>
+<section class="hero">
+<div class="hero-inner">
+  <div class="topbar">
+    <a class="brand" href="./">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      <a href="methodology.html">Research</a>
+      <a href="findings.html">Findings</a>
+      <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
+    </nav>
+  </div>
+  <div class="eyebrow">An empirical JavaScript laboratory</div>
+  <h1>The economics of moving work.</h1>
+  <p class="subtitle">What happens when JavaScript work moves between provisioning, build time, startup, first use and steady-state execution?</p>
+  <div class="hero-metrics">
+    <div class="hero-metric"><strong>2.68 GiB</strong><span>Intermediate Go compilation cache</span></div>
+    <div class="hero-metric"><strong>31.9 MiB</strong><span>Resulting transformer executable</span></div>
+  </div>
+  <p class="hero-note">Compiler provisioning probe · Single cold observation · Logical bytes</p>
+</div>
+</section>
+
+<section>
+<h2>The lifecycle of work</h2>
+<div class="lifecycle" aria-label="Work lifecycle">
+  <div class="lifecycle-step">Provision</div>
+  <div class="lifecycle-step">Build</div>
+  <div class="lifecycle-step">Startup</div>
+  <div class="lifecycle-step">First use</div>
+  <div class="lifecycle-step">Steady state</div>
+</div>
+<div class="lifecycle-loop">Moving work changes its cost and frequency.</div>
+<p class="caption">Heavy World JS studies where JavaScript work is performed, how often it repeats, what it guarantees, and whether moving it actually removes the cost.</p>
+</section>
+
+<section>
+<h2>Research experiments</h2>
+<div class="grid">
+<div class="card">
+<span class="status measured">Level 1 · Feasibility</span>
+<h3><a href="research/aot-runtime-shift.html">AOT Runtime Shift</a></h3>
+<p>Where does execution work move when Bun compiles the application ahead of time?</p>
+<div class="meta">01 · <a href="research/aot-runtime-shift.html">Research page</a></div>
+</div>
+<div class="card">
+<span class="status transfer">Level 2 · Transfer</span>
+<h3><a href="research/runtime-shift-transfer.html">Runtime Shift Transfer</a></h3>
+<p>Does the startup effect survive equivalent native Bun, Hono and Elysia applications?</p>
+<div class="meta">02 · <a href="research/runtime-shift-transfer.html">Research page</a></div>
+</div>
+<div class="card">
+<span class="status measured">Level 1 · Measured</span>
+<h3><a href="research/type-validation-economics.html">Type &amp; Validation Economics</a></h3>
+<p>What do runtime guarantees cost across their validation lifecycle?</p>
+<div class="meta">03 · <a href="research/type-validation-economics.html">Research page</a></div>
+</div>
+<div class="card">
+<span class="status measured">Level 1 · Probe</span>
+<h3><a href="research/compiler-provisioning-tax.html">Compiler Provisioning Tax</a></h3>
+<p>What does it cost to manufacture the toolchain before it can produce application artifacts?</p>
+<div class="meta">04 · <a href="research/compiler-provisioning-tax.html">Research page</a></div>
+</div>
+<div class="card">
+<span class="status active">Research in progress</span>
+<h3><a href="research/rendering-economics.html">Rendering Economics</a></h3>
+<p>Where should representation work happen: composition, escaping, materialization or streaming?</p>
+<div class="meta">05 · <a href="research/rendering-economics.html">Research page</a></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Compiler provisioning — intermediate state vs executable</h2>
+<div class="big-visual">
+<p class="muted">Single cold observation, in logical bytes.</p>
+<div class="compare">
+  <div>Intermediate Go cache<strong>2.68 GiB</strong></div>
+  <div>Transformer executable<strong>31.9 MiB</strong></div>
+</div>
+<div class="sizebar" role="img" aria-label="The intermediate cache is about 86 times larger than the executable"><div class="executable"></div></div>
+<div class="legend"><span><i class="cache"></i>Intermediate cache</span><span><i class="exe"></i>Executable</span></div>
+<div class="ratio">86×</div>
+<p>The intermediate cache represents about 86 times the size of the produced executable.</p>
+<p class="muted">A size comparison, not a measure of recoverable disk space and not a conclusion about Typia's runtime performance.</p>
+<p><a href="research/compiler-provisioning-tax.html">Read the public research page</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/compiler-provisioning-tax/README.md">Inspect the experiment report ↗</a></p>
+</div>
+</section>
+
+<section>
+<h2>Three levels of evidence</h2>
+<div class="levels">
+  <div class="level"><strong>Level 1 — Isolation</strong><span>The phenomenon exists in a controlled environment with explicit correctness controls.</span></div>
+  <div class="level"><strong>Level 2 — Transfer</strong><span>The phenomenon survives across representative runtimes or frameworks with documented equivalence.</span></div>
+  <div class="level"><strong>Level 3 — Application</strong><span>The phenomenon remains significant in a realistic application shape.</span></div>
+</div>
+<p class="caption">Maturity is independent of level: an experiment can be complete at level 1 without demonstrated level 2 transferability.</p>
+</section>
+
+<section>
+<h2>A research program, not framework advocacy</h2>
+<div class="grid">
+<div class="card">
+<h3>JavaScript laboratory</h3>
+<p>Runtime architecture, compilation, validation, provisioning and rendering. Heavy World JS is independent research; it is not intended to drive the development of kaly-js or any other framework.</p>
+<p><a href="overview.html">Read the overview</a></p>
+</div>
+<div class="card">
+<h3>PHP laboratory</h3>
+<p>Application architecture, persistence, integration testing, coordination, representation and guarantees. The JavaScript laboratory reuses the research discipline, not the application implementation.</p>
+<p><a href="https://lekoala.github.io/heavy-world-experiment/">Visit Heavy World Experiment ↗</a></p>
+</div>
+</div>
+<p><strong>Shared question:</strong> where, when, how often and under which guarantees should work be performed?</p>
+</section>
+
+<footer>
+<p>Independent research · Reproducible evidence · No framework advocacy</p>
+<p><a href="methodology.html">Methodology</a> · <a href="findings.html">Findings</a> · <a href="https://github.com/lekoala/heavy-world-js">GitHub repository ↗</a></p>
+</footer>
+</main>
+</body>
+</html>

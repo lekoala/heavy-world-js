@@ -17,7 +17,9 @@
     "bench:compiler-provisioning": "make bench-compiler-provisioning",
     "bench:compiler-provisioning:ci": "make bench-compiler-provisioning-ci",
     "bench:rendering": "make bench-rendering",
-    "bench:rendering:ci": "make bench-rendering-ci"
+    "bench:rendering:ci": "make bench-rendering-ci",
+    "docs:build": "make docs",
+    "docs:check": "make check-public-pages"
   },
   "engines": {
     "node": ">=24",
