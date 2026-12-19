@@ -23,6 +23,10 @@ The probe distinguishes four cache layers:
 - the Go build cache used while constructing the plugin;
 - the Go module cache containing downloaded Go sources.
 
+The truly cold cell passes an absent explicit directory to `bun install --cache-dir`, sets `TTSC_CACHE_DIR` and `TTSC_GO_CACHE_DIR` to an absent isolated ttsc tree, and sets `GOMODCACHE`/`GOPATH` to absent isolated directories. ttsc passes its dedicated Go build root to the compiler as `GOCACHE` for the actual build. A separate negative control runs `bun install --offline` against an explicitly empty isolated cache; it must fail with an empty cache; in the measured environment, where the repository installation has populated the host-global cache, this is a negative control against silent fallback to that cache when `--cache-dir` is used. Non-cold fresh-project cells use `bun install --offline` after the repository installation so the CI probe does not need registry access.
+
+All temporary clones, transplants and cold caches live below a fresh system temporary directory and are removed in a `finally` path. The probe does not create additional working directories in the repository. Logical cache bytes are uncompressed local file bytes, not network-transfer bytes.
+
 The important structural control is not timing: a reused plugin must preserve the same plugin key, leave the isolated Go build cache empty and produce identical generated output. One cell copies the small `plugins` cache tree; a stricter cell copies only the executable at `plugins/<key>/plugin`. Copying a binary into a cache is treated as a feasibility measurement of ttsc cache admission, not as proof of an official signed distribution channel or a secure supply chain.
 
 Reported cache sizes are logical file bytes. They are not additive disk-block measurements, especially where Bun may use hard links between its cache and `node_modules`.
@@ -37,9 +41,9 @@ One single-shot cold environment was measured with a fresh source copy, an empty
 
 | stage or artifact | measured value |
 |---|---:|
-| `bun install --frozen-lockfile` | 761 ms |
-| first `ttsc -p tsconfig.typia.json` compile, including Go module download and native plugin construction | 155.0 s |
-| end-to-end wall time for these two stages | 155.8 s |
+| `bun install --frozen-lockfile` | 627 ms |
+| first `ttsc -p tsconfig.typia.json` compile, including Go module download and native plugin construction | 148.2 s |
+| end-to-end wall time for these two stages | 148.8 s |
 | Bun cache logical size | 243.4 MiB |
 | `node_modules` logical package payload | 243.4 MiB |
 | bundled `@ttsc/linux-x64` Go SDK logical package payload within it | 150.7 MiB |
@@ -50,7 +54,7 @@ One single-shot cold environment was measured with a fresh source copy, an empty
 
 The compile produced the same plugin key as the donor cache: `40d420989d821bbe4ba4985970ac84a9`. This confirms that the key is stable across the original and freshly cloned project paths for the pinned inputs measured here.
 
-T2 had measured 120.6 s when the host Go module cache was already populated but ttsc/Go build caches were empty. The difference from this 155.0 s full-cold run is about 34.4 s, but that comparison crosses separate single runs and includes network variability; it is contextual evidence, not a controlled marginal download cost.
+T2 had measured 120.6 s when the host Go module cache was already populated but ttsc/Go build caches were empty. The difference from this 148.2 s full-cold run is about 27.6 s, but that comparison crosses separate single runs and includes network variability; it is contextual evidence, not a controlled marginal download cost.
 
 ### Precompiled plugin reuse
 
@@ -58,12 +62,12 @@ The decisive structural result is positive: copying the correctly keyed plugin a
 
 | cell | first compile ms | subsequent median ms | Go build cache | plugin key |
 |---|---:|---:|---:|---|
-| original project, existing plugin cache | 2454.4 | 589.8 | 0 bytes | unchanged |
-| whole plugin tree transplanted, same project | 2525.2 | 579.3 | 0 bytes | unchanged |
-| whole plugin tree transplanted, fresh clone | 2869.9 | 538.7 | 0 bytes | unchanged |
-| binary-only transplant, fresh clone | 2766.7 | 690.3 | 0 bytes | unchanged |
+| original project, existing plugin cache | 2218.8 | 566.3 | 0 bytes | unchanged |
+| whole plugin tree transplanted, same project | 2594.0 | 503.7 | 0 bytes | unchanged |
+| whole plugin tree transplanted, fresh clone | 3033.3 | 642.6 | 0 bytes | unchanged |
+| binary-only transplant, fresh clone | 2810.9 | 572.2 | 0 bytes | unchanged |
 
-In all transplant cells, ttsc did not print its source-plugin build message, the isolated Go build cache stayed empty, no second plugin key appeared and the generated validator hash was identical to the warm reference. The reusable binary itself is 33,485,362 bytes (31.9 MiB), statically linked, with debug information. The first invocation still cost about 2.5–2.9 s even when no compilation occurred; subsequent invocations were around 0.54–0.69 s in this small project. Plugin reuse removes native compilation, not all first-use loader/cache work.
+In all transplant cells, ttsc did not print its source-plugin build message, the isolated Go build cache stayed empty, no second plugin key appeared and the generated validator hash was identical to the warm reference. The reusable binary itself is 33,485,362 bytes (31.9 MiB), statically linked, with debug information. The first invocation still cost about 2.2–3.0 s even when no compilation occurred; subsequent invocations were around 0.50–0.64 s in this small project. Plugin reuse removes native compilation, not all first-use loader/cache work.
 
 This is evidence that the 2.68 GiB Go build cache is construction residue/acceleration state rather than a required runtime artifact. It is not yet evidence of a complete distribution design: a real precompiled-plugin mechanism would need versioned cache keys, platform coverage and supply-chain trust metadata.
 
@@ -73,12 +77,12 @@ The semantic edit changed `tags.MaxLength<200>` to `tags.MaxLength<201>` in the 
 
 | feedback path | measured latency |
 |---|---:|
-| first baseline compile in the fresh project | 2700.4 ms |
-| one-shot edit regeneration, two cycles | 584.1–650.6 ms |
-| one-shot restore regeneration, two cycles | 571.2–597.9 ms |
-| `ttsc --watch` initial startup/build | 1953.7 ms |
-| watch-mode edit feedback, two cycles | 637.5–717.2 ms |
-| watch-mode restore feedback, two cycles | 639.9–711.4 ms |
+| first baseline compile in the fresh project | 2805.7 ms |
+| one-shot edit regeneration, two cycles | 547.8–581.7 ms |
+| one-shot restore regeneration, two cycles | 566.4–599.6 ms |
+| `ttsc --watch` initial startup/build | 2112.1 ms |
+| watch-mode edit feedback, two cycles | 641.0–723.8 ms |
+| watch-mode restore feedback, two cycles | 618.0–858.8 ms |
 
 For this deliberately small project, the edit-feedback cost is sub-second once the plugin exists. One-shot regeneration and watch-mode feedback are in the same narrow range; the measurements do not show a large hidden watch-mode penalty or a large resident-compiler advantage. Neither result transfers automatically to a large application graph.
 
@@ -99,7 +103,7 @@ The provisioning cost also includes a bundled toolchain dependency. On this Linu
 ## Validity perimeter and limits
 
 - Evidence is level 1 toolchain evidence on Linux x86_64 with 8 logical CPUs, not cross-platform or real-application transfer.
-- The truly cold install cell is a single-shot measurement. Registry, module-proxy and network timing are environmental and must not be treated as stable benchmark constants.
+- The truly cold install cell is a single-shot measurement. Registry, module-proxy and network timing are environmental and must not be treated as stable benchmark constants. Its logical package/cache sizes are not compressed network-byte measurements.
 - The project is deliberately small. Incremental regeneration latency may scale with project size, import graph shape and type complexity.
 - Transplanting a binary shows that this ttsc version admits a correctly keyed cache artifact across fresh project paths on this machine. It does not prove official upstream support for distributing that artifact, nor supply-chain authenticity, reproducibility, cross-OS portability or forward compatibility.
 - ttsc's cache key intentionally covers platform, toolchain, source and environment inputs. A distributable artifact would need versioned keying and trust metadata; a bare executable copied between unrelated environments is not a generally safe distribution design.

@@ -28,6 +28,9 @@ check(Array.isArray(artifact.ttscCachePaths?.acceleratorRoots) && artifact.ttscC
 check(artifact.scenarios?.projectWarmReference?.exitCodes?.every((code) => code === 0), 'warm reference compiles must exit successfully');
 check(artifact.scenarios?.projectWarmReference?.runs?.every((run) => run.sawSourcePluginBuild === false), 'warm reference must reuse the donor plugin');
 
+check(artifact.negativeControls?.bunCacheIsolation?.passed === true, 'the offline empty-cache Bun negative control must pass');
+check(artifact.negativeControls?.bunCacheIsolation?.cacheAfter?.files === 0, 'the isolated Bun negative-control cache must remain empty');
+
 for (const [name, scenario] of [
   ['pluginOnlySameProject', artifact.scenarios?.pluginOnlySameProject],
   ['pluginOnlyFreshProject', artifact.scenarios?.pluginOnlyFreshProject],
@@ -87,6 +90,9 @@ if (artifact.profile === 'full') {
   check(cold?.ttscCache?.goBuild?.bytes > 1_000_000_000, 'full profile cold compile must populate the Go build cache');
   check(JSON.stringify(cold?.pluginKeysAfter) === JSON.stringify(artifact.donor?.keys), 'full profile cold compile must reproduce the donor plugin key');
   check(cold?.bunCache?.bytes > 1_000_000, 'full profile install must populate the isolated Bun cache');
+  check(cold?.cachePathsAbsentBefore?.bunCache === true, 'full profile must start with an absent isolated Bun cache');
+  check(cold?.cachePathsAbsentBefore?.ttscCache === true, 'full profile must start with an absent isolated ttsc cache');
+  check(cold?.cachePathsAbsentBefore?.goModuleCache === true, 'full profile must start with an absent isolated Go module cache');
   check(cold?.endToEndWallMs > cold?.compile?.wallMs, 'end-to-end cold timing must include dependency installation');
 } else {
   check(cold?.status === 'skipped', 'CI profile must skip the cold install scenario explicitly');

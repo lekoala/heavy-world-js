@@ -76,7 +76,7 @@ The probe explicitly separates validator precompilation from application AOT com
 
 The compiler-provisioning probe examines the toolchain cost exposed by Typia's native `ttsc` transformer. It separates a truly cold dependency/module installation, reuse of a precompiled transformer plugin and incremental validator regeneration after a semantic interface edit.
 
-The central question is not whether Typia is desirable; it is whether the multi-gibibyte intermediate compiler cache is a required recurring cost or merely the construction trace of a much smaller reusable native artifact. Manual cache transplantation is measured as cache-admission feasibility, not assumed to be a supported or secure distribution mechanism.
+The central question is not whether Typia is desirable; it is how much of the multi-gibibyte intermediate compiler cache is required in each environment, and which parts are construction or acceleration state rather than reusable artifacts. Manual cache transplantation is measured as cache-admission feasibility, not assumed to be a supported or secure distribution mechanism.
 
 ## Commands
 

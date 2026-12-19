@@ -249,7 +249,7 @@ function measurePluginOnlySameProject(donor, tempRoot) {
 function measureFreshProjectPluginTransplant(donor, tempRoot) {
   const parent = mkdtempSync(join(tempRoot, 'fresh-transplant-'));
   const projectRoot = cloneProject(parent, 'project');
-  const install = installDependencies(projectRoot);
+  const install = installDependencies(projectRoot, ['--offline']);
   requireSuccess(install, 'fresh transplant bun install');
   const cacheRoot = join(projectRoot, 'node_modules/.cache/ttsc');
   copyPluginCache(donor, cacheRoot);
@@ -268,7 +268,7 @@ function measureFreshProjectPluginTransplant(donor, tempRoot) {
 function measureBinaryOnlyFreshProject(donor, tempRoot) {
   const parent = mkdtempSync(join(tempRoot, 'binary-only-fresh-'));
   const projectRoot = cloneProject(parent, 'project');
-  const install = installDependencies(projectRoot);
+  const install = installDependencies(projectRoot, ['--offline']);
   requireSuccess(install, 'binary-only fresh bun install');
   const cacheRoot = join(projectRoot, 'node_modules/.cache/ttsc');
   copyPluginBinaryOnly(donor, cacheRoot);
@@ -396,7 +396,7 @@ async function measureWatchModeEdits(projectRoot, cacheRoot, sourcePath, generat
 async function measureIncrementalEdits(donor, tempRoot) {
   const parent = mkdtempSync(join(tempRoot, 'incremental-'));
   const projectRoot = cloneProject(parent, 'project');
-  const install = installDependencies(projectRoot);
+  const install = installDependencies(projectRoot, ['--offline']);
   requireSuccess(install, 'incremental bun install');
   const cacheRoot = join(projectRoot, 'node_modules/.cache/ttsc');
   copyPluginCache(donor, cacheRoot);
@@ -457,6 +457,27 @@ async function measureIncrementalEdits(donor, tempRoot) {
   }
 }
 
+function measureBunCacheIsolationControl(tempRoot) {
+  const parent = mkdtempSync(join(tempRoot, 'bun-cache-control-'));
+  const projectRoot = join(parent, 'project');
+  const cacheRoot = join(parent, 'empty-cache');
+  mkdirSync(projectRoot, { recursive: true });
+  mkdirSync(cacheRoot, { recursive: true });
+  cpSync(join(root, 'package.json'), join(projectRoot, 'package.json'));
+  cpSync(join(root, 'bun.lock'), join(projectRoot, 'bun.lock'));
+
+  const result = run(bun, ['install', '--frozen-lockfile', '--offline', '--cache-dir', cacheRoot], { cwd: projectRoot });
+  const cacheAfter = directoryStats(cacheRoot);
+  return {
+    label: 'empty-isolated-bun-cache-offline-negative-control',
+    meaning: 'an offline install with an explicitly empty isolated Bun cache must fail rather than silently falling back to the host-global Bun cache',
+    exitCode: result.exitCode,
+    stderrTail: result.stderr.slice(-1000),
+    cacheAfter,
+    passed: result.exitCode !== 0 && cacheAfter.files === 0 && result.stderr.includes('not in the cache'),
+  };
+}
+
 function measureTrulyColdInstall(tempRoot) {
   const parent = mkdtempSync(join(tempRoot, 'truly-cold-'));
   const projectRoot = cloneProject(parent, 'project');
@@ -465,6 +486,12 @@ function measureTrulyColdInstall(tempRoot) {
   const goModuleCache = join(parent, 'empty-go-module-cache');
   const goPath = join(parent, 'empty-go-path');
 
+  const cachePathsAbsentBefore = {
+    bunCache: !existsSync(bunCache),
+    ttscCache: !existsSync(ttscCache),
+    goModuleCache: !existsSync(goModuleCache),
+    goPath: !existsSync(goPath),
+  };
   const install = installDependencies(projectRoot, ['--cache-dir', bunCache]);
   requireSuccess(install, 'truly cold bun install');
   const compile = compileTypia(projectRoot, ttscCache, {
@@ -476,6 +503,7 @@ function measureTrulyColdInstall(tempRoot) {
   const stats = {
     install: resultEvidence(install),
     compile: resultEvidence(compile),
+    cachePathsAbsentBefore,
     bunCache: directoryStats(bunCache),
     nodeModules: directoryStats(join(projectRoot, 'node_modules')),
     ttscCache: cacheStats(ttscCache),
@@ -548,6 +576,8 @@ try {
       'sawSourcePluginBuild is structural evidence from ttsc stderr; its absence with a zero/small Go build cache indicates cache admission rather than recompilation',
       'manual cache transplantation is a cache-admission feasibility measurement, not evidence of an official signed or otherwise supported distribution channel',
       'cache byte counts are logical file bytes, not additive disk-block measurements; Bun cache and node_modules hard links must not be summed as disk usage',
+      'non-cold fresh-project dependency installs use bun --offline after the repository installation so CI probe cells do not need registry access',
+      'an offline install against an explicitly empty isolated Bun cache must fail; this negative control detects silent fallback to the host-global cache',
       'the truly cold install measurement is a single-shot network-dependent probe and is not a stable benchmark of registry or module-proxy throughput',
     ],
     donor: {
@@ -555,6 +585,9 @@ try {
       pluginBytes: donor.pluginBytes,
       binaryBytes: donor.binaryBytes,
       preparationRuns: donor.preparationRuns,
+    },
+    negativeControls: {
+      bunCacheIsolation: measureBunCacheIsolationControl(tempRoot),
     },
     scenarios: {
       projectWarmReference: measureProjectWarm(),
