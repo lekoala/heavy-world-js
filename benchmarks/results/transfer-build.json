@@ -1,7 +1,7 @@
 {
   "experiment": "runtime-shift-transfer",
   "phase": "build",
-  "generatedAt": "2026-12-19T17:43:41.419Z",
+  "generatedAt": "2026-12-19T17:51:00.331Z",
   "buildRepetitions": 3,
   "platform": {
     "platform": "linux",
@@ -45,11 +45,11 @@
         "bun",
         "--minify"
       ],
-      "wallMs": 25.414018000000397,
+      "wallMs": 27.39102200000002,
       "reportedPhasesMs": {},
       "exitCode": 0,
       "signal": null,
-      "stdoutTail": "Bundled 355 modules in 20ms\n\n  native-server.js  1.42 KB   (entry point)\n  hono-server.js    22.26 KB  (entry point)\n  elysia-server.js  0.38 MB   (entry point)\n\n",
+      "stdoutTail": "Bundled 355 modules in 19ms\n\n  native-server.js  1.42 KB   (entry point)\n  hono-server.js    22.26 KB  (entry point)\n  elysia-server.js  0.38 MB   (entry point)\n\n",
       "stderrTail": "",
       "outputs": [
         {
@@ -67,19 +67,19 @@
       ],
       "repetitions": [
         {
-          "wallMs": 55.34120999999999,
+          "wallMs": 30.468680000000006,
           "reportedPhasesMs": {},
           "exitCode": 0,
           "signal": null
         },
         {
-          "wallMs": 23.425314999999955,
+          "wallMs": 27.39102200000002,
           "reportedPhasesMs": {},
           "exitCode": 0,
           "signal": null
         },
         {
-          "wallMs": 25.414018000000397,
+          "wallMs": 23.153045999999904,
           "reportedPhasesMs": {},
           "exitCode": 0,
           "signal": null
@@ -96,15 +96,15 @@
         "--outfile",
         "artifacts-transfer/native-server-aot"
       ],
-      "wallMs": 357.17178,
+      "wallMs": 283.35489099999995,
       "reportedPhasesMs": {
-        "bundle": 90,
-        "check": 107,
-        "compile": 159
+        "bundle": 50,
+        "check": 77,
+        "compile": 150
       },
       "exitCode": 0,
       "signal": null,
-      "stdoutTail": "   [59ms]  bundle  3 modules\n   [71ms]   check  273 lines\n  [159ms] compile  artifacts-transfer/native-server-aot  71.5 MB\n         build id  4b76a6924a3ac7746b205fba3db841c9\n",
+      "stdoutTail": "   [47ms]  bundle  3 modules\n   [76ms]   check  273 lines\n  [152ms] compile  artifacts-transfer/native-server-aot  71.5 MB\n         build id  4b76a6924a3ac7746b205fba3db841c9\n",
       "stderrTail": "",
       "outputs": [
         {
@@ -114,31 +114,31 @@
       ],
       "repetitions": [
         {
-          "wallMs": 357.17178,
+          "wallMs": 266.397479,
           "reportedPhasesMs": {
-            "bundle": 90,
-            "check": 107,
+            "bundle": 62,
+            "check": 88,
+            "compile": 109
+          },
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 284.48575800000026,
+          "reportedPhasesMs": {
+            "bundle": 50,
+            "check": 77,
+            "compile": 150
+          },
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 283.35489099999995,
+          "reportedPhasesMs": {
+            "bundle": 47,
+            "check": 76,
             "compile": 152
-          },
-          "exitCode": 0,
-          "signal": null
-        },
-        {
-          "wallMs": 471.3250119999998,
-          "reportedPhasesMs": {
-            "bundle": 129,
-            "check": 126,
-            "compile": 209
-          },
-          "exitCode": 0,
-          "signal": null
-        },
-        {
-          "wallMs": 298.1203140000007,
-          "reportedPhasesMs": {
-            "bundle": 59,
-            "check": 71,
-            "compile": 159
           },
           "exitCode": 0,
           "signal": null
@@ -155,15 +155,15 @@
         "--outfile",
         "artifacts-transfer/hono-server-aot"
       ],
-      "wallMs": 555.7835919999998,
+      "wallMs": 551.1701820000001,
       "reportedPhasesMs": {
-        "bundle": 57,
-        "check": 78,
-        "compile": 403
+        "bundle": 59,
+        "check": 84,
+        "compile": 388
       },
       "exitCode": 0,
       "signal": null,
-      "stdoutTail": "   [57ms]  bundle  29 modules\n   [77ms]   check  2,709 lines\n  [403ms] compile  artifacts-transfer/hono-server-aot  76.1 MB  5.0k lines/s\n         build id  c99a5f77da327bc08457e4f0191a077e\n",
+      "stdoutTail": "   [53ms]  bundle  29 modules\n   [80ms]   check  2,709 lines\n  [373ms] compile  artifacts-transfer/hono-server-aot  76.1 MB  5.3k lines/s\n         build id  c99a5f77da327bc08457e4f0191a077e\n",
       "stderrTail": "             note  3 regular expressions in hono are compiled at run time (--explain lists them)\n",
       "outputs": [
         {
@@ -173,31 +173,31 @@
       ],
       "repetitions": [
         {
-          "wallMs": 686.689447,
+          "wallMs": 551.1701820000001,
           "reportedPhasesMs": {
-            "bundle": 61,
-            "check": 101,
-            "compile": 512
+            "bundle": 59,
+            "check": 94,
+            "compile": 388
           },
           "exitCode": 0,
           "signal": null
         },
         {
-          "wallMs": 524.5622169999997,
+          "wallMs": 572.7875799999999,
           "reportedPhasesMs": {
-            "bundle": 55,
-            "check": 78,
-            "compile": 383
+            "bundle": 81,
+            "check": 84,
+            "compile": 395
           },
           "exitCode": 0,
           "signal": null
         },
         {
-          "wallMs": 555.7835919999998,
+          "wallMs": 515.1338810000007,
           "reportedPhasesMs": {
-            "bundle": 57,
-            "check": 77,
-            "compile": 403
+            "bundle": 53,
+            "check": 80,
+            "compile": 373
           },
           "exitCode": 0,
           "signal": null
@@ -214,15 +214,15 @@
         "--outfile",
         "artifacts-transfer/elysia-server-aot"
       ],
-      "wallMs": 1187.3877860000002,
+      "wallMs": 969.374456,
       "reportedPhasesMs": {
         "bundle": 87,
-        "check": 299,
-        "compile": 770
+        "check": 226,
+        "compile": 664
       },
       "exitCode": 0,
       "signal": null,
-      "stdoutTail": "   [87ms]  bundle  330 modules\n  [323ms]   check  28,501 lines\n  [770ms] compile  artifacts-transfer/elysia-server-aot  82.7 MB  24.1k lines/s\n         build id  fc9ce3fafd87a112a4a37904cf9e3fe2\n",
+      "stdoutTail": "   [87ms]  bundle  330 modules\n  [226ms]   check  28,501 lines\n  [641ms] compile  artifacts-transfer/elysia-server-aot  82.7 MB  29.9k lines/s\n         build id  fc9ce3fafd87a112a4a37904cf9e3fe2\n",
       "stderrTail": "32 | \tconst supportsColor = require('supports-color');\n                                    ^\nwarn: TS100151: Could not resolve: \"supports-color\". Maybe you need to \"bun install\"?\n   at /home/ubuntu/repos/heavy-world-js/node_modules/debug/src/node.js:32:32\n             note  22 regular expressions in @sinclair/typebox are compiled at run time\n                   5 regular expressions in elysia are compiled at run time (--explain lists them)\n",
       "outputs": [
         {
@@ -232,31 +232,31 @@
       ],
       "repetitions": [
         {
-          "wallMs": 1285.5881180000001,
+          "wallMs": 999.2530240000001,
           "reportedPhasesMs": {
-            "bundle": 127,
-            "check": 299,
-            "compile": 848
+            "bundle": 93,
+            "check": 232,
+            "compile": 664
           },
           "exitCode": 0,
           "signal": null
         },
         {
-          "wallMs": 1011.6561200000001,
+          "wallMs": 969.374456,
           "reportedPhasesMs": {
-            "bundle": 76,
-            "check": 228,
-            "compile": 696
+            "bundle": 75,
+            "check": 219,
+            "compile": 666
           },
           "exitCode": 0,
           "signal": null
         },
         {
-          "wallMs": 1187.3877860000002,
+          "wallMs": 964.9873119999997,
           "reportedPhasesMs": {
             "bundle": 87,
-            "check": 323,
-            "compile": 770
+            "check": 226,
+            "compile": 641
           },
           "exitCode": 0,
           "signal": null
@@ -276,7 +276,7 @@
         "src/transfer/native-server.ts"
       ],
       "exitCode": 0,
-      "output": "benchmarks/results/transfer-native-server-explain.jsonl",
+      "output": "benchmarks/results/transfer-native-server-explain.txt",
       "stdoutBytes": 3574,
       "stderrTail": "✓ No type errors in 3 files, 273 lines\n"
     },
@@ -291,9 +291,9 @@
         "src/transfer/hono-server.ts"
       ],
       "exitCode": 0,
-      "output": "benchmarks/results/transfer-hono-server-explain.jsonl",
+      "output": "benchmarks/results/transfer-hono-server-explain.txt",
       "stdoutBytes": 214022,
-      "stderrTail": "             note  3 regular expressions in hono are compiled at run time (--explain lists them)\n✓ No type errors in 29 files, 2,709 lines, 5.1k lines/s\n"
+      "stderrTail": "             note  3 regular expressions in hono are compiled at run time (--explain lists them)\n✓ No type errors in 29 files, 2,709 lines, 4.7k lines/s\n"
     },
     {
       "id": "transfer-aot-elysia-server",
@@ -306,9 +306,9 @@
         "src/transfer/elysia-server.ts"
       ],
       "exitCode": 0,
-      "output": "benchmarks/results/transfer-elysia-server-explain.jsonl",
-      "stdoutBytes": 2825618,
-      "stderrTail": "             note  22 regular expressions in @sinclair/typebox are compiled at run time\n                   5 regular expressions in elysia are compiled at run time (--explain lists them)\n✓ No type errors in 330 files, 28,501 lines, 25.1k lines/s\n"
+      "output": "benchmarks/results/transfer-elysia-server-explain.txt",
+      "stdoutBytes": 2826325,
+      "stderrTail": "             note  22 regular expressions in @sinclair/typebox are compiled at run time\n                   5 regular expressions in elysia are compiled at run time (--explain lists them)\n✓ No type errors in 330 files, 28,501 lines, 25.6k lines/s\n"
     }
   ]
 }

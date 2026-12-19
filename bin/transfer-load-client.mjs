@@ -132,14 +132,16 @@ process.on('message', async (message) => {
         ...result,
         harnessCpuSeconds: (cpuAfter.user + cpuAfter.system) / 1_000_000,
       },
+    }, () => {
+      process.exit(0);
     });
-    process.exit(0);
   } catch (error) {
     process.send({
       type: 'client-error',
       message: error instanceof Error ? error.message : String(error),
+    }, () => {
+      process.exit(1);
     });
-    process.exit(1);
   }
 });
 

@@ -260,6 +260,7 @@ function waitForClientMessage(child, type) {
 async function runDistributedLoad(port, path, totalRequests, concurrency, beforeStart = null) {
   const clientCount = profile.clientProcesses;
   const children = [];
+  const completedChildren = new Set();
   const baseRequests = Math.floor(totalRequests / clientCount);
   const baseConcurrency = Math.floor(concurrency / clientCount);
   for (let index = 0; index < clientCount; index += 1) {
@@ -282,13 +283,16 @@ async function runDistributedLoad(port, path, totalRequests, concurrency, before
       beforeStart();
     }
     const started = performance.now();
-    const resultPromises = children.map((child) => waitForClientMessage(child, 'result'));
+    const resultPromises = children.map((child) => waitForClientMessage(child, 'result').then((message) => ({ child, message })));
     for (const child of children) {
       child.send({ type: 'start' });
     }
-    const messages = await Promise.all(resultPromises);
+    const entries = await Promise.all(resultPromises);
     const wallMs = performance.now() - started;
-    const results = messages.map((message) => message.result);
+    for (const { child } of entries) {
+      completedChildren.add(child);
+    }
+    const results = entries.map(({ message }) => message.result);
     const completed = results.reduce((total, result) => total + result.completed, 0);
     const errors = results.reduce((total, result) => total + result.errors, 0);
     const digests = [...new Set(results.map((result) => result.canonicalSha256).filter((value) => value !== null))];
@@ -314,7 +318,7 @@ async function runDistributedLoad(port, path, totalRequests, concurrency, before
     };
   } finally {
     for (const child of children) {
-      if (child.exitCode === null && child.signalCode === null) {
+      if (!completedChildren.has(child) && child.exitCode === null && child.signalCode === null) {
         child.kill('SIGTERM');
       }
     }
@@ -470,7 +474,7 @@ const artifact = {
   comparedContract: {
     endpoints: warmEndpoints.map((endpoint) => endpoint.path),
     behavior: 'GET /empty and GET /summary return canonical JSON bodies. Other methods and paths are outside the compared contract for this probe.',
-    frameworks: 'Hono and Elysia handlers return the same preconstructed Response objects as the native Bun implementation; all implementations are hosted through Bun.serve so framework dispatch is isolated from server-adapter differences.',
+    frameworks: 'Hono and Elysia handlers construct equivalent Response objects through the same shared helpers as the native Bun implementation; all implementations are hosted through Bun.serve so framework dispatch is isolated from server-adapter differences.',
   },
   methodology: {
     coldHttpTiming: 'Cold HTTP time starts immediately before spawning the server process and ends after the first complete /summary response body. Cold repetitions rotate cell order.',

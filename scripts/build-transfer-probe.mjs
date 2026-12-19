@@ -187,7 +187,7 @@ const builds = [
 const explanations = entries.map((entry) => runExplain(
   `transfer-aot-${entry}`,
   `src/transfer/${entry}.ts`,
-  `benchmarks/results/transfer-${entry}-explain.jsonl`,
+  `benchmarks/results/transfer-${entry}-explain.txt`,
 ));
 
 const artifact = {

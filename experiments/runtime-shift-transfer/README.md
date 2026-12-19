@@ -12,7 +12,7 @@ A secondary question is whether the small framework implementations add enough m
 
 The compared application contract is deliberately narrow:
 
-- `GET /empty` returns `{"kind":"empty-v1"}\n`;
+- `GET /empty` returns `{"kind":"empty-v1"}\n` and acts as the low-work dispatch control;
 - `GET /summary` recomputes the same deterministic order-summary JSON body as the first probe on every request.
 
 Other methods, unknown paths, response headers beyond status/body correctness, framework-specific features and deployment conveniences are outside the compared contract. All implementations return equivalent `Response` objects and are hosted through `Bun.serve`; Hono and Elysia are therefore measured as framework dispatch layers, not through their own server adapters.
@@ -31,7 +31,7 @@ This creates nine cells: native Bun, Hono and Elysia crossed with the three pack
 
 The full profile uses 10 items for cold first-response measurements and 1,000 items per warm `/summary` response. Servers run with `NODE_ENV=production`. Cold results are medians over 7 rotating executions. Warm results are medians over 5 fresh-server repetitions. Each measured window uses 25,000 `/empty` requests or 5,000 `/summary` requests after endpoint-specific warmup, with 32 concurrent raw TCP keep-alive clients split across 4 Node.js client processes.
 
-Raw evidence: [probe artifact](../../benchmarks/results/transfer-probe.json), [build artifact](../../benchmarks/results/transfer-build.json), and compiler explanation JSONL files under `benchmarks/results/`.
+Raw evidence: [probe artifact](../../benchmarks/results/transfer-probe.json), [build artifact](../../benchmarks/results/transfer-build.json), and raw compiler explanation files under `benchmarks/results/`.
 
 ## Correctness controls
 
@@ -50,12 +50,12 @@ Build measurements are medians over 3 repeated local builds, with AOT build orde
 
 | Build | external wall | Bun bundle/check/compile | output |
 |---|---:|---:|---:|
-| all three shared bundles | 25.4 ms | not reported separately | 1.4 KiB native, 21.7 KiB Hono, 374.0 KiB Elysia |
-| native AOT | 357.2 ms | 90 / 107 / 159 ms | 68.2 MiB |
-| Hono AOT | 555.8 ms | 57 / 78 / 403 ms | 72.6 MiB |
-| Elysia AOT | 1187.4 ms | 87 / 299 / 770 ms | 78.9 MiB |
+| all three shared bundles | 27.4 ms | not reported separately | 1.4 KiB native, 21.7 KiB Hono, 374.0 KiB Elysia |
+| native AOT | 283.4 ms | 50 / 77 / 150 ms | 68.2 MiB |
+| Hono AOT | 551.2 ms | 59 / 84 / 388 ms | 72.6 MiB |
+| Elysia AOT | 969.4 ms | 87 / 226 / 664 ms | 78.9 MiB |
 
-Measured interpretation: framework transfer increased artifact size and compiler analysis surface. Median external AOT wall time rose from 0.36 s native to 0.56 s for Hono and 1.19 s for Elysia; Elysia produced the largest executable. These are warm-filesystem build medians, not clean-checkout build guarantees.
+Measured interpretation: framework transfer increased artifact size and compiler analysis surface. Median external AOT wall time rose from 0.28 s native to 0.55 s for Hono and 0.97 s for Elysia; Elysia produced the largest executable. These are warm-filesystem build medians, not clean-checkout build guarantees.
 
 The compiler explanation output is consistent with that dependency-surface interpretation, but it is not itself a runtime-performance proof:
 
@@ -71,15 +71,15 @@ Median time from immediately before process spawn to the first complete `/summar
 
 | Cell | median first response | range | median RSS after first response |
 |---|---:|---:|---:|
-| native direct TS | 14.9 ms | 14.2–19.9 ms | 22.8 MiB |
-| native bundle | 13.3 ms | 12.7–14.2 ms | 21.6 MiB |
-| native AOT | 6.6 ms | 6.3–15.9 ms | 20.3 MiB |
-| Hono direct TS | 19.0 ms | 18.3–26.1 ms | 27.0 MiB |
-| Hono bundle | 17.6 ms | 15.5–21.3 ms | 22.9 MiB |
-| Hono AOT | 8.6 ms | 8.2–9.6 ms | 24.6 MiB |
-| Elysia direct TS | 47.7 ms | 42.7–55.2 ms | 35.1 MiB |
-| Elysia bundle | 31.1 ms | 29.1–66.8 ms | 27.1 MiB |
-| Elysia AOT | 11.0 ms | 10.6–11.9 ms | 31.1 MiB |
+| native direct TS | 14.3 ms | 12.9–22.5 ms | 22.8 MiB |
+| native bundle | 12.7 ms | 12.2–14.0 ms | 21.6 MiB |
+| native AOT | 5.8 ms | 5.5–6.2 ms | 20.3 MiB |
+| Hono direct TS | 18.1 ms | 16.6–20.5 ms | 26.7 MiB |
+| Hono bundle | 15.7 ms | 14.6–16.6 ms | 22.9 MiB |
+| Hono AOT | 8.4 ms | 7.9–8.8 ms | 24.6 MiB |
+| Elysia direct TS | 40.4 ms | 39.3–42.3 ms | 35.1 MiB |
+| Elysia bundle | 29.4 ms | 27.8–30.2 ms | 27.1 MiB |
+| Elysia AOT | 10.3 ms | 9.8–12.1 ms | 31.0 MiB |
 
 Measured facts:
 
@@ -93,30 +93,30 @@ Median throughput, median per-request latency, median server CPU per request and
 
 | Implementation | Packaging | endpoint | throughput | latency | server CPU/request | peak RSS |
 |---|---|---|---:|---:|---:|---:|
-| native | direct TS | empty | 94,108 req/s | 0.219 ms | 0.0100 ms | 37.7 MiB |
-| native | bundle | empty | 96,176 req/s | 0.225 ms | 0.0096 ms | 36.6 MiB |
-| native | AOT | empty | 94,445 req/s | 0.232 ms | 0.0096 ms | 29.6 MiB |
-| Hono | direct TS | empty | 85,901 req/s | 0.259 ms | 0.0116 ms | 45.5 MiB |
-| Hono | bundle | empty | 88,786 req/s | 0.246 ms | 0.0112 ms | 42.7 MiB |
-| Hono | AOT | empty | 89,617 req/s | 0.233 ms | 0.0100 ms | 33.7 MiB |
-| Elysia | direct TS | empty | 89,888 req/s | 0.248 ms | 0.0116 ms | 51.2 MiB |
-| Elysia | bundle | empty | 89,768 req/s | 0.263 ms | 0.0108 ms | 45.4 MiB |
-| Elysia | AOT | empty | 78,909 req/s | 0.286 ms | 0.0120 ms | 40.0 MiB |
-| native | direct TS | summary | 19,756 req/s | 1.401 ms | 0.0600 ms | 47.7 MiB |
-| native | bundle | summary | 19,085 req/s | 1.472 ms | 0.0620 ms | 46.8 MiB |
-| native | AOT | summary | 28,158 req/s | 0.961 ms | 0.0340 ms | 35.7 MiB |
-| Hono | direct TS | summary | 18,001 req/s | 1.533 ms | 0.0680 ms | 53.3 MiB |
-| Hono | bundle | summary | 18,360 req/s | 1.488 ms | 0.0660 ms | 50.0 MiB |
-| Hono | AOT | summary | 26,139 req/s | 1.074 ms | 0.0380 ms | 40.2 MiB |
-| Elysia | direct TS | summary | 16,670 req/s | 1.599 ms | 0.0720 ms | 58.8 MiB |
-| Elysia | bundle | summary | 18,439 req/s | 1.569 ms | 0.0680 ms | 53.2 MiB |
-| Elysia | AOT | summary | 24,326 req/s | 1.141 ms | 0.0380 ms | 44.9 MiB |
+| native | direct TS | empty | 97,678 req/s | 0.213 ms | 0.0096 ms | 37.7 MiB |
+| native | bundle | empty | 101,821 req/s | 0.200 ms | 0.0092 ms | 36.7 MiB |
+| native | AOT | empty | 108,640 req/s | 0.207 ms | 0.0084 ms | 29.5 MiB |
+| Hono | direct TS | empty | 102,677 req/s | 0.213 ms | 0.0100 ms | 46.0 MiB |
+| Hono | bundle | empty | 107,699 req/s | 0.206 ms | 0.0092 ms | 42.6 MiB |
+| Hono | AOT | empty | 103,908 req/s | 0.225 ms | 0.0088 ms | 33.7 MiB |
+| Elysia | direct TS | empty | 108,396 req/s | 0.200 ms | 0.0096 ms | 51.5 MiB |
+| Elysia | bundle | empty | 106,556 req/s | 0.202 ms | 0.0096 ms | 45.3 MiB |
+| Elysia | AOT | empty | 96,362 req/s | 0.247 ms | 0.0096 ms | 40.1 MiB |
+| native | direct TS | summary | 20,652 req/s | 1.340 ms | 0.0580 ms | 47.8 MiB |
+| native | bundle | summary | 20,793 req/s | 1.352 ms | 0.0560 ms | 46.8 MiB |
+| native | AOT | summary | 33,238 req/s | 0.823 ms | 0.0300 ms | 35.7 MiB |
+| Hono | direct TS | summary | 19,710 req/s | 1.432 ms | 0.0600 ms | 53.2 MiB |
+| Hono | bundle | summary | 20,524 req/s | 1.388 ms | 0.0580 ms | 50.3 MiB |
+| Hono | AOT | summary | 24,391 req/s | 1.162 ms | 0.0400 ms | 40.1 MiB |
+| Elysia | direct TS | summary | 19,204 req/s | 1.536 ms | 0.0680 ms | 58.8 MiB |
+| Elysia | bundle | summary | 19,657 req/s | 1.484 ms | 0.0640 ms | 53.4 MiB |
+| Elysia | AOT | summary | 29,978 req/s | 0.952 ms | 0.0320 ms | 44.9 MiB |
 
 Measured facts:
 
-- `/empty` throughput was broadly similar across implementations and packaging modes; median server CPU/request stayed in the 0.0096–0.012 ms range. This small controlled contract does not show a dramatic framework dispatch tax.
+- `/empty` throughput medians spanned 96.4k–108.6k req/s across all nine cells; median server CPU/request stayed in the 0.0084–0.010 ms range. This small controlled contract does not show a dramatic framework dispatch tax.
 - `/summary` direct-TypeScript and bundled JIT results were close within each implementation. Packaging as a bundle did not materially change post-warmup execution cost here.
-- In medians, `/summary` AOT had lower server CPU/request and higher throughput than both JIT modes within every implementation. Most individual repetitions point in the same direction, but native AOT has one repetition overlapping the JIT range; the medians are stronger evidence than any single repetition.
+- In medians, `/summary` AOT had lower server CPU/request and higher throughput than both JIT modes within every implementation. Most individual repetitions point in the same direction, but one Hono AOT repetition overlaps the JIT throughput range; the medians are stronger evidence than any single repetition.
 - `/empty` did not show the same consistent AOT throughput advantage. AOT should not be treated as universally faster once the per-request application work disappears.
 - Hono and Elysia did not impose a dramatic additional cost in this narrow contract, although their measurable overhead was not zero. In several `/empty` cases their routing was as cheap as the small hand-written native dispatcher. This is evidence against designing a replacement router for performance reasons on this contract alone.
 
@@ -138,6 +138,7 @@ Measured facts:
 - direct TypeScript resolves dependencies from `node_modules`, while bundle/AOT artifacts inline them; this is part of the packaging distinction but not a controlled dependency-installation comparison;
 - throughput is harness-inclusive loopback behavior. The client harness consumes multiple cores for `/empty`; server CPU utilization near one core does not prove standalone server saturation;
 - warmup is fixed and finite; post-warmup measurements do not prove that every JIT has reached an asymptotic optimization plateau;
+- warm medians use only five repetitions on a shared VM and remain noise-sensitive; repetition-level ranges are part of the raw evidence;
 - server CPU is whole-process CPU across all threads, so it can include runtime/JIT background work rather than only handler execution; it excludes kernel/network work accounted to client processes. `/proc` clock-tick granularity quantizes it to about 0.002 ms/request in 5,000-request `/summary` windows and 0.0004 ms/request in 25,000-request `/empty` windows;
 - latency medians are approximate aggregates of per-client summaries, not exact merged latency distributions;
 - build measurements are three-repetition warm-filesystem medians, not clean-checkout provisioning measurements;
