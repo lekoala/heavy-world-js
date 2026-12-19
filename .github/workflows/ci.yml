@@ -23,5 +23,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Run checks and CI-sized AOT probe
+      - name: Restore ttsc plugin cache
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/ttsc
+          key: ttsc-v1-${{ hashFiles('bun.lock', 'package.json') }}
+
+      - name: Run checks and CI-sized probes
         run: make ci
+
+      - name: Keep only the reusable ttsc plugin cache
+        if: always()
+        run: rm -rf node_modules/.cache/ttsc/go-build

@@ -6,3 +6,10 @@ artifacts-transfer/
 benchmarks/results/ci-aot-probe.json
 benchmarks/results/ci-transfer-probe.json
 *.log
+
+benchmarks/results/ci-type-validation-lifecycle.json
+benchmarks/results/ci-type-validation-lifecycle-build.json
+benchmarks/results/ci-validation-*-explain.txt
+dist-validation/
+artifacts-validation/
+generated-validation/

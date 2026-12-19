@@ -1,0 +1,1345 @@
+{
+  "experiment": "type-validation-lifecycle",
+  "phase": "build",
+  "generatedAt": "2026-12-19T21:26:16.172Z",
+  "profile": "full",
+  "platform": {
+    "platform": "linux",
+    "release": "6.8.0-1060-aws",
+    "arch": "x64",
+    "cpuCount": 8,
+    "cpuModel": "Intel(R) Xeon(R) Processor"
+  },
+  "toolchains": {
+    "bun": "1.5.0",
+    "bunRevision": "1.5.0+9749a871a",
+    "ttsc": "0.38.5",
+    "typescript": "7.0.2"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "0.34.52",
+    "arktype": "3.0.6",
+    "typia": "15.5.0",
+    "valibot": "1.5.0",
+    "zod": "4.6.7",
+    "@ark/aot": "3.0.6"
+  },
+  "installedDependencyVersions": {
+    "@typia/interface": "15.6.0",
+    "@typescript/typescript-linux-x64": "7.0.2"
+  },
+  "implementations": [
+    {
+      "id": "typescript-control",
+      "directTypeScriptSupported": true,
+      "unsupportedDirectReason": null,
+      "entry": "src/type-validation/lifecycle/entries/typescript-control.ts",
+      "bundleInput": "src/type-validation/lifecycle/entries/typescript-control.ts"
+    },
+    {
+      "id": "structured-clone-control",
+      "directTypeScriptSupported": true,
+      "unsupportedDirectReason": null,
+      "entry": "src/type-validation/lifecycle/entries/structured-clone-control.ts",
+      "bundleInput": "src/type-validation/lifecycle/entries/structured-clone-control.ts"
+    },
+    {
+      "id": "typebox-runtime",
+      "directTypeScriptSupported": true,
+      "unsupportedDirectReason": null,
+      "entry": "src/type-validation/lifecycle/entries/typebox-runtime.ts",
+      "bundleInput": "src/type-validation/lifecycle/entries/typebox-runtime.ts"
+    },
+    {
+      "id": "typebox-compiled",
+      "directTypeScriptSupported": true,
+      "unsupportedDirectReason": null,
+      "entry": "src/type-validation/lifecycle/entries/typebox-compiled.ts",
+      "bundleInput": "src/type-validation/lifecycle/entries/typebox-compiled.ts"
+    },
+    {
+      "id": "zod-runtime",
+      "directTypeScriptSupported": true,
+      "unsupportedDirectReason": null,
+      "entry": "src/type-validation/lifecycle/entries/zod-runtime.ts",
+      "bundleInput": "src/type-validation/lifecycle/entries/zod-runtime.ts"
+    },
+    {
+      "id": "valibot-runtime",
+      "directTypeScriptSupported": true,
+      "unsupportedDirectReason": null,
+      "entry": "src/type-validation/lifecycle/entries/valibot-runtime.ts",
+      "bundleInput": "src/type-validation/lifecycle/entries/valibot-runtime.ts"
+    },
+    {
+      "id": "arktype-runtime",
+      "directTypeScriptSupported": true,
+      "unsupportedDirectReason": null,
+      "entry": "src/type-validation/lifecycle/entries/arktype-runtime.ts",
+      "bundleInput": "src/type-validation/lifecycle/entries/arktype-runtime.ts"
+    },
+    {
+      "id": "arktype-precompiled",
+      "directTypeScriptSupported": false,
+      "unsupportedDirectReason": "direct TypeScript execution cannot apply the @ark/aot bundler transform",
+      "entry": "src/type-validation/lifecycle/entries/arktype-precompiled.ts",
+      "bundleInput": "src/type-validation/lifecycle/entries/arktype-precompiled.ts"
+    },
+    {
+      "id": "typia-generated",
+      "directTypeScriptSupported": false,
+      "unsupportedDirectReason": "untransformed typia.createValidateEquals is a configuration error at runtime",
+      "entry": "src/type-validation/lifecycle/entries/typia-generated.ts",
+      "bundleInput": "generated-validation/ttsc/type-validation/lifecycle/entries/typia-generated.js"
+    }
+  ],
+  "typechecks": [
+    {
+      "id": "bun-check-typescript-control",
+      "repetitions": [
+        {
+          "wallMs": 58.74696400000002,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 82.33187200000003,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 72.339745,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 72.339745,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 5 files [60.72ms]\n",
+      "stdoutTail": "",
+      "implementation": "typescript-control",
+      "feedbackMeaning": "Bun typechecking feedback for this entry and its import graph"
+    },
+    {
+      "id": "bun-check-structured-clone-control",
+      "repetitions": [
+        {
+          "wallMs": 85.61542800000001,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 73.78741200000002,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 87.10454100000004,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 85.61542800000001,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 5 files [51.74ms]\n",
+      "stdoutTail": "",
+      "implementation": "structured-clone-control",
+      "feedbackMeaning": "Bun typechecking feedback for this entry and its import graph"
+    },
+    {
+      "id": "bun-check-typebox-runtime",
+      "repetitions": [
+        {
+          "wallMs": 57.16244599999993,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 67.29527099999996,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 107.37224400000002,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 67.29527099999996,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 5 files [93.89ms]\n",
+      "stdoutTail": "",
+      "implementation": "typebox-runtime",
+      "feedbackMeaning": "Bun typechecking feedback for this entry and its import graph"
+    },
+    {
+      "id": "bun-check-typebox-compiled",
+      "repetitions": [
+        {
+          "wallMs": 58.78050399999995,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 66.60866699999997,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 85.44301399999995,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 66.60866699999997,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 6 files [65.05ms]\n",
+      "stdoutTail": "",
+      "implementation": "typebox-compiled",
+      "feedbackMeaning": "Bun typechecking feedback for this entry and its import graph"
+    },
+    {
+      "id": "bun-check-zod-runtime",
+      "repetitions": [
+        {
+          "wallMs": 57.016893999999866,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 77.60237700000016,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 66.32110000000011,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 66.32110000000011,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 5 files [54.74ms]\n",
+      "stdoutTail": "",
+      "implementation": "zod-runtime",
+      "feedbackMeaning": "Bun typechecking feedback for this entry and its import graph"
+    },
+    {
+      "id": "bun-check-valibot-runtime",
+      "repetitions": [
+        {
+          "wallMs": 98.56501200000002,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 82.61179599999991,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 91.60712799999988,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 91.60712799999988,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 5 files [76.01ms]\n",
+      "stdoutTail": "",
+      "implementation": "valibot-runtime",
+      "feedbackMeaning": "Bun typechecking feedback for this entry and its import graph"
+    },
+    {
+      "id": "bun-check-arktype-runtime",
+      "repetitions": [
+        {
+          "wallMs": 75.95215400000006,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 60.43894399999999,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 91.0829060000001,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 75.95215400000006,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 5 files [79.25ms]\n",
+      "stdoutTail": "",
+      "implementation": "arktype-runtime",
+      "feedbackMeaning": "Bun typechecking feedback for this entry and its import graph"
+    },
+    {
+      "id": "bun-check-arktype-precompiled",
+      "repetitions": [
+        {
+          "wallMs": 73.11542300000019,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 72.883869,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 81.01325899999983,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 73.11542300000019,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 5 files [72.12ms]\n",
+      "stdoutTail": "",
+      "implementation": "arktype-precompiled",
+      "feedbackMeaning": "Bun typechecking feedback for this entry and its import graph"
+    },
+    {
+      "id": "bun-check-typia-generated",
+      "repetitions": [
+        {
+          "wallMs": 44.1448620000001,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 57.503973999999744,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 42.67571600000019,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 44.1448620000001,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "✓ No type errors in 5 files [34.74ms]\n",
+      "stdoutTail": "",
+      "implementation": "typia-generated",
+      "feedbackMeaning": "Bun typechecking alone does not prove that the Typia transformer was applied; ttsc generation is the relevant feedback path"
+    }
+  ],
+  "typiaGeneration": {
+    "pluginCachePresentBefore": true,
+    "cold": {
+      "id": "typia-ttsc-cold-plugin-cache",
+      "repetitions": [
+        {
+          "wallMs": 120552.168673,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 120552.168673,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": {
+        "path": "/tmp/heavy-world-js-ttsc-cold-458579",
+        "bytes": 2913644750,
+        "pluginBytes": 33485704,
+        "goBuildBytes": 2880042213
+      },
+      "stderrTail": "ttsc: building source plugin \"typia\" from /home/ubuntu/repos/heavy-world-js/node_modules/typia/native/cmd/ttsc-typia (a cold Go cache can take several minutes) See https://ttsc.dev/docs/ttsc/compile#plugin-cache to persist it across builds.\n",
+      "stdoutTail": "",
+      "meaning": "first native Typia transformer construction with intentionally empty ttsc and Go caches"
+    },
+    "warm": {
+      "id": "typia-ttsc-project-generation",
+      "repetitions": [
+        {
+          "wallMs": 451.5983269999997,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 457.9781140000123,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 561.0029900000081,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 457.9781140000123,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": {
+        "path": "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc",
+        "bytes": 2914436851,
+        "pluginBytes": 33492343,
+        "goBuildBytes": 2880042227
+      },
+      "stderrTail": "",
+      "stdoutTail": "",
+      "meaning": "ttsc project compile and validator generation with the project plugin cache already present",
+      "generatedEntry": {
+        "path": "generated-validation/ttsc/type-validation/lifecycle/entries/typia-generated.js",
+        "bytes": 325
+      },
+      "generatedValidator": {
+        "path": "generated-validation/ttsc/type-validation/lifecycle/implementations/typia-generated.js",
+        "bytes": 13481
+      }
+    }
+  },
+  "bundles": [
+    {
+      "id": "bundle-typescript-control",
+      "repetitions": [
+        {
+          "wallMs": 16.62003900000127,
+          "innerWallMs": 3.757605,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 15.346401999995578,
+          "innerWallMs": 3.50362,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 15.732248000000254,
+          "innerWallMs": 3.864907,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 15.732248000000254,
+      "innerWallMs": 3.757605,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":3.864907,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/typescript-control.js\",\"bytes\":10125,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "typescript-control",
+      "input": "src/type-validation/lifecycle/entries/typescript-control.ts",
+      "plugin": null,
+      "outputs": [
+        {
+          "path": "dist-validation/typescript-control.js",
+          "bytes": 10125,
+          "kind": "entry-point"
+        }
+      ]
+    },
+    {
+      "id": "bundle-structured-clone-control",
+      "repetitions": [
+        {
+          "wallMs": 16.400250999999116,
+          "innerWallMs": 3.3377660000000002,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 15.125895000004675,
+          "innerWallMs": 3.663792,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 15.432400999998208,
+          "innerWallMs": 3.672057,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 15.432400999998208,
+      "innerWallMs": 3.663792,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":3.672057,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/structured-clone-control.js\",\"bytes\":10180,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "structured-clone-control",
+      "input": "src/type-validation/lifecycle/entries/structured-clone-control.ts",
+      "plugin": null,
+      "outputs": [
+        {
+          "path": "dist-validation/structured-clone-control.js",
+          "bytes": 10180,
+          "kind": "entry-point"
+        }
+      ]
+    },
+    {
+      "id": "bundle-typebox-runtime",
+      "repetitions": [
+        {
+          "wallMs": 23.13582100000349,
+          "innerWallMs": 11.147882000000001,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 34.9094630000036,
+          "innerWallMs": 20.234951000000002,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 24.674953999987338,
+          "innerWallMs": 12.550231,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 24.674953999987338,
+      "innerWallMs": 12.550231,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":12.550231,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/typebox-runtime.js\",\"bytes\":81248,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "typebox-runtime",
+      "input": "src/type-validation/lifecycle/entries/typebox-runtime.ts",
+      "plugin": null,
+      "outputs": [
+        {
+          "path": "dist-validation/typebox-runtime.js",
+          "bytes": 81248,
+          "kind": "entry-point"
+        }
+      ]
+    },
+    {
+      "id": "bundle-typebox-compiled",
+      "repetitions": [
+        {
+          "wallMs": 24.456415000007837,
+          "innerWallMs": 10.716117,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 24.13550899999973,
+          "innerWallMs": 11.389978,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 23.608883000008063,
+          "innerWallMs": 11.492843,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 24.13550899999973,
+      "innerWallMs": 11.389978,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":11.492843,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/typebox-compiled.js\",\"bytes\":101119,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "typebox-compiled",
+      "input": "src/type-validation/lifecycle/entries/typebox-compiled.ts",
+      "plugin": null,
+      "outputs": [
+        {
+          "path": "dist-validation/typebox-compiled.js",
+          "bytes": 101119,
+          "kind": "entry-point"
+        }
+      ]
+    },
+    {
+      "id": "bundle-zod-runtime",
+      "repetitions": [
+        {
+          "wallMs": 21.971701999995275,
+          "innerWallMs": 9.817933,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 22.02498500001093,
+          "innerWallMs": 9.695127,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 22.827942999996594,
+          "innerWallMs": 10.749093,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 22.02498500001093,
+      "innerWallMs": 9.817933,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":10.749093,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/zod-runtime.js\",\"bytes\":98567,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "zod-runtime",
+      "input": "src/type-validation/lifecycle/entries/zod-runtime.ts",
+      "plugin": null,
+      "outputs": [
+        {
+          "path": "dist-validation/zod-runtime.js",
+          "bytes": 98567,
+          "kind": "entry-point"
+        }
+      ]
+    },
+    {
+      "id": "bundle-valibot-runtime",
+      "repetitions": [
+        {
+          "wallMs": 19.41801400000986,
+          "innerWallMs": 7.517726000000001,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 19.362625000008848,
+          "innerWallMs": 7.464333,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 21.697406999999657,
+          "innerWallMs": 7.683948000000001,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 19.41801400000986,
+      "innerWallMs": 7.517726000000001,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":7.683948000000001,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/valibot-runtime.js\",\"bytes\":17296,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "valibot-runtime",
+      "input": "src/type-validation/lifecycle/entries/valibot-runtime.ts",
+      "plugin": null,
+      "outputs": [
+        {
+          "path": "dist-validation/valibot-runtime.js",
+          "bytes": 17296,
+          "kind": "entry-point"
+        }
+      ]
+    },
+    {
+      "id": "bundle-arktype-runtime",
+      "repetitions": [
+        {
+          "wallMs": 30.85936999999103,
+          "innerWallMs": 18.101416999999998,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 37.210616000011214,
+          "innerWallMs": 23.087241,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 32.99878599999647,
+          "innerWallMs": 19.678595,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 32.99878599999647,
+      "innerWallMs": 19.678595,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":19.678595,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/arktype-runtime.js\",\"bytes\":392678,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "arktype-runtime",
+      "input": "src/type-validation/lifecycle/entries/arktype-runtime.ts",
+      "plugin": null,
+      "outputs": [
+        {
+          "path": "dist-validation/arktype-runtime.js",
+          "bytes": 392678,
+          "kind": "entry-point"
+        }
+      ]
+    },
+    {
+      "id": "bundle-arktype-precompiled",
+      "repetitions": [
+        {
+          "wallMs": 181.9093009999924,
+          "innerWallMs": 139.851238,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 192.83949199999915,
+          "innerWallMs": 147.455787,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 186.9101939999964,
+          "innerWallMs": 144.471085,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 186.9101939999964,
+      "innerWallMs": 144.471085,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":144.471085,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/arktype-precompiled.js\",\"bytes\":24864,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "arktype-precompiled",
+      "input": "src/type-validation/lifecycle/entries/arktype-precompiled.ts",
+      "plugin": "ark-precompile",
+      "outputs": [
+        {
+          "path": "dist-validation/arktype-precompiled.js",
+          "bytes": 24864,
+          "kind": "entry-point"
+        }
+      ]
+    },
+    {
+      "id": "bundle-typia-generated",
+      "repetitions": [
+        {
+          "wallMs": 26.9840339999937,
+          "innerWallMs": 14.043385,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 20.978940999993938,
+          "innerWallMs": 9.013633,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 20.570149000006495,
+          "innerWallMs": 5.983484000000001,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 20.978940999993938,
+      "innerWallMs": 9.013633,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "{\"success\":true,\"wallMs\":5.983484000000001,\"outputs\":[{\"path\":\"/home/ubuntu/repos/heavy-world-js/dist-validation/typia-generated.js\",\"bytes\":18675,\"kind\":\"entry-point\"}],\"logs\":[]}\n",
+      "implementation": "typia-generated",
+      "input": "generated-validation/ttsc/type-validation/lifecycle/entries/typia-generated.js",
+      "plugin": null,
+      "outputs": [
+        {
+          "path": "dist-validation/typia-generated.js",
+          "bytes": 18675,
+          "kind": "entry-point"
+        }
+      ]
+    }
+  ],
+  "aotBuilds": [
+    {
+      "id": "aot-typescript-control",
+      "repetitions": [
+        {
+          "wallMs": 521.2358769999992,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 581.0741579999885,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 544.6681890000036,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 544.6681890000036,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "   [68ms]  bundle  1 module\n   [81ms]   check  7 lines\n  [387ms] compile  artifacts-validation/typescript-control  78.7 MB\n         build id  595fb8754e7cc119f42fe889dc9b7b48\n",
+      "implementation": "typescript-control",
+      "input": "dist-validation/typescript-control.js",
+      "output": {
+        "path": "artifacts-validation/typescript-control",
+        "bytes": 78748688
+      }
+    },
+    {
+      "id": "aot-structured-clone-control",
+      "repetitions": [
+        {
+          "wallMs": 534.5129390000075,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 602.8336340000096,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 589.346848000001,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 589.346848000001,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "   [67ms]  bundle  1 module\n   [85ms]   check  7 lines\n  [414ms] compile  artifacts-validation/structured-clone-control  78.7 MB\n         build id  169f5ab18019e10d30f3b0c458663efa\n",
+      "implementation": "structured-clone-control",
+      "input": "dist-validation/structured-clone-control.js",
+      "output": {
+        "path": "artifacts-validation/structured-clone-control",
+        "bytes": 78748688
+      }
+    },
+    {
+      "id": "aot-typebox-runtime",
+      "repetitions": [
+        {
+          "wallMs": 687.9416400000046,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 746.6941570000054,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 720.7564480000001,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 720.7564480000001,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": ": TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-runtime.js:2:56236\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-runtime.js:2:66518\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-runtime.js:2:67170\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-runtime.js:2:67476\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-runtime.js:2:67785\n",
+      "stdoutTail": "   [78ms]  bundle  1 module\n   [87ms]   check  7 lines\n  [545ms] compile  artifacts-validation/typebox-runtime  79.0 MB\n         build id  2c9a2cb3b39e14c7204356435de6ff96\n",
+      "implementation": "typebox-runtime",
+      "input": "dist-validation/typebox-runtime.js",
+      "output": {
+        "path": "artifacts-validation/typebox-runtime",
+        "bytes": 78994448
+      }
+    },
+    {
+      "id": "aot-typebox-compiled",
+      "repetitions": [
+        {
+          "wallMs": 644.2779589999991,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 674.0267359999998,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 727.2526660000149,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 674.0267359999998,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "00058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-compiled.js:2:69993\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-compiled.js:2:72191\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-compiled.js:2:72569\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-compiled.js:2:72968\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/typebox-compiled.js:2:73185\n",
+      "stdoutTail": "   [93ms]  bundle  1 module\n  [153ms]   check  12 lines\n  [469ms] compile  artifacts-validation/typebox-compiled  79.3 MB\n         build id  7a7f0b1ee77c171f91e1f452fdf609b6\n",
+      "implementation": "typebox-compiled",
+      "input": "dist-validation/typebox-compiled.js",
+      "output": {
+        "path": "artifacts-validation/typebox-compiled",
+        "bytes": 79260624
+      }
+    },
+    {
+      "id": "aot-zod-runtime",
+      "repetitions": [
+        {
+          "wallMs": 576.0561149999849,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 567.8395559999917,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 604.6593970000104,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 576.0561149999849,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "ime.js:2:22794\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/zod-runtime.js:2:23131\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/zod-runtime.js:2:23432\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/zod-runtime.js:56:1239\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/zod-runtime.js:56:4623\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/zod-runtime.js:56:5303\n",
+      "stdoutTail": "   [80ms]  bundle  1 module\n  [104ms]   check  63 lines\n  [412ms] compile  artifacts-validation/zod-runtime  79.3 MB\n         build id  e206c067522c43fc4fc88dec4736dba5\n",
+      "implementation": "zod-runtime",
+      "input": "dist-validation/zod-runtime.js",
+      "output": {
+        "path": "artifacts-validation/zod-runtime",
+        "bytes": 79272976
+      }
+    },
+    {
+      "id": "aot-valibot-runtime",
+      "repetitions": [
+        {
+          "wallMs": 521.6844490000221,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 508.80707100001746,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 528.4604999999865,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 521.6844490000221,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "   [75ms]  bundle  1 module\n   [82ms]   check  7 lines\n  [361ms] compile  artifacts-validation/valibot-runtime  78.8 MB\n         build id  b5628fc56bbaa18300e763f5defbccb0\n",
+      "implementation": "valibot-runtime",
+      "input": "dist-validation/valibot-runtime.js",
+      "output": {
+        "path": "artifacts-validation/valibot-runtime",
+        "bytes": 78781456
+      }
+    },
+    {
+      "id": "aot-arktype-runtime",
+      "repetitions": [
+        {
+          "wallMs": 1319.3811459999997,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 1479.269723000005,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 1428.2478389999887,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 1428.2478389999887,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "00058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/arktype-runtime.js:50:24595\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/arktype-runtime.js:50:30191\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/arktype-runtime.js:50:62776\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/arktype-runtime.js:50:89361\n\nwarn: TS100058: the pattern of this regular expression isn't a constant, so it may be compiled when the program runs\n   at /home/ubuntu/repos/heavy-world-js/dist-validation/arktype-runtime.js:50:92985\n",
+      "stdoutTail": "  [103ms]  bundle  1 module\n  [318ms]   check  55 lines\n  [998ms] compile  artifacts-validation/arktype-runtime  83.8 MB\n         build id  657c0cbc5501d6631e926130c93c9313\n",
+      "implementation": "arktype-runtime",
+      "input": "dist-validation/arktype-runtime.js",
+      "output": {
+        "path": "artifacts-validation/arktype-runtime",
+        "bytes": 83766224
+      }
+    },
+    {
+      "id": "aot-arktype-precompiled",
+      "repetitions": [
+        {
+          "wallMs": 567.7899190000026,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 605.2979360000172,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 574.8611220000021,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 574.8611220000021,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "   [64ms]  bundle  1 module\n   [87ms]   check  10 lines\n  [411ms] compile  artifacts-validation/arktype-precompiled  78.8 MB\n         build id  46a579f17504ef9c55aeb84a38872941\n",
+      "implementation": "arktype-precompiled",
+      "input": "dist-validation/arktype-precompiled.js",
+      "output": {
+        "path": "artifacts-validation/arktype-precompiled",
+        "bytes": 78830608
+      }
+    },
+    {
+      "id": "aot-typia-generated",
+      "repetitions": [
+        {
+          "wallMs": 482.791538999998,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 530.4961559999792,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        },
+        {
+          "wallMs": 559.1558680000016,
+          "innerWallMs": null,
+          "exitCode": 0,
+          "signal": null
+        }
+      ],
+      "wallMs": 530.4961559999792,
+      "innerWallMs": null,
+      "exitCode": 0,
+      "cache": null,
+      "stderrTail": "",
+      "stdoutTail": "   [58ms]  bundle  1 module\n   [80ms]   check  11 lines\n  [411ms] compile  artifacts-validation/typia-generated  78.8 MB\n         build id  9f9ebe00dad4a3769993c3a3f1cacbd7\n",
+      "implementation": "typia-generated",
+      "input": "dist-validation/typia-generated.js",
+      "output": {
+        "path": "artifacts-validation/typia-generated",
+        "bytes": 78781456
+      }
+    }
+  ],
+  "explanations": [
+    {
+      "implementation": "typescript-control",
+      "input": "dist-validation/typescript-control.js",
+      "output": "benchmarks/results/validation-typescript-control-explain.txt",
+      "exitCode": 0,
+      "wallMs": 576.3208950000117,
+      "causes": 43,
+      "accesses": {
+        "byName": 40,
+        "tested": 15,
+        "free": 60,
+        "testedSlotOnly": 2,
+        "provenWithoutAnyTest": 52,
+        "needNoFix": 49
+      },
+      "calls": {
+        "unknown": 18,
+        "guarded": 0,
+        "proven": 55
+      },
+      "warningCount": 0,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 7 lines\n"
+    },
+    {
+      "implementation": "structured-clone-control",
+      "input": "dist-validation/structured-clone-control.js",
+      "output": "benchmarks/results/validation-structured-clone-control-explain.txt",
+      "exitCode": 0,
+      "wallMs": 574.924990999978,
+      "causes": 43,
+      "accesses": {
+        "byName": 40,
+        "tested": 15,
+        "free": 60,
+        "testedSlotOnly": 2,
+        "provenWithoutAnyTest": 52,
+        "needNoFix": 49
+      },
+      "calls": {
+        "unknown": 18,
+        "guarded": 0,
+        "proven": 58
+      },
+      "warningCount": 0,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 7 lines\n"
+    },
+    {
+      "implementation": "typebox-runtime",
+      "input": "dist-validation/typebox-runtime.js",
+      "output": "benchmarks/results/validation-typebox-runtime-explain.txt",
+      "exitCode": 0,
+      "wallMs": 617.4981349999725,
+      "causes": 143,
+      "accesses": {
+        "byName": 494,
+        "tested": 62,
+        "free": 216,
+        "testedSlotOnly": 2,
+        "provenWithoutAnyTest": 188,
+        "needNoFix": 75
+      },
+      "calls": {
+        "unknown": 157,
+        "guarded": 0,
+        "proven": 425
+      },
+      "warningCount": 12,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 7 lines\n"
+    },
+    {
+      "implementation": "typebox-compiled",
+      "input": "dist-validation/typebox-compiled.js",
+      "output": "benchmarks/results/validation-typebox-compiled-explain.txt",
+      "exitCode": 0,
+      "wallMs": 660.8408510000154,
+      "causes": 230,
+      "accesses": {
+        "byName": 1009,
+        "tested": 89,
+        "free": 306,
+        "testedSlotOnly": 2,
+        "provenWithoutAnyTest": 258,
+        "needNoFix": 115
+      },
+      "calls": {
+        "unknown": 274,
+        "guarded": 0,
+        "proven": 858
+      },
+      "warningCount": 19,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 12 lines\n"
+    },
+    {
+      "implementation": "zod-runtime",
+      "input": "dist-validation/zod-runtime.js",
+      "output": "benchmarks/results/validation-zod-runtime-explain.txt",
+      "exitCode": 0,
+      "wallMs": 599.0892649999878,
+      "causes": 1134,
+      "accesses": {
+        "byName": 2152,
+        "tested": 617,
+        "free": 578,
+        "testedSlotOnly": 18,
+        "provenWithoutAnyTest": 500,
+        "needNoFix": 779
+      },
+      "calls": {
+        "unknown": 811,
+        "guarded": 0,
+        "proven": 936
+      },
+      "warningCount": 10,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 63 lines\n"
+    },
+    {
+      "implementation": "valibot-runtime",
+      "input": "dist-validation/valibot-runtime.js",
+      "output": "benchmarks/results/validation-valibot-runtime-explain.txt",
+      "exitCode": 0,
+      "wallMs": 491.7338699999964,
+      "causes": 175,
+      "accesses": {
+        "byName": 197,
+        "tested": 38,
+        "free": 85,
+        "testedSlotOnly": 3,
+        "provenWithoutAnyTest": 82,
+        "needNoFix": 70
+      },
+      "calls": {
+        "unknown": 46,
+        "guarded": 0,
+        "proven": 121
+      },
+      "warningCount": 0,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 7 lines\n"
+    },
+    {
+      "implementation": "arktype-runtime",
+      "input": "dist-validation/arktype-runtime.js",
+      "output": "benchmarks/results/validation-arktype-runtime-explain.txt",
+      "exitCode": 0,
+      "wallMs": 1650.3107849999797,
+      "causes": 3107,
+      "accesses": {
+        "byName": 8150,
+        "tested": 3016,
+        "free": 4704,
+        "testedSlotOnly": 168,
+        "provenWithoutAnyTest": 2178,
+        "needNoFix": 1888
+      },
+      "calls": {
+        "unknown": 6751,
+        "guarded": 0,
+        "proven": 1392
+      },
+      "warningCount": 10,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 55 lines\n"
+    },
+    {
+      "implementation": "arktype-precompiled",
+      "input": "dist-validation/arktype-precompiled.js",
+      "output": "benchmarks/results/validation-arktype-precompiled-explain.txt",
+      "exitCode": 0,
+      "wallMs": 689.9990129999933,
+      "causes": 113,
+      "accesses": {
+        "byName": 163,
+        "tested": 40,
+        "free": 162,
+        "testedSlotOnly": 3,
+        "provenWithoutAnyTest": 100,
+        "needNoFix": 99
+      },
+      "calls": {
+        "unknown": 187,
+        "guarded": 0,
+        "proven": 122
+      },
+      "warningCount": 0,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 10 lines\n"
+    },
+    {
+      "implementation": "typia-generated",
+      "input": "dist-validation/typia-generated.js",
+      "output": "benchmarks/results/validation-typia-generated-explain.txt",
+      "exitCode": 0,
+      "wallMs": 522.8537490000017,
+      "causes": 59,
+      "accesses": {
+        "byName": 152,
+        "tested": 17,
+        "free": 174,
+        "testedSlotOnly": 2,
+        "provenWithoutAnyTest": 166,
+        "needNoFix": 83
+      },
+      "calls": {
+        "unknown": 75,
+        "guarded": 0,
+        "proven": 101
+      },
+      "warningCount": 0,
+      "explanationOutput": "compact JSONL summary plus at most twenty causes, with long source excerpts and type detail omitted",
+      "stderrTail": "✓ No type errors in 1 file, 11 lines\n"
+    }
+  ],
+  "measurementHelper": {
+    "path": "artifacts/measure-process",
+    "bytes": 16712
+  },
+  "methodologicalNotes": [
+    "bundle and AOT inputs are the per-validator entrypoints so each artifact carries only that validator implementation and the shared measurement harness",
+    "bundle innerWallMs is the Bun.build API call, while wallMs is the enclosing one-shot helper command; the inner value is the marginal validator-specific build cost and the outer value includes constant harness startup",
+    "application AOT compilation consumes the already bundled artifact; ArkType validator precompilation and Typia validator generation occur before that application compilation step",
+    "Bun --explain is run on the exact bundled input consumed by application AOT compilation, so its causes describe compiler-visible residual work rather than the original TypeScript source graph",
+    "a true static call graph is not reconstructed in this probe; Bun compiler causes and runtime CPU profiles are recorded as separate structural/observational evidence"
+  ]
+}

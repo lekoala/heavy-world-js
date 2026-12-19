@@ -2,7 +2,7 @@
   "experiment": "type-validation-economics",
   "probe": "t1-contract-equivalence",
   "evidenceLevel": 1,
-  "generatedAt": "2026-12-19T20:00:24.416Z",
+  "generatedAt": "2026-12-19T21:30:27.201Z",
   "platform": {
     "arch": "x64",
     "platform": "linux",
@@ -17,6 +17,7 @@
     "arktype": "3.0.6",
     "elysia": "1.4.32",
     "hono": "4.13.24",
+    "typia": "15.5.0",
     "valibot": "1.5.0",
     "zod": "4.6.7"
   },
