@@ -54,6 +54,18 @@ The transfer probe compares equivalent `GET /empty` and `GET /summary` endpoints
 
 All framework implementations are hosted through the same `Bun.serve` adapter and return the same `Response` bodies. This isolates framework dispatch and packaging transfer; it does not evaluate framework-specific features, Node adapters or production application shape.
 
+### Type & Validation Economics T1 — level 1 contract evidence
+
+The contract-equivalence probe establishes what several validation approaches actually guarantee before any performance comparison. It applies one strict order-payload contract to a 32-case positive/negative corpus and compares acceptance, returned values, input mutation, object-graph identity, freezing and diagnostics across:
+
+- TypeScript annotations alone, as a deliberately unsafe control;
+- TypeBox `Value.Check`;
+- Zod strict schemas with exact optional keys;
+- Valibot strict schemas with exact optional keys;
+- ArkType schemas with undeclared-key rejection.
+
+The probe deliberately performs no timing measurement. Cases are classified as JSON-representable or JavaScript-object-only because a divergence may be reachable at an internal object boundary but unreachable immediately after `JSON.parse()`. Its first result is semantic: similar acceptance behavior can hide different string-length semantics and copy-versus-original object-graph guarantees, and TypeScript types alone provide no runtime proof.
+
 ## Commands
 
 Requirements: Linux, Node.js 24+, Bun 1.5+ and a C compiler for the small `wait4` measurement helper.
@@ -66,10 +78,11 @@ make bench-aot-ci   # small CI-sized probe plus structural assertions
 make bench-aot      # larger local probe plus structural assertions
 make bench-transfer-ci  # small CI-sized transfer probe plus assertions
 make bench-transfer     # larger local transfer probe plus assertions
+make bench-type-validation-t1  # semantic contract-equivalence probe plus assertions
 ```
 
 Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifact is intentionally not committed.
 
 ## Status
 
-The repository currently contains level 1 feasibility evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md) and [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md) for the current findings and validity perimeters.
+The repository currently contains level 1 feasibility evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md) and [experiments/type-validation-economics](experiments/type-validation-economics/README.md) for the current findings and validity perimeters.

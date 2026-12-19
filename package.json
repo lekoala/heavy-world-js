@@ -10,15 +10,20 @@
     "bench:aot": "make bench-aot",
     "bench:aot:ci": "make bench-aot-ci",
     "bench:transfer": "make bench-transfer",
-    "bench:transfer:ci": "make bench-transfer-ci"
+    "bench:transfer:ci": "make bench-transfer-ci",
+    "bench:type-validation:t1": "make bench-type-validation-t1"
   },
   "engines": {
     "node": ">=24",
     "bun": ">=1.5"
   },
   "dependencies": {
+    "@sinclair/typebox": "0.34.52",
+    "arktype": "3.0.6",
     "elysia": "1.4.32",
-    "hono": "4.13.24"
+    "hono": "4.13.24",
+    "valibot": "1.5.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",

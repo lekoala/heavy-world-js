@@ -1,4 +1,4 @@
-.PHONY: check build build-aot build-transfer bench-aot-ci bench-aot bench-transfer-ci bench-transfer ci clean
+.PHONY: check build build-aot build-transfer bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 ci clean
 
 check:
 	bun check --no-script src
@@ -10,6 +10,7 @@ check:
 	node --check scripts/build-transfer-probe.mjs
 	node --check tests/assert-aot-probe.mjs
 	node --check tests/assert-transfer-probe.mjs
+	node --check tests/assert-type-validation-t1.mjs
 
 build: build-aot build-transfer
 
@@ -35,7 +36,11 @@ bench-transfer: build-transfer
 	TRANSFER_PROBE_PROFILE=full node bin/transfer-probe.mjs --output benchmarks/results/transfer-probe.json
 	node tests/assert-transfer-probe.mjs benchmarks/results/transfer-probe.json
 
-ci: check bench-aot-ci bench-transfer-ci
+bench-type-validation-t1:
+	bun src/type-validation/t1-probe.ts --output benchmarks/results/type-validation-t1.json
+	node tests/assert-type-validation-t1.mjs benchmarks/results/type-validation-t1.json
+
+ci: check bench-aot-ci bench-transfer-ci bench-type-validation-t1
 
 clean:
 	rm -rf dist artifacts dist-transfer artifacts-transfer
