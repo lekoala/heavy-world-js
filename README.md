@@ -72,6 +72,12 @@ The validation-lifecycle probe measures where validator work happens: schema pre
 
 The probe explicitly separates validator precompilation from application AOT compilation. It also separates uninstrumented timing from sampled `bun:jsc` profiles and records Bun compiler-explain output as compiler-visible structure rather than a static call graph. Its central result is lifecycle-shaped: runtime compilation can amortize over repeated validations, while precompilation improves first-use/startup behavior and reduces compiler surface without guaranteeing faster warm execution.
 
+### Compiler Provisioning Tax — level 1 tooling evidence
+
+The compiler-provisioning probe examines the toolchain cost exposed by Typia's native `ttsc` transformer. It separates a truly cold dependency/module installation, reuse of a precompiled transformer plugin and incremental validator regeneration after a semantic interface edit.
+
+The central question is not whether Typia is desirable; it is how much of the multi-gibibyte intermediate compiler cache is required in each environment, and which parts are construction or acceleration state rather than reusable artifacts. Manual cache transplantation is measured as cache-admission feasibility, not assumed to be a supported or secure distribution mechanism.
+
 ## Commands
 
 Requirements: Linux, Node.js 24+, Bun 1.5+ and a C compiler for the small `wait4` measurement helper.
@@ -87,10 +93,12 @@ make bench-transfer     # larger local transfer probe plus assertions
 make bench-type-validation-t1  # semantic contract-equivalence probe plus assertions
 make bench-type-validation-t2-ci # small CI-sized validation lifecycle probe
 make bench-type-validation-t2  # full validation lifecycle probe
+make bench-compiler-provisioning-ci # CI-sized compiler provisioning probe
+make bench-compiler-provisioning  # full compiler provisioning probe, including cold install
 ```
 
 Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifact is intentionally not committed.
 
 ## Status
 
-The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md) and [experiments/type-validation-economics](experiments/type-validation-economics/README.md) for the current findings and validity perimeters.
+The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md), [experiments/type-validation-economics](experiments/type-validation-economics/README.md), and [experiments/compiler-provisioning-tax](experiments/compiler-provisioning-tax/README.md) for the current findings and validity perimeters.

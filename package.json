@@ -13,7 +13,9 @@
     "bench:transfer:ci": "make bench-transfer-ci",
     "bench:type-validation:t1": "make bench-type-validation-t1",
     "bench:type-validation:t2": "make bench-type-validation-t2",
-    "bench:type-validation:t2:ci": "make bench-type-validation-t2-ci"
+    "bench:type-validation:t2:ci": "make bench-type-validation-t2-ci",
+    "bench:compiler-provisioning": "make bench-compiler-provisioning",
+    "bench:compiler-provisioning:ci": "make bench-compiler-provisioning-ci"
   },
   "engines": {
     "node": ">=24",
