@@ -1,4 +1,4 @@
-.PHONY: check build build-aot build-transfer bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 ci clean
+.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 ci clean
 
 check:
 	bun check --no-script src
@@ -8,11 +8,15 @@ check:
 	node --check bin/lib/raw-http.mjs
 	node --check scripts/build-aot-probe.mjs
 	node --check scripts/build-transfer-probe.mjs
+	node --check scripts/build-validation-lifecycle.mjs
+	bun check --no-script scripts/build-validation-bundle.ts
 	node --check tests/assert-aot-probe.mjs
 	node --check tests/assert-transfer-probe.mjs
 	node --check tests/assert-type-validation-t1.mjs
+	node --check tests/assert-type-validation-t2.mjs
+	node --check bin/validation-lifecycle-probe.mjs
 
-build: build-aot build-transfer
+build: build-aot build-transfer build-validation
 
 build-aot:
 	node scripts/build-aot-probe.mjs
@@ -36,11 +40,27 @@ bench-transfer: build-transfer
 	TRANSFER_PROBE_PROFILE=full node bin/transfer-probe.mjs --output benchmarks/results/transfer-probe.json
 	node tests/assert-transfer-probe.mjs benchmarks/results/transfer-probe.json
 
+build-validation: build-validation-ci
+
+build-validation-ci:
+	VALIDATION_BUILD_PROFILE=ci node scripts/build-validation-lifecycle.mjs
+
+build-validation-full:
+	VALIDATION_BUILD_PROFILE=full node scripts/build-validation-lifecycle.mjs
+
+bench-type-validation-t2-ci: build-validation-ci
+	VALIDATION_PROBE_PROFILE=ci node bin/validation-lifecycle-probe.mjs --output benchmarks/results/ci-type-validation-lifecycle.json
+	node tests/assert-type-validation-t2.mjs benchmarks/results/ci-type-validation-lifecycle.json benchmarks/results/ci-type-validation-lifecycle-build.json
+
+bench-type-validation-t2: build-validation-full
+	VALIDATION_PROBE_PROFILE=full node bin/validation-lifecycle-probe.mjs --output benchmarks/results/type-validation-lifecycle.json
+	node tests/assert-type-validation-t2.mjs benchmarks/results/type-validation-lifecycle.json benchmarks/results/type-validation-lifecycle-build.json
+
 bench-type-validation-t1:
 	bun src/type-validation/t1-probe.ts --output benchmarks/results/type-validation-t1.json
 	node tests/assert-type-validation-t1.mjs benchmarks/results/type-validation-t1.json
 
-ci: check bench-aot-ci bench-transfer-ci bench-type-validation-t1
+ci: check bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci
 
 clean:
-	rm -rf dist artifacts dist-transfer artifacts-transfer
+	rm -rf dist artifacts dist-transfer artifacts-transfer dist-validation artifacts-validation generated-validation

@@ -66,6 +66,12 @@ The contract-equivalence probe establishes what several validation approaches ac
 
 The probe deliberately performs no timing measurement. Cases are classified as JSON-representable or JavaScript-object-only because a divergence may be reachable at an internal object boundary but unreachable immediately after `JSON.parse()`. Its first result is semantic: similar acceptance behavior can hide different string-length semantics and copy-versus-original object-graph guarantees, and TypeScript types alone provide no runtime proof.
 
+### Type & Validation Economics T2 — level 1 lifecycle evidence
+
+The validation-lifecycle probe measures where validator work happens: schema preparation, typechecking, validator generation, bundling, process startup, first validation, warm validation, memory and artifact size. It compares representative TypeBox, Zod, Valibot, ArkType and Typia strategies under direct Bun TypeScript execution where supported, bundles and Bun application AOT compilation.
+
+The probe explicitly separates validator precompilation from application AOT compilation. It also separates uninstrumented timing from sampled `bun:jsc` profiles and records Bun compiler-explain output as compiler-visible structure rather than a static call graph. Its central result is lifecycle-shaped: runtime compilation can amortize over repeated validations, while precompilation improves first-use/startup behavior and reduces compiler surface without guaranteeing faster warm execution.
+
 ## Commands
 
 Requirements: Linux, Node.js 24+, Bun 1.5+ and a C compiler for the small `wait4` measurement helper.
@@ -79,10 +85,12 @@ make bench-aot      # larger local probe plus structural assertions
 make bench-transfer-ci  # small CI-sized transfer probe plus assertions
 make bench-transfer     # larger local transfer probe plus assertions
 make bench-type-validation-t1  # semantic contract-equivalence probe plus assertions
+make bench-type-validation-t2-ci # small CI-sized validation lifecycle probe
+make bench-type-validation-t2  # full validation lifecycle probe
 ```
 
 Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifact is intentionally not committed.
 
 ## Status
 
-The repository currently contains level 1 feasibility evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md) and [experiments/type-validation-economics](experiments/type-validation-economics/README.md) for the current findings and validity perimeters.
+The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md) and [experiments/type-validation-economics](experiments/type-validation-economics/README.md) for the current findings and validity perimeters.
