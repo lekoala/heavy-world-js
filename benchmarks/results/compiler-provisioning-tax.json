@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-19T23:14:15.768Z",
+  "profile": "full",
+  "environment": {
+    "platform": "linux x64 6.8.0-1060-aws",
+    "logicalCpus": 8,
+    "node": "v24.11.1",
+    "bun": "1.5.0",
+    "bundledGoToolchain": {
+      "package": "@ttsc/linux-x64",
+      "version": "go version go1.27.4 linux/amd64",
+      "packageLogicalBytes": 158040772
+    },
+    "dependencies": {
+      "typia": "15.5.0",
+      "ttsc": "0.38.5",
+      "typescript": "7.0.2"
+    }
+  },
+  "ttscCachePaths": {
+    "cacheRoot": "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc",
+    "acceleratorRoots": [
+      "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc/go-build"
+    ],
+    "cacheableRoots": [
+      "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc"
+    ],
+    "cwd": "/home/ubuntu/repos/heavy-world-js",
+    "goBuildCacheRoot": "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc/go-build",
+    "goBuildCacheSource": "ttsc-cache",
+    "pluginCacheRoot": "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc/plugins",
+    "projectRoot": "/home/ubuntu/repos/heavy-world-js",
+    "requiredRoots": [
+      "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc/plugins"
+    ]
+  },
+  "methodology": [
+    "all compile cells execute the same pinned ttsc -p tsconfig.typia.json command against the same committed Typia validation project shape",
+    "plugin transplant scenarios copy either the ttsc plugins cache tree or only the keyed plugin executable; they do not copy the Go build cache, answers, descriptors or identities caches",
+    "fresh-project scenarios use a git clone of the measured HEAD so a cache key that is tied to the original project path cannot accidentally pass undetected",
+    "sawSourcePluginBuild is structural evidence from ttsc stderr; its absence with a zero/small Go build cache indicates cache admission rather than recompilation",
+    "manual cache transplantation is a cache-admission feasibility measurement, not evidence of an official signed or otherwise supported distribution channel",
+    "cache byte counts are logical file bytes, not additive disk-block measurements; Bun cache and node_modules hard links must not be summed as disk usage",
+    "the truly cold install measurement is a single-shot network-dependent probe and is not a stable benchmark of registry or module-proxy throughput"
+  ],
+  "donor": {
+    "keys": [
+      "40d420989d821bbe4ba4985970ac84a9"
+    ],
+    "pluginBytes": 33501088,
+    "binaryBytes": 33485362,
+    "preparationRuns": []
+  },
+  "scenarios": {
+    "projectWarmReference": {
+      "label": "project-warm-reference",
+      "runs": [
+        {
+          "wallMs": 2454.414804,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 655.6733869999989,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 589.7829600000005,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 586.0493830000014,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        }
+      ],
+      "firstWallMs": 2454.414804,
+      "subsequentMedianWallMs": 589.7829600000005,
+      "medianWallMs": 622.7281734999997,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "cacheAfter": {
+        "path": "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc",
+        "bytes": 35264799,
+        "files": 571,
+        "plugins": {
+          "path": "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc/plugins",
+          "bytes": 33502148,
+          "files": 194
+        },
+        "goBuild": {
+          "path": "/home/ubuntu/repos/heavy-world-js/node_modules/.cache/ttsc/go-build",
+          "bytes": 0,
+          "files": 0
+        }
+      },
+      "generatedValidatorSha256": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae"
+    },
+    "pluginOnlySameProject": {
+      "label": "plugin-only-transplant-same-project",
+      "runs": [
+        {
+          "wallMs": 2525.1613660000003,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 574.420059,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 579.3410199999998,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 636.957655000002,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        }
+      ],
+      "firstWallMs": 2525.1613660000003,
+      "subsequentMedianWallMs": 579.3410199999998,
+      "medianWallMs": 608.1493375000009,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "cacheAfter": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/same-project-cache",
+        "bytes": 33820651,
+        "files": 261,
+        "plugins": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/same-project-cache/plugins",
+          "bytes": 33503208,
+          "files": 206
+        },
+        "goBuild": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/same-project-cache/go-build",
+          "bytes": 0,
+          "files": 0
+        }
+      },
+      "generatedValidatorSha256": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae",
+      "pluginKeysBefore": [
+        "40d420989d821bbe4ba4985970ac84a9"
+      ],
+      "pluginKeysAfter": [
+        "40d420989d821bbe4ba4985970ac84a9"
+      ],
+      "seededBytes": 33503208
+    },
+    "pluginOnlyFreshProject": {
+      "install": {
+        "wallMs": 61.420539000000005,
+        "exitCode": 0,
+        "signal": null,
+        "sawSourcePluginBuild": false,
+        "stderrTail": "",
+        "stdoutTail": "bun install v1.5.0 (9749a871a)\n\n+ @ark/aot@3.0.6\n+ @types/bun@1.5.0\n+ @types/node@24.19.5\n+ ttsc@0.38.5\n+ typescript@7.0.2\n+ @sinclair/typebox@0.34.52\n+ arktype@3.0.6\n+ elysia@1.4.32\n+ hono@4.13.24\n+ typia@15.5.0\n+ valibot@1.5.0\n+ zod@4.6.7\n\n52 packages installed [57.00ms]\n"
+      },
+      "label": "plugin-only-transplant-fresh-project",
+      "runs": [
+        {
+          "wallMs": 2869.860675,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 538.6682580000002,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 591.8004529999998,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 516.687543,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        }
+      ],
+      "firstWallMs": 2869.860675,
+      "subsequentMedianWallMs": 538.6682580000002,
+      "medianWallMs": 565.2343555,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "cacheAfter": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/fresh-transplant-Oc64Vu/project/node_modules/.cache/ttsc",
+        "bytes": 33865941,
+        "files": 249,
+        "plugins": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/fresh-transplant-Oc64Vu/project/node_modules/.cache/ttsc/plugins",
+          "bytes": 33502148,
+          "files": 194
+        },
+        "goBuild": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/fresh-transplant-Oc64Vu/project/node_modules/.cache/ttsc/go-build",
+          "bytes": 0,
+          "files": 0
+        }
+      },
+      "generatedValidatorSha256": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae",
+      "projectRootWasTemporary": true,
+      "pluginKeysBefore": [
+        "40d420989d821bbe4ba4985970ac84a9"
+      ],
+      "pluginKeysAfter": [
+        "40d420989d821bbe4ba4985970ac84a9"
+      ],
+      "nodeModulesBytes": 289107252
+    },
+    "pluginBinaryOnlyFreshProject": {
+      "install": {
+        "wallMs": 60.25686599999972,
+        "exitCode": 0,
+        "signal": null,
+        "sawSourcePluginBuild": false,
+        "stderrTail": "",
+        "stdoutTail": "bun install v1.5.0 (9749a871a)\n\n+ @ark/aot@3.0.6\n+ @types/bun@1.5.0\n+ @types/node@24.19.5\n+ ttsc@0.38.5\n+ typescript@7.0.2\n+ @sinclair/typebox@0.34.52\n+ arktype@3.0.6\n+ elysia@1.4.32\n+ hono@4.13.24\n+ typia@15.5.0\n+ valibot@1.5.0\n+ zod@4.6.7\n\n52 packages installed [54.00ms]\n"
+      },
+      "label": "plugin-binary-only-fresh-project",
+      "runs": [
+        {
+          "wallMs": 2766.667826,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 733.8698790000008,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 575.4522739999993,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        },
+        {
+          "wallMs": 690.323038999999,
+          "exitCode": 0,
+          "signal": null,
+          "sawSourcePluginBuild": false,
+          "stderrTail": "",
+          "stdoutTail": ""
+        }
+      ],
+      "firstWallMs": 2766.667826,
+      "subsequentMedianWallMs": 690.323038999999,
+      "medianWallMs": 712.0964589999999,
+      "exitCodes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "cacheAfter": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/binary-only-fresh-Sn8WYR/project/node_modules/.cache/ttsc",
+        "bytes": 33851510,
+        "files": 71,
+        "plugins": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/binary-only-fresh-Sn8WYR/project/node_modules/.cache/ttsc/plugins",
+          "bytes": 33486499,
+          "files": 16
+        },
+        "goBuild": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/binary-only-fresh-Sn8WYR/project/node_modules/.cache/ttsc/go-build",
+          "bytes": 0,
+          "files": 0
+        }
+      },
+      "generatedValidatorSha256": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae",
+      "projectRootWasTemporary": true,
+      "pluginKeysBefore": [
+        "40d420989d821bbe4ba4985970ac84a9"
+      ],
+      "pluginKeysAfter": [
+        "40d420989d821bbe4ba4985970ac84a9"
+      ],
+      "seededBinaryBytes": 33485362
+    },
+    "incrementalInterfaceEdit": {
+      "label": "incremental-interface-edit-regeneration",
+      "meaning": "one-shot ttsc regeneration after a semantic Typia interface edit, using the transplanted plugin cache, plus a separate ttsc --watch feedback measurement",
+      "baselineCompile": {
+        "wallMs": 2700.40532,
+        "exitCode": 0,
+        "signal": null,
+        "sawSourcePluginBuild": false,
+        "stderrTail": "",
+        "stdoutTail": ""
+      },
+      "baselineHash": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae",
+      "cycles": [
+        {
+          "cycle": 1,
+          "editCompile": {
+            "wallMs": 650.5693320000009,
+            "exitCode": 0,
+            "signal": null,
+            "sawSourcePluginBuild": false,
+            "stderrTail": "",
+            "stdoutTail": ""
+          },
+          "editedHash": "eb408dc6ef4fea87e5ddb0648f8344a829599e34e4ba31f9f58ee126e5d2dcc0",
+          "restoreCompile": {
+            "wallMs": 597.8919319999986,
+            "exitCode": 0,
+            "signal": null,
+            "sawSourcePluginBuild": false,
+            "stderrTail": "",
+            "stdoutTail": ""
+          },
+          "restoredHash": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae"
+        },
+        {
+          "cycle": 2,
+          "editCompile": {
+            "wallMs": 584.1083209999997,
+            "exitCode": 0,
+            "signal": null,
+            "sawSourcePluginBuild": false,
+            "stderrTail": "",
+            "stdoutTail": ""
+          },
+          "editedHash": "eb408dc6ef4fea87e5ddb0648f8344a829599e34e4ba31f9f58ee126e5d2dcc0",
+          "restoreCompile": {
+            "wallMs": 571.2467350000006,
+            "exitCode": 0,
+            "signal": null,
+            "sawSourcePluginBuild": false,
+            "stderrTail": "",
+            "stdoutTail": ""
+          },
+          "restoredHash": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae"
+        }
+      ],
+      "watchMode": {
+        "label": "watch-mode-interface-edit-feedback",
+        "meaning": "ttsc --watch feedback latency after a semantic Typia interface edit; includes filesystem-watch notification/debounce and up to 25 ms polling quantization",
+        "initialStartupMs": 1953.7286959999983,
+        "cycles": [
+          {
+            "cycle": 1,
+            "editLatencyMs": 717.1812089999985,
+            "editedHash": "eb408dc6ef4fea87e5ddb0648f8344a829599e34e4ba31f9f58ee126e5d2dcc0",
+            "restoreLatencyMs": 711.4488239999991,
+            "restoredHash": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae"
+          },
+          {
+            "cycle": 2,
+            "editLatencyMs": 637.5389899999973,
+            "editedHash": "eb408dc6ef4fea87e5ddb0648f8344a829599e34e4ba31f9f58ee126e5d2dcc0",
+            "restoreLatencyMs": 639.9111360000024,
+            "restoredHash": "a8a786e82dacb0fb68423674321caaaf045108f8411bbc9ab8c75febf960a1ae"
+          }
+        ],
+        "stdoutTail": "[ttsc] watching .\n[ttsc] rebuilding at 11:14:11 PM\n[ttsc] watch build complete\n[ttsc] rebuilding at 11:14:13 PM\n[ttsc] watch build complete\n[ttsc] rebuilding at 11:14:13 PM\n[ttsc] watch build complete\n[ttsc] rebuilding at 11:14:14 PM\n[ttsc] watch build complete\n[ttsc] rebuilding at 11:14:15 PM\n[ttsc] watch build complete\n",
+        "stderrTail": "",
+        "sawSourcePluginBuild": false
+      },
+      "cacheAfter": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/incremental-Tm5kyR/project/node_modules/.cache/ttsc",
+        "bytes": 33869612,
+        "files": 256,
+        "plugins": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/incremental-Tm5kyR/project/node_modules/.cache/ttsc/plugins",
+          "bytes": 33502678,
+          "files": 200
+        },
+        "goBuild": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/incremental-Tm5kyR/project/node_modules/.cache/ttsc/go-build",
+          "bytes": 0,
+          "files": 0
+        }
+      }
+    },
+    "trulyColdInstall": {
+      "install": {
+        "wallMs": 761.0883479999975,
+        "exitCode": 0,
+        "signal": null,
+        "sawSourcePluginBuild": false,
+        "stderrTail": "",
+        "stdoutTail": "bun install v1.5.0 (9749a871a)\n\n+ @ark/aot@3.0.6\n+ @types/bun@1.5.0\n+ @types/node@24.19.5\n+ ttsc@0.38.5\n+ typescript@7.0.2\n+ @sinclair/typebox@0.34.52\n+ arktype@3.0.6\n+ elysia@1.4.32\n+ hono@4.13.24\n+ typia@15.5.0\n+ valibot@1.5.0\n+ zod@4.6.7\n\n52 packages installed [752.00ms]\n"
+      },
+      "compile": {
+        "wallMs": 155043.763535,
+        "exitCode": 0,
+        "signal": null,
+        "sawSourcePluginBuild": true,
+        "stderrTail": "ttsc: building source plugin \"typia\" from /tmp/heavy-world-js-provisioning-WCp4zd/truly-cold-2Sxsz4/project/node_modules/typia/native/cmd/ttsc-typia (a cold Go cache can take several minutes) See https://ttsc.dev/docs/ttsc/compile#plugin-cache to persist it across builds.\n",
+        "stdoutTail": ""
+      },
+      "bunCache": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/truly-cold-2Sxsz4/empty-bun-cache",
+        "bytes": 255241311,
+        "files": 14627
+      },
+      "nodeModules": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/truly-cold-2Sxsz4/project/node_modules",
+        "bytes": 255241311,
+        "files": 14627
+      },
+      "ttscCache": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/truly-cold-2Sxsz4/empty-ttsc-cache",
+        "bytes": 2914060405,
+        "files": 1552,
+        "plugins": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/truly-cold-2Sxsz4/empty-ttsc-cache/plugins",
+          "bytes": 33485704,
+          "files": 7
+        },
+        "goBuild": {
+          "path": "/tmp/heavy-world-js-provisioning-WCp4zd/truly-cold-2Sxsz4/empty-ttsc-cache/go-build",
+          "bytes": 2880418826,
+          "files": 1490
+        }
+      },
+      "pluginKeysAfter": [
+        "40d420989d821bbe4ba4985970ac84a9"
+      ],
+      "goModuleCache": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/truly-cold-2Sxsz4/empty-go-module-cache",
+        "bytes": 289559564,
+        "files": 56287
+      },
+      "goPath": {
+        "path": "/tmp/heavy-world-js-provisioning-WCp4zd/truly-cold-2Sxsz4/empty-go-path",
+        "bytes": 3452,
+        "files": 1
+      },
+      "endToEndWallMs": 155804.851883,
+      "meaning": "single-shot end-to-end cold environment for this repository: fresh source copy, empty Bun install cache, empty ttsc cache, empty Go build cache and empty Go module cache; network timing is environment-dependent"
+    }
+  }
+}
