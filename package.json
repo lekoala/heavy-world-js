@@ -1,0 +1,20 @@
+{
+  "name": "heavy-world-js",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Empirical JavaScript runtime and validation-cost laboratory",
+  "scripts": {
+    "typecheck": "bun check --no-script src",
+    "build": "node scripts/build-aot-probe.mjs",
+    "bench:aot": "make bench-aot",
+    "bench:aot:ci": "make bench-aot-ci"
+  },
+  "engines": {
+    "node": ">=24",
+    "bun": ">=1.5"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5"
+  }
+}
