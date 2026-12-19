@@ -22,4 +22,6 @@ Its objective is to discover transferable architectural principles across modern
 
 ## Current scope
 
-The first probe is deliberately narrow level 1 evidence: compare the same small workloads under Node.js, Bun running the same JavaScript bundle, and a Bun 1.5 AOT executable. It studies cold start, warm throughput, CPU and memory cost, build cost, artifact size and output equivalence. It does not yet evaluate Bun-native HTTP APIs, cross-framework transfer, `bun test`, dynamic dependencies, real application transfer or production deployment packaging.
+The first probe is deliberately narrow level 1 evidence: compare the same small workloads under Node.js, Bun running the same JavaScript bundle, and a Bun 1.5 AOT executable. It studies cold start, warm throughput, CPU and memory cost, build cost, artifact size and output equivalence.
+
+The transfer probe is level 2 evidence: compare equivalent native Bun, Hono and Elysia endpoints under Bun direct TypeScript execution, bundled execution and Bun AOT compilation. It keeps the compared contract intentionally small and does not evaluate framework-specific features, Node framework adapters, real application module graphs, `bun test`, dynamic dependencies or production deployment packaging.

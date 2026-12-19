@@ -6,15 +6,22 @@
   "description": "Empirical JavaScript runtime and validation-cost laboratory",
   "scripts": {
     "typecheck": "bun check --no-script src",
-    "build": "node scripts/build-aot-probe.mjs",
+    "build": "make build",
     "bench:aot": "make bench-aot",
-    "bench:aot:ci": "make bench-aot-ci"
+    "bench:aot:ci": "make bench-aot-ci",
+    "bench:transfer": "make bench-transfer",
+    "bench:transfer:ci": "make bench-transfer-ci"
   },
   "engines": {
     "node": ">=24",
     "bun": ">=1.5"
   },
+  "dependencies": {
+    "elysia": "1.4.32",
+    "hono": "4.13.24"
+  },
   "devDependencies": {
+    "@types/bun": "1.5.0",
     "@types/node": "24.19.5"
   }
 }
