@@ -1,6 +1,8 @@
 # AGENTS.md — Heavy World JS
 
-Heavy World JS is an empirical JavaScript runtime and tooling laboratory. It applies the Heavy World method to the JavaScript ecosystem: measure what work is eliminated, moved or added by architectural and runtime choices, without assuming that one runtime or framework should win.
+Heavy World JS is an independent empirical JavaScript runtime and tooling laboratory. It applies the Heavy World method to the JavaScript ecosystem: measure what work is eliminated, moved or added by architectural and runtime choices, without assuming that one runtime or framework should win.
+
+Its objective is to discover transferable architectural principles across modern JavaScript runtimes and frameworks, including native Bun, Hono, Elysia and Node.js environments. It is not intended to drive the development of `kaly-js` or any other framework.
 
 ## Method
 
@@ -11,10 +13,13 @@ Heavy World JS is an empirical JavaScript runtime and tooling laboratory. It app
 - Preserve negative controls, counterexamples and inconclusive results.
 - State the validity perimeter of every conclusion: workload, input shape, dependency set, build mode, runtime version and platform.
 - Do not design artificial scenarios to make a particular runtime, bundler or framework win.
+- Distinguish three levels of evidence: fundamental phenomenon isolation, cross-runtime/cross-framework transfer and real application transfer.
+- Distinguish generalizable hypotheses from demonstrated transferability. Select transfer targets according to the phenomenon under investigation; do not require every experiment to cover every framework.
+- Treat a finding that existing frameworks already handle a problem adequately as a successful research outcome.
 - Prefer small executable probes with explicit hypotheses over broad exploratory benchmark matrices.
 - Do not introduce upstream APIs or dependency policies merely to make an experiment easier.
 - Write public documentation, commits and PRs in English.
 
 ## Current scope
 
-The first probe is deliberately narrow: compare the same small workloads under Node.js, Bun running the same JavaScript bundle, and a Bun 1.5 AOT executable. It studies cold start, warm throughput, CPU and memory cost, build cost, artifact size and output equivalence. It does not yet evaluate Bun-native HTTP APIs, framework migration, `bun test`, dynamic dependencies or production deployment packaging.
+The first probe is deliberately narrow level 1 evidence: compare the same small workloads under Node.js, Bun running the same JavaScript bundle, and a Bun 1.5 AOT executable. It studies cold start, warm throughput, CPU and memory cost, build cost, artifact size and output equivalence. It does not yet evaluate Bun-native HTTP APIs, cross-framework transfer, `bun test`, dynamic dependencies, real application transfer or production deployment packaging.

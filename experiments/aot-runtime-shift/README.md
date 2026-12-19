@@ -1,6 +1,6 @@
 # AOT runtime shift — feasibility probe
 
-Status: feasibility evidence, measured on one Linux x86_64 VM. This is not a general Bun versus Node.js benchmark and not a design document for a JavaScript framework.
+Status: level 1 feasibility evidence — fundamental phenomenon isolation — measured on one Linux x86_64 VM. This is not a general Bun versus Node.js benchmark and not a design document for a JavaScript framework.
 
 ## Question
 
@@ -15,6 +15,8 @@ The probe also tests a narrower guarantee-propagation question: once JSON input 
 - `bun-aot`: standalone executables produced by `bun compile --production` from the TypeScript entrypoints.
 
 The shared bundle is built with `bun build --target node --minify`. All HTTP cells use the same `node:http` server. `Bun.serve()` is intentionally outside this probe.
+
+This classification matters: the probe can generate generalizable hypotheses about native Bun, framework and application transfer, but it does not demonstrate that transferability. Cross-runtime/framework transfer would be level 2 evidence; production-shaped application transfer would be level 3 evidence.
 
 ## Workloads and guarantees
 
@@ -120,7 +122,7 @@ This is direct evidence that TypeScript types and runtime proof are different th
 2. **Warm throughput is a separate question.** Bun JIT's startup advantage did not translate into a decisive typed warm-throughput advantage over Node.js, and it cost more server CPU per request. AOT was fastest warm here, but this must not be generalized beyond the measured type-stable/allocation-heavy workload.
 3. **Boundary-shaped data retains boundary cost.** AOT did not make JSON validation or unknown object access free. The dynamic/normalized distinction is measurable and can invert naive expectations.
 4. **Guarantee representation has a cost.** Copying validated data into typed objects can help a compiler when downstream consumers read the guarantee repeatedly, but the copy itself is work. In this single-pass aggregation it did not pay for itself.
-5. **Artifact cost is explicit.** AOT moved work into a 68–71 MiB executable and hundreds of milliseconds of build time for a tiny application. Whether that matters depends on deployment constraints.
+5. **Artifact cost is explicit.** AOT moved work into a 68–71 MiB executable and hundreds of milliseconds of build time for a tiny application. Lifecycle amortization is a useful analytical concept here: work moved to build time may be amortized across process starts, requests or repeated consumption. These measurements do not establish a universal break-even point.
 
 ## Limitations and non-goals
 
@@ -134,15 +136,16 @@ This is direct evidence that TypeScript types and runtime proof are different th
 - the dynamic CLI includes fixture construction and serialization because it is a one-shot process;
 - wrong-type inputs that remain semantically tolerated are not yet measured; only explicit rejection of one corrupted field is controlled;
 - build measurements are single-run values;
-- no conclusion is drawn for Hono, Fastify, Express, `Bun.serve()` or a future `kaly-js` API.
+- no conclusion is drawn for Hono, Fastify, Express, `Bun.serve()` or any framework API design.
 
 ## Smallest justified follow-ups
 
-The probe justifies measuring, in this order:
+The probe justifies measuring, without expanding this feasibility matrix:
 
-1. the same AOT transfer question on a real zero-dependency application such as `compose-panel`, where module graph and startup work are not synthetic;
-2. a targeted wrong-runtime-type fallback probe that separates slow-path execution from validation failure;
-3. tagged-template rendering cost/escape/streaming measurements before designing any `html` module;
-4. a small fixture-lifecycle calibration with `Bun.SQL` and `bun test` if validation economics becomes the active question.
+1. native Bun HTTP execution, separating direct TypeScript execution, bundling and AOT compilation;
+2. guarantee propagation under repeated downstream consumption, to investigate whether normalization costs can be amortized;
+3. wrong-runtime-type fallback behavior, separated from explicit validation failure;
+4. cross-runtime and cross-framework transfer through representative implementations such as Hono and Elysia, with equivalent application behavior and explicitly documented guarantees;
+5. real application transfer, with `compose-panel` as one possible candidate rather than a privileged target.
 
-The evidence does not yet justify a framework, a routing API, a template API or a dependency policy.
+The evidence does not yet justify a framework, a routing API, a template API or a dependency policy. Finding that existing frameworks already handle these problems adequately would be a successful research outcome.
