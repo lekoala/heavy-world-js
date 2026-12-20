@@ -57,6 +57,8 @@ const t1 = readJson('benchmarks/results/type-validation-t1.json');
 const lifecycle = readJson('benchmarks/results/type-validation-lifecycle.json');
 const provisioning = readJson('benchmarks/results/compiler-provisioning-tax.json');
 const rendering = readJson('benchmarks/results/rendering-economics.json');
+const tooling = readJson('benchmarks/results/tooling-economics.json');
+const dt3 = readJson('benchmarks/results/aot-oriented-design.json');
 
 const aotCold = aot.httpCold.summary;
 const transferCold = transfer.httpCold.summary;
@@ -70,6 +72,10 @@ const cold = provisioning.scenarios.trulyColdInstall;
 const goBuildBytes = cold.ttscCache.goBuild.bytes;
 const pluginBytes = cold.ttscCache.plugins.bytes;
 const cacheRatio = goBuildBytes / pluginBytes;
+const toolingSmall = tooling.operations['small-file'].cells;
+const toolingProject1000 = tooling.operations.project1000.cells;
+const dt3CorpusX4 = dt3.operations['corpus-x4'].cells;
+const dt3Small = dt3.operations['small-file'].cells;
 
 function renderingStrategy(runtime, key) {
   return rendering.runtimes[runtime].strategies[key];
@@ -146,6 +152,8 @@ const experimentLinks = {
   validation: `${repository}/blob/main/experiments/type-validation-economics/README.md`,
   provisioning: `${repository}/blob/main/experiments/compiler-provisioning-tax/README.md`,
   rendering: `${repository}/blob/main/experiments/rendering-economics/README.md`,
+  tooling: `${repository}/blob/main/experiments/developer-tooling-economics/README.md`,
+  toolingDt3: `${repository}/blob/main/experiments/developer-tooling-economics/dt3-aot-oriented-design.md`,
 };
 
 const indexBody = `<section class="hero">
@@ -184,6 +192,7 @@ ${researchCard('02', 'Runtime Shift Transfer', 'Does the startup effect survive 
 ${researchCard('03', 'Type & Validation Economics', 'What do runtime guarantees cost across their validation lifecycle?', 'Level 1 · Measured', 'measured', 'research/type-validation-economics.html')}
 ${researchCard('04', 'Compiler Provisioning Tax', 'What does it cost to manufacture the toolchain before it can produce application artifacts?', 'Level 1 · Probe', 'measured', 'research/compiler-provisioning-tax.html')}
 ${researchCard('05', 'Rendering Economics', 'Where should representation work happen: composition, escaping, materialization or streaming?', 'Level 1 · Feasibility', 'measured', 'research/rendering-economics.html')}
+${researchCard('06', 'Developer Tooling Economics', 'When do runtime substitution, AOT-oriented design and native implementation change CLI cost?', 'Level 1 · Measured', 'measured', 'research/developer-tooling-economics.html')}
 </div>
 </section>
 
@@ -550,6 +559,55 @@ files.set('docs/research/rendering-economics.html', researchPage({
   next: [
     'Measure socket/write batching and backpressure separately before claiming HTTP time-to-first-byte transfer.',
     'Test representative framework rendering only if this fundamental lifecycle effect justifies that transfer target.',
+  ],
+}));
+
+files.set('docs/research/developer-tooling-economics.html', researchPage({
+  title: 'Developer Tooling Economics',
+  subtitle: 'A case study of Stylelint, Biome, Bun JIT/AOT and a same-algorithm Rust CSS analyzer',
+  subjectHtml: '<p>DT1 compares the unmodified <a href="https://stylelint.io/">Stylelint</a> CLI under Node.js, Bun JIT and Bun AOT with the native <a href="https://biomejs.dev/">Biome</a> binary on a mapped rule subset. DT3 then isolates implementation design with a small hand-written CSS structural analyzer in JavaScript, TypeScript and Rust.</p>',
+  motivationTitle: 'Why developer tools?',
+  motivationHtml: '<p>Developer tools are latency-sensitive and repeatedly invoked, but their cost is a mixture of runtime startup, dependency loading, parsing architecture, parallelism, plugin extensibility and distribution. Runtime substitution alone cannot separate those variables.</p>',
+  hypothesis: 'Bun AOT can remove much of the startup penalty without rewriting an existing tool, while same-algorithm native implementation evidence is needed before attributing the remaining gap to language alone.',
+  design: 'First measure an unmodified real CLI across runtime substitutions on the pinned Actual CSS corpus. Then compare byte-identical same-algorithm analyzer implementations in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust.',
+  correctness: 'DT1 canonicalizes scheduler-dependent lint output across Stylelint runtimes and reports diagnostic differences from Biome explicitly. DT3 requires byte-identical JSON summaries, including malformed-input parse-error accounting, before any timing comparison.',
+  question: 'When do runtime substitution, AOT-oriented design and native implementation change command-line tool cost?',
+  status: 'Level 1 · Measured',
+  statusClass: 'measured',
+  evidence: [
+    { value: `${ms(toolingSmall['node-stylelint'].summary.wallMs.median)} → ${ms(toolingSmall['bun-aot-stylelint-allow-disk-code'].summary.wallMs.median)}`, label: 'unmodified Stylelint small-file median: Node → Bun AOT' },
+    { value: ms(toolingSmall['biome-native-reference'].summary.wallMs.median), label: 'Biome native small-file median reference' },
+    { value: `${ms(toolingProject1000['bun-aot-stylelint-allow-disk-code'].summary.wallMs.median)} vs ${ms(toolingProject1000['biome-native-reference'].summary.wallMs.median)}`, label: 'AOT Stylelint vs Biome at 1000 files' },
+    { value: `${ms(dt3CorpusX4['bun-aot-ts-optimized'].summary.wallMs.median)} vs ${ms(dt3CorpusX4['rust-release'].summary.wallMs.median)}`, label: 'same-algorithm optimized Bun AOT vs Rust, corpus-x4' },
+  ],
+  findings: [
+    'Runtime substitution is real for startup-dominated CLI invocations: unmodified Stylelint becomes much cheaper under Bun AOT.',
+    'The native parallel Biome implementation remains far ahead at project scale, so startup removal does not close the architectural gap.',
+    'Direct bytecode packaging is a negative admission result for the unmodified Stylelint CLI, not a slower working middle mode.',
+    'In the same-algorithm DT3 analyzer, compiler-guided TypeScript helps most under JIT and lowers AOT memory, but does not consistently improve AOT wall latency.',
+    'Optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size, while staying within a small enough range to be a plausible engineering trade-off for some tools.',
+  ],
+  perimeter: [
+    'Linux x86_64, pinned Stylelint/Biome versions, Node.js v24.11.1, Bun 1.5.0 and the pinned copied Actual CSS revision.',
+    'DT1 uses default tool parallelism and a conceptual rule mapping; it is not a linter quality or semantic equivalence comparison.',
+    'DT3 uses one dependency-free hand-written structural analyzer without parallelism or a complete CSS conformance suite.',
+    'Single-machine short-lived CLI evidence; installation, download, Windows/macOS and plugin ecosystem distribution remain separate questions.',
+  ],
+  counterexamples: [
+    'The direct Stylelint bytecode executable compiles but cannot execute the tool, so it is excluded from performance conclusions.',
+    'AOT external plugin loading works only with code available on disk and is not a self-contained extensible distribution.',
+    'The DT3 optimized TypeScript variant has more potentially failing guards in the compiler report even though it removes the original loop warning.',
+  ],
+  report: experimentLinks.tooling,
+  artifacts: [
+    { label: 'DT1 raw artifact', href: `${repository}/blob/main/benchmarks/results/tooling-economics.json` },
+    { label: 'DT3 raw artifact', href: `${repository}/blob/main/benchmarks/results/aot-oriented-design.json` },
+    { label: 'DT3 report', href: experimentLinks.toolingDt3 },
+  ],
+  reproduction: 'make bench-tooling && make bench-aot-oriented',
+  next: [
+    'DT4: isolate plugin and dynamic-code extensibility costs rather than treating extensibility as a packaging footnote.',
+    'DT5: compare build, download, installation and update cost for the produced artifacts.',
   ],
 }));
 

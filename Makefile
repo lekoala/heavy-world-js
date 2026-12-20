@@ -1,4 +1,4 @@
-.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering bench-decision-workload-ci bench-decision-workload test-decision-workload build-tooling bench-tooling-ci bench-tooling docs check-public-pages ci clean
+.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering bench-decision-workload-ci bench-decision-workload test-decision-workload build-tooling bench-tooling-ci bench-tooling bench-aot-oriented-ci bench-aot-oriented docs check-public-pages ci clean
 
 check:
 	bun check --no-script src
@@ -23,6 +23,9 @@ check:
 	node --check scripts/build-tooling-economics.mjs
 	node --check bin/tooling-economics-probe.mjs
 	node --check tests/assert-tooling-economics.mjs
+	node --check scripts/build-aot-oriented-design.mjs
+	node --check bin/aot-oriented-design-probe.mjs
+	node --check tests/assert-aot-oriented-design.mjs
 	node --check tests/assert-decision-workload.mjs
 	node --check tests/decision-workload-contract.mjs
 	bun check --no-script scripts/provision-decision-workload-db.ts
@@ -110,6 +113,16 @@ bench-tooling:
 	TOOLING_ECONOMICS_PROFILE=full node bin/tooling-economics-probe.mjs --output benchmarks/results/tooling-economics.json
 	node tests/assert-tooling-economics.mjs benchmarks/results/tooling-economics.json
 
+bench-aot-oriented-ci:
+	AOT_ORIENTED_PROFILE=ci node scripts/build-aot-oriented-design.mjs
+	AOT_ORIENTED_PROFILE=ci node bin/aot-oriented-design-probe.mjs --output benchmarks/results/ci-aot-oriented-design.json
+	node tests/assert-aot-oriented-design.mjs benchmarks/results/ci-aot-oriented-design.json
+
+bench-aot-oriented:
+	AOT_ORIENTED_PROFILE=full node scripts/build-aot-oriented-design.mjs
+	AOT_ORIENTED_PROFILE=full node bin/aot-oriented-design-probe.mjs --output benchmarks/results/aot-oriented-design.json
+	node tests/assert-aot-oriented-design.mjs benchmarks/results/aot-oriented-design.json
+
 bench-type-validation-t1:
 	bun src/type-validation/t1-probe.ts --output benchmarks/results/type-validation-t1.json
 	node tests/assert-type-validation-t1.mjs benchmarks/results/type-validation-t1.json
@@ -121,7 +134,7 @@ check-public-pages:
 	node scripts/build-public-pages.mjs --check
 	node tests/assert-public-pages.mjs
 
-ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci bench-decision-workload-ci bench-tooling-ci
+ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci bench-decision-workload-ci bench-tooling-ci bench-aot-oriented-ci
 
 clean:
-	rm -rf dist artifacts dist-transfer artifacts-transfer dist-validation artifacts-validation generated-validation artifacts-tooling
+	rm -rf dist artifacts dist-transfer artifacts-transfer dist-validation artifacts-validation generated-validation artifacts-tooling artifacts-dt3

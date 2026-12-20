@@ -9,6 +9,7 @@ This index is intentionally short. It links only consolidated public results and
 | Are TypeScript annotations runtime guarantees? | No. The unsafe TypeScript control accepts invalid runtime shapes; validation libraries also differ in object identity and mutation behavior even when verdicts are close. | [Type & Validation Economics](research/type-validation-economics.html) |
 | Is the Typia multi-gibibyte cache the validator artifact? | No. In the pinned environment it is mostly intermediate Go construction cache; the reusable transformer executable is much smaller and can be admitted from a correctly keyed cache locally. | [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) |
 | Does streaming universally improve rendering throughput? | No. In the isolated in-memory workload it is approximately throughput parity; its distinct evidence is much earlier producer-side first-chunk availability, not HTTP time-to-first-byte. | [Rendering Economics](research/rendering-economics.html) |
+| Does Bun AOT make TypeScript tooling equivalent to native Rust? | No. It removes much startup cost in both Stylelint and the same-algorithm analyzer, but native parallel architecture and the small same-algorithm Rust control retain clear project-scale, memory and artifact-size advantages. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
 
 ## Reading rule
 
