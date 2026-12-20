@@ -138,6 +138,11 @@ for (const cell of expectedCells) {
   assert.ok(result, `${cell} hash diagnostics must exist`);
   assert.equal(result.withHash.length, artifact.operations['corpus-x4'].repetitions);
   assert.equal(result.withoutHash.length, artifact.operations['corpus-x4'].repetitions);
+  const cellPairs = hashDiagnostics.pairs.filter((pair) => pair.cell === cell).sort((left, right) => left.repetition - right.repetition);
+  assert.equal(cellPairs.length, artifact.operations['corpus-x4'].repetitions);
+  for (let index = 1; index < cellPairs.length; index += 1) {
+    assert.notEqual(cellPairs[index].noHashFirst, cellPairs[index - 1].noHashFirst, `${cell} hash diagnostic first mode must alternate across repetitions`);
+  }
   assert.equal(result.withoutHashSummary.stdoutHashes.length, 1);
   noHashOutputs.add(result.withoutHashSummary.stdoutHashes[0]);
   diagnosticHashOutputs.add(result.withHashSummary.stdoutHashes[0]);

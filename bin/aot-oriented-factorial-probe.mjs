@@ -398,13 +398,14 @@ for (const cell of cells) {
     },
   };
 }
+const stableCellIndexes = new Map(cells.map((cell, index) => [cell.id, index]));
 for (let repetition = 0; repetition < repetitions; repetition += 1) {
   const rotation = repetition % cells.length;
   const orderedCells = [...cells.slice(rotation), ...cells.slice(0, rotation)];
   for (const [executionOrder, cell] of orderedCells.entries()) {
     const withHashCommand = [...cell.command, inputs.corpusX4];
     const withoutHashCommand = [...cell.command, '--no-hash', inputs.corpusX4];
-    const noHashFirst = (repetition + executionOrder) % 2 === 1;
+    const noHashFirst = (repetition + stableCellIndexes.get(cell.id)) % 2 === 1;
     const first = measureProcess(noHashFirst ? withoutHashCommand : withHashCommand);
     const second = measureProcess(noHashFirst ? withHashCommand : withoutHashCommand);
     const withHash = noHashFirst ? second : first;

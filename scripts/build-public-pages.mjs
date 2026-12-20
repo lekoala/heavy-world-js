@@ -81,7 +81,7 @@ const dt3FactorialHash = dt3Factorial.hashCostDiagnostics.cells;
 const aotRepresentationEffectRssKiB = dt3Factorial.factorialEffects['corpus-x4']['bun-aot'].metrics.maxRssKiB.representationMainEffect.median;
 const aotRepresentationEffectRssNegativeCount = dt3Factorial.factorialEffects['corpus-x4']['bun-aot'].metrics.maxRssKiB.representationMainEffect.negativeCount;
 const dt3FactorialAotRepetitionCount = dt3Factorial.factorialEffects['corpus-x4']['bun-aot'].repetitionCount;
-const hashDiagnosticShares = Object.values(dt3FactorialHash).map((cell) => cell.deltaSummary.wallMs.median / cell.withHashSummary.wallMs.median);
+const hashDiagnosticShares = Object.entries(dt3FactorialHash).filter(([cellId]) => cellId.startsWith('bun-')).map(([, cell]) => cell.deltaSummary.wallMs.median / cell.withHashSummary.wallMs.median);
 
 function renderingStrategy(runtime, key) {
   return rendering.runtimes[runtime].strategies[key];
@@ -587,7 +587,7 @@ files.set('docs/research/developer-tooling-economics.html', researchPage({
     { value: `${ms(toolingProject1000['bun-aot-stylelint-allow-disk-code'].summary.wallMs.median)} vs ${ms(toolingProject1000['biome-native-reference'].summary.wallMs.median)}`, label: 'AOT Stylelint vs Biome at 1000 files' },
     { value: `${ms(dt3CorpusX4['bun-aot-ts-optimized'].summary.wallMs.median)} vs ${ms(dt3CorpusX4['rust-release'].summary.wallMs.median)}`, label: 'same-algorithm optimized Bun AOT vs Rust, corpus-x4' },
     { value: `${mib(Math.abs(aotRepresentationEffectRssKiB) * 1024).toFixed(1)} MiB lower`, label: `DT3 factorial byte-representation median max-RSS effect at corpus-x4, negative in ${aotRepresentationEffectRssNegativeCount}/${dt3FactorialAotRepetitionCount} AOT repetitions` },
-    { value: `${(Math.min(...hashDiagnosticShares) * 100).toFixed(0)}–${(Math.max(...hashDiagnosticShares) * 100).toFixed(0)}%`, label: 'share of measured wall cost attributable to structural hashing diagnostic' },
+    { value: `${(Math.min(...hashDiagnosticShares) * 100).toFixed(0)}–${(Math.max(...hashDiagnosticShares) * 100).toFixed(0)}%`, label: 'share of measured Bun wall cost attributable to structural hashing diagnostic' },
   ],
   findings: [
     'Runtime substitution is real for startup-dominated CLI invocations: unmodified Stylelint becomes much cheaper under Bun AOT.',
