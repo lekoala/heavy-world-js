@@ -63,6 +63,7 @@ const dt3Factorial = readJson('benchmarks/results/aot-oriented-factorial.json');
 const developmentLoop = readJson('benchmarks/results/development-loop-economics.json');
 const decisionWorkloadD2Boundary = readJson('benchmarks/results/decision-workload-d2-boundary-diagnostics.json');
 const decisionWorkloadD3 = readJson('benchmarks/results/decision-workload-d3-evolution-economics.json');
+const validationScaling = readJson('benchmarks/results/validation-scaling-economics.json');
 const decisionWorkload = Object.fromEntries(['native', 'hono', 'elysia', 'itty-routing', 'typebox-validation', 'kita-rendering', 'drizzle-persistence'].map((variant) => [
   variant,
   readJson(`benchmarks/results/decision-workload-${variant}.json`),
@@ -77,6 +78,9 @@ if (decisionWorkloadD2Boundary.profile !== 'full') {
 }
 if (decisionWorkloadD3.profile !== 'full' || decisionWorkloadD3.artifact !== 'decision-workload-d3-evolution-economics') {
   throw new Error('decision workload D3 must use the full-profile evolution artifact');
+}
+if (validationScaling.profile !== 'full' || validationScaling.schema !== 'validation-scaling-economics/v1') {
+  throw new Error('validation scaling must use the full-profile D4 artifact');
 }
 
 const aotCold = aot.httpCold.summary;
@@ -216,6 +220,55 @@ const d3ComparisonTable = `<section>
 <p class="caption">Patch lines are nonblank added/deleted diff lines in independent patches against the same post-D2 baseline. They measure implementation surface, not human productivity. The paired type-check delta across application-evolution cells is median ${d3TypecheckDeltaMedian >= 0 ? '+' : ''}${d3TypecheckDeltaMedian.toFixed(1)} ms, range ${d3TypecheckDeltaMinimum.toFixed(1)}–${d3TypecheckDeltaMaximum.toFixed(1)} ms; small deltas remain noise-sensitive. Evolved Drizzle closure type-checks are ${d3DrizzleTypecheckRange} ms, scenario-contract medians are ${d3ContractRange} ms, and warm cached update installs are ${d3UpdateInstalls} ms; these are feedback-loop measurements, not throughput or clean-machine installation evidence.</p>
 </section>`;
 
+function d4Cell(scale, variant) {
+  return validationScaling.cells.find((cell) => cell.scale === scale && cell.variant === variant);
+}
+
+const d4Scales = ['small', 'medium', 'large'];
+const d4Variants = [
+  ['manual', 'Manual'],
+  ['typebox', 'TypeBox'],
+  ['valibot', 'Valibot'],
+];
+const d4LargeLines = d4Variants.map(([variant]) => d4Cell('large', variant).surface.nonblankNonCommentLines).join(' / ');
+const d4LargeValidRatios = d4Variants.map(([variant]) => d4Cell('large', variant).runtime.validRatioToManual.toFixed(2)).join(' / ');
+const d4LargeInvalidRatios = d4Variants.map(([variant]) => d4Cell('large', variant).runtime.invalidRatioToManual.toFixed(2)).join(' / ');
+const d4TypeboxLoadRange = `${Math.min(...d4Scales.map((scale) => d4Cell(scale, 'typebox').feedback.moduleLoad.medianPairedDeltaMs)).toFixed(1)}–${Math.max(...d4Scales.map((scale) => d4Cell(scale, 'typebox').feedback.moduleLoad.medianPairedDeltaMs)).toFixed(1)}`;
+const d4ValibotLoadRange = `${Math.min(...d4Scales.map((scale) => d4Cell(scale, 'valibot').feedback.moduleLoad.medianPairedDeltaMs)).toFixed(1)}–${Math.max(...d4Scales.map((scale) => d4Cell(scale, 'valibot').feedback.moduleLoad.medianPairedDeltaMs)).toFixed(1)}`;
+const d4TypeboxLifecycle = d4Scales.map((scale) => {
+  const manual = d4Cell(scale, 'manual');
+  const typebox = d4Cell(scale, 'typebox');
+  const startupDeltaMs = typebox.feedback.moduleLoad.medianPairedDeltaMs - manual.feedback.moduleLoad.medianPairedDeltaMs;
+  const validSavingUs = manual.runtime.valid.medianUs - typebox.runtime.valid.medianUs;
+  const invalidPenaltyPerCaseUs = (typebox.runtime.invalid.medianUs - manual.runtime.invalid.medianUs) / manual.runtime.invalidCasesPerIteration;
+  const validSavingPerFormUs = validSavingUs / manual.runtime.formsPerIteration;
+  return {
+    validIterationsToRepayStartup: startupDeltaMs * 1000 / validSavingUs,
+    validFormsOffsetByOneInvalidCase: invalidPenaltyPerCaseUs / validSavingPerFormUs,
+  };
+});
+function approximateCount(value) {
+  const step = value < 100000 ? 10000 : 100000;
+  return (Math.round(value / step) * step).toLocaleString('en-US');
+}
+const d4TypeboxStartupRepaymentRange = `${approximateCount(Math.min(...d4TypeboxLifecycle.map((entry) => entry.validIterationsToRepayStartup)))}–${approximateCount(Math.max(...d4TypeboxLifecycle.map((entry) => entry.validIterationsToRepayStartup)))}`;
+const d4TypeboxInvalidOffsetRange = `${Math.round(Math.min(...d4TypeboxLifecycle.map((entry) => entry.validFormsOffsetByOneInvalidCase)))}–${Math.round(Math.max(...d4TypeboxLifecycle.map((entry) => entry.validFormsOffsetByOneInvalidCase)))}`;
+const d4ComparisonTable = `<section>
+<h2>D4 validation scaling evidence</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Scale</th><th>Manual</th><th>TypeBox</th><th>Valibot</th></tr></thead>
+<tbody>
+${d4Scales.map((scale) => {
+  const manual = d4Cell(scale, 'manual');
+  const typebox = d4Cell(scale, 'typebox');
+  const valibot = d4Cell(scale, 'valibot');
+  return `<tr><td>${scale}</td><td>${manual.surface.nonblankNonCommentLines} lines; valid ${manual.runtime.valid.medianUs.toFixed(2)} µs; invalid ${manual.runtime.invalid.medianUs.toFixed(2)} µs; load +${manual.feedback.moduleLoad.medianPairedDeltaMs.toFixed(1)} ms</td><td>${typebox.surface.nonblankNonCommentLines} lines; valid ${typebox.runtime.valid.medianUs.toFixed(2)} µs (${typebox.runtime.validRatioToManual.toFixed(2)}×); invalid ${typebox.runtime.invalid.medianUs.toFixed(2)} µs (${typebox.runtime.invalidRatioToManual.toFixed(2)}×); load +${typebox.feedback.moduleLoad.medianPairedDeltaMs.toFixed(1)} ms</td><td>${valibot.surface.nonblankNonCommentLines} lines; valid ${valibot.runtime.valid.medianUs.toFixed(2)} µs (${valibot.runtime.validRatioToManual.toFixed(2)}×); invalid ${valibot.runtime.invalid.medianUs.toFixed(2)} µs (${valibot.runtime.invalidRatioToManual.toFixed(2)}×); load +${valibot.feedback.moduleLoad.medianPairedDeltaMs.toFixed(1)} ms</td></tr>`;
+}).join('')}
+</tbody>
+</table></div>
+<p class="caption">D4 uses normalized JSON-shaped candidates and exact ordered diagnostics, including row-count precedence. One runtime iteration validates every valid form or invalid case at that scale. Runtime series execute each of the six variant permutations ten times; module-load deltas are paired against a bare Bun control. Manual and TypeBox preserve the valid input object reference, while Valibot materializes a fresh output graph. Block distributions include allocation/GC and machine-noise outliers; medians are not capacity measurements. These are controlled validation-boundary microbenchmarks, not application throughput or mixed form/JSON normalization evidence.</p>
+</section>`;
+
 const dleTextSurface = developmentLoop.scenarios['text-output'].changeSurface;
 const dleDistribution = developmentLoop.scenarios.base.distribution;
 
@@ -302,6 +355,7 @@ const experimentLinks = {
   decisionWorkload: `${repository}/blob/main/experiments/decision-workload/README.md`,
   decisionWorkloadD2: `${repository}/blob/main/experiments/decision-workload/d2-marginal-dependency-economics.md`,
   decisionWorkloadD3: `${repository}/blob/main/experiments/decision-workload/d3-evolution-economics.md`,
+  decisionWorkloadD4: `${repository}/blob/main/experiments/decision-workload/d4-validation-scaling-economics.md`,
 };
 
 function observationCard(number, title, maturity, statusClass, observation, evidence, limit, href) {
@@ -348,7 +402,7 @@ ${observationCard('03', 'Guarantees are not free', 'Synthesis · Controlled supp
 ${observationCard('04', 'Distribution is part of the design', 'Synthesis · Mixed support', 'active', 'A tool that is fast to execute is not necessarily cheap to provision, compile, install or distribute.', `The Typia/ttsc cold probe records ${gib(goBuildBytes).toFixed(2)} GiB of intermediate Go cache versus a ${mib(pluginBytes).toFixed(1)} MiB reusable transformer; in the analyzer lifecycle, the self-contained Bun AOT executable is ${mib(dleDistribution.typeScriptAotExecutableBytes).toFixed(1)} MiB versus ${mib(dleDistribution.rustExecutableBytes).toFixed(2)} MiB for Rust.`, 'Linux x86_64, logical bytes and pinned toolchains; supply-chain-safe artifact distribution remains open.', 'findings.html#distribution-is-part-of-the-design')}
 ${observationCard('05', 'Development and production have different optima', 'Synthesis · Feasibility support', 'active', 'The fastest feedback loop and the fastest execution lane can be different architectural choices.', `In the small analyzer evolution probe, the TypeScript JIT combined edit-check-test median is ${ms(developmentLoopAggregate('combinedLoop', 'typescript-jit', 'wallMs'))} versus ${ms(developmentLoopAggregate('combinedLoop', 'rust-release', 'wallMs'))} for Rust, while the runtime-only contract is ${ms(developmentLoopAggregate('contract', 'rust-release', 'wallMs'))} for Rust versus ${ms(developmentLoopAggregate('contract', 'typescript-jit', 'wallMs'))} for TypeScript JIT.`, 'One warm dependency-free single-file analyzer; no watch mode, cargo graph or human productivity measurement.', 'findings.html#development-and-production-have-different-optima')}
 ${observationCard('06', 'Compiler guidance is not a performance budget', 'Synthesis · Controlled negative evidence', 'measured', 'A compiler diagnostic can reveal specialization opportunities without proving that removing it improves measured performance.', 'In the DT3 factorial follow-up, the compiler-guided hash has no stable cross-runtime wall-time win even though byte representation robustly improves memory.', 'Specific to Bun 1.5, this analyzer and these inputs; it is evidence about evidence quality, not a general claim that compiler diagnostics are useless.', 'findings.html#compiler-guidance-is-not-a-performance-budget')}
-${observationCard('07', 'Dependencies have adoption boundaries', 'Synthesis · Controlled application-shaped support', 'measured', 'A dedicated dependency is not automatically profitable at small fixed application scale; exact guarantees, boundary size and evolution shape determine whether its abstraction cost is repaid.', `In D2, isolated substitutions change boundary-owned code lines by ${d2BoundaryLineSummary} for routing/validation/rendering/persistence while introducing ${d2DependencySizeSummary} of logical dependency closure. In D3, transactional status history is ${d3PatchLines(d3StatusNative)} in native/Kita versus ${d3PatchLines(d3StatusDrizzle)} in Drizzle, while the contextual permission patch is identical across native, Hono and Elysia because the invariant is store-owned.`, 'One small fixed workload with independent patches; the experiment does not measure larger scaling, cumulative evolution, composed dependency interaction or human productivity.', 'findings.html#dependencies-have-adoption-boundaries')}
+${observationCard('07', 'Dependencies have adoption boundaries', 'Synthesis · Controlled application-shaped support', 'measured', 'A dedicated dependency is not automatically profitable at small fixed application scale; exact guarantees, boundary size and evolution shape determine whether its abstraction cost is repaid.', `In D2, isolated substitutions change boundary-owned code lines by ${d2BoundaryLineSummary} for routing/validation/rendering/persistence while introducing ${d2DependencySizeSummary} of logical dependency closure. In D3, transactional status history is ${d3PatchLines(d3StatusNative)} in native/Kita versus ${d3PatchLines(d3StatusDrizzle)} in Drizzle. In D4 validation scaling, large-scale implementation surface is ${d4LargeLines} lines while valid/invalid runtime ratios diverge for manual, TypeBox and Valibot.`, 'One small application workload plus a normalized validation-only scaling catalog; the experiment does not measure routing/rendering/persistence scaling, cumulative evolution, composed dependency interaction or human productivity.', 'findings.html#dependencies-have-adoption-boundaries')}
 </div>
 </section>
 
@@ -372,12 +426,13 @@ ${programmeCard('04', 'Developer Tooling Economics', 'Stylelint, Biome, TypeScri
 ${programmeCard('05', 'Development Loop Economics', 'Checking, compiling, testing, patching and distribution in TypeScript/Bun and Rust', 'Feasibility', 'active', [
   { label: 'Development-loop research', href: 'research/development-loop-economics.html' },
 ], 'Measures small functional evolutions of equivalent analyzers without claiming human productivity evidence.')}
-${programmeCard('06', 'Dependency & Architecture Economics', 'Decision workload, application architecture, persistence evolution and dependency maintenance', 'Controlled evidence · Application-shaped contract', 'measured', [
+${programmeCard('06', 'Dependency & Architecture Economics', 'Decision workload, application architecture, persistence evolution, dependency maintenance and validation scaling', 'Controlled evidence · Application-shaped contract', 'measured', [
   { label: 'Dependency economics research', href: 'research/dependency-economics.html' },
   { label: 'D1 framework composition report', href: `${repository}/blob/main/experiments/decision-workload/README.md` },
   { label: 'D2 marginal dependency report', href: `${repository}/blob/main/experiments/decision-workload/d2-marginal-dependency-economics.md` },
   { label: 'D3 evolution economics report', href: `${repository}/blob/main/experiments/decision-workload/d3-evolution-economics.md` },
-], 'Compares framework composition, isolated marginal dependencies and controlled application evolutions in the same order-management contract; scaling and composed dependency interaction remain open research questions.')}
+  { label: 'D4 validation scaling report', href: `${repository}/blob/main/experiments/decision-workload/d4-validation-scaling-economics.md` },
+], 'Compares framework composition, isolated marginal dependencies, controlled application evolutions and validation scaling; routing, rendering and persistence scaling plus composed dependency interaction remain open research questions.')}
 </div>
 </section>
 
@@ -864,13 +919,13 @@ files.set('docs/research/development-loop-economics.html', researchPage({
 
 files.set('docs/research/dependency-economics.html', researchPage({
   title: 'Dependency Economics',
-  subtitle: 'A case study of framework composition, marginal dependency adoption and controlled application evolution in the same order-management workload',
-  subjectHtml: '<p>The workload is a small server-rendered order-management application using <a href="https://bun.com/">Bun</a>, <a href="https://hono.dev/">Hono</a>, <a href="https://elysiajs.com/">Elysia</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://github.com/sinclairzx81/typebox">TypeBox</a>, <a href="https://github.com/kwhitley/itty-router">itty-router</a>, <a href="https://html.kitajs.org/">Kita HTML</a>, <a href="https://orm.drizzle.team/">Drizzle ORM</a> and <code>bun:sqlite</code>. D1 compares native, Hono and Elysia composition. D2 starts from the native baseline and substitutes one dedicated dependency at a time: routing, validation, rendering or persistence. D3 applies independent controlled evolutions—CRUD addition, contextual permission, contract propagation, transactional history, relational filtering and dependency updates—against the unchanged post-D2 baseline.</p>',
+  subtitle: 'A case study of framework composition, marginal dependency adoption, controlled application evolution and validation scaling thresholds',
+  subjectHtml: '<p>The workload is a small server-rendered order-management application using <a href="https://bun.com/">Bun</a>, <a href="https://hono.dev/">Hono</a>, <a href="https://elysiajs.com/">Elysia</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://github.com/sinclairzx81/typebox">TypeBox</a>, <a href="https://github.com/kwhitley/itty-router">itty-router</a>, <a href="https://html.kitajs.org/">Kita HTML</a>, <a href="https://orm.drizzle.team/">Drizzle ORM</a> and <code>bun:sqlite</code>. D1 compares native, Hono and Elysia composition. D2 starts from the native baseline and substitutes one dedicated dependency at a time: routing, validation, rendering or persistence. D3 applies independent controlled evolutions—CRUD addition, contextual permission, contract propagation, transactional history, relational filtering and dependency updates—against the unchanged post-D2 baseline. D4 starts the scaling phase with a controlled validation catalog comparing competent manual validation, TypeBox and Valibot at one, three and six validated business forms.</p>',
   motivationTitle: 'Why dependency economics?',
   motivationHtml: '<p>The research question is not which stack or library wins a benchmark. It is when each dependency becomes profitable: what application code disappears, what dependency surface appears, which framework concepts become implicit and which correctness glue remains application-owned.</p>',
   hypothesis: 'Dependencies should remove repetitive application ownership as a boundary grows, but a small fixed contract may not cross that profitability boundary: exact mixed JSON/form semantics, canonical diagnostics, strict route shape, escaping discipline and database constraints can reintroduce application glue before any composition benefit appears.',
-  design: 'D1 implements the same fixed behavioral contract in native Bun, Hono with Valibot invoked through the Standard Schema interface, and Elysia with integrated TypeBox validation. D2 then isolates one dependency boundary at a time against the unchanged native baseline: itty-router for routing, TypeBox for validation, Kita HTML for rendering and Drizzle ORM over bun:sqlite for persistence. Structure, dependency closure, cold lifecycle, warm behavior, transactional creation, hidden concepts, contract-fit glue and request traceability are measured separately rather than collapsed into one framework score. D3 then measures implementation surface, paired before/after type-check feedback, scenario correctness and dependency-update behavior separately; it does not measure human productivity.',
-  correctness: 'All seven variants pass the same HTTP integration contract, including authentication, CSRF and alternate mutation-route spellings, scoped authorization, trimming, numeric-string normalization, ignored unknown fields, multiline customer names, malformed JSON, canonical field-specific validation diagnostics with row-count precedence, invalid-form repopulation, complete scoped export beyond the HTML list cap and multi-batch export beyond the order-item lookup batch size, error representations, state transitions, duplicate references, transaction rollback, and HTML text/attribute injection regressions. A static isolation assertion also prevents non-target D2 files from drifting away from the native baseline. Every D3 cell applies cleanly, passes type checking and passes a scenario-specific HTTP contract; dependency-update cells verify the installed target package version.',
+  design: 'D1 implements the same fixed behavioral contract in native Bun, Hono with Valibot invoked through the Standard Schema interface, and Elysia with integrated TypeBox validation. D2 then isolates one dependency boundary at a time against the unchanged native baseline: itty-router for routing, TypeBox for validation, Kita HTML for rendering and Drizzle ORM over bun:sqlite for persistence. Structure, dependency closure, cold lifecycle, warm behavior, transactional creation, hidden concepts, contract-fit glue and request traceability are measured separately rather than collapsed into one framework score. D3 then measures implementation surface, paired before/after type-check feedback, scenario correctness and dependency-update behavior separately; it does not measure human productivity. D4 validation scaling keeps implementation surface, exact diagnostics, valid-input cost, diagnostic cost, module initialization, typecheck feedback and dependency footprint separate across small, medium and large validation workloads.',
+  correctness: 'All seven variants pass the same HTTP integration contract, including authentication, CSRF and alternate mutation-route spellings, scoped authorization, trimming, numeric-string normalization, ignored unknown fields, multiline customer names, malformed JSON, canonical field-specific validation diagnostics with row-count precedence, invalid-form repopulation, complete scoped export beyond the HTML list cap and multi-batch export beyond the order-item lookup batch size, error representations, state transitions, duplicate references, transaction rollback, and HTML text/attribute injection regressions. A static isolation assertion also prevents non-target D2 files from drifting away from the native baseline. Every D3 cell applies cleanly, passes type checking and passes a scenario-specific HTTP contract; dependency-update cells verify the installed target package version. Every D4 cell accepts the same valid forms and rejects 41 invalid cases with exactly the same ordered diagnostics, including simultaneous failures and row-count precedence.',
   question: 'When do HTTP composition, validation, rendering and persistence dependencies become profitable in an application-shaped workload?',
   status: 'Controlled evidence · Decision workload',
   statusClass: 'measured',
@@ -888,6 +943,10 @@ files.set('docs/research/dependency-economics.html', researchPage({
     { value: `${d3PatchLines(d3StatusNative)} → ${d3PatchLines(d3StatusDrizzle)}`, label: 'D3 transactional status-history nonblank patch lines: native/Kita → Drizzle ORM' },
     { value: `${d3PatchLines(d3SkuNative)} → ${d3PatchLines(d3SkuDrizzle)}`, label: 'D3 exact SKU-filter nonblank patch lines: native SQL → Drizzle ORM' },
     { value: `${d3TypecheckDeltaMedian >= 0 ? '+' : ''}${d3TypecheckDeltaMedian.toFixed(1)} ms`, label: `D3 median paired type-check delta across ${d3ApplicationCells.length} application-evolution cells; small deltas remain noise-sensitive` },
+    { value: d4LargeLines, label: 'D4 large validation-surface nonblank lines: manual / TypeBox / Valibot' },
+    { value: `${d4LargeValidRatios}×`, label: 'D4 large valid-input runtime ratio to manual: manual / TypeBox / Valibot' },
+    { value: `${d4LargeInvalidRatios}×`, label: 'D4 large invalid-diagnostic runtime ratio to manual: manual / TypeBox / Valibot' },
+    { value: `+${d4TypeboxLoadRange} / +${d4ValibotLoadRange} ms`, label: 'D4 paired cold module-load delta ranges: TypeBox / Valibot' },
   ],
   findings: [
     'The exact fixed contract can be implemented in native Bun with no external runtime dependency imports; that is local sufficiency for this workload, not a general rejection of frameworks or libraries.',
@@ -897,12 +956,17 @@ files.set('docs/research/dependency-economics.html', researchPage({
     `TypeBox expresses validation rules declaratively and remains explicitly invoked. Valid-input checking is near parity in the interleaved mechanism diagnostic, but invalid-input diagnostic generation is ${decisionWorkloadD2Boundary.boundaries.validation.invalid.medianRatio.toFixed(2)}× the native median. Exact numeric conversion and canonical field/item diagnostics stay application-owned.`,
     `Kita HTML adds typed server-side TSX composition. Rendering the same 50-order list is ${decisionWorkloadD2Boundary.boundaries.rendering.medianRatio.toFixed(2)}× the template-literal median in-process, an absolute delta of ${decisionWorkloadD2Boundary.boundaries.rendering.medianDeltaUs.toFixed(1)} µs. It does not automatically escape children or canonicalize user-controlled attribute entities, so the correctness guarantee still depends on disciplined safe leaves and explicit escapeHtml use.`,
     `Drizzle ORM has the largest measured marginal cost in this fixed workload: startup moves from ${decisionWorkload.native.cold.processStartToHealthMedianMs.toFixed(1)} ms native to ${decisionWorkload['drizzle-persistence'].cold.processStartToHealthMedianMs.toFixed(1)} ms, while interleaved in-memory mechanism diagnostics are ${decisionWorkloadD2Boundary.boundaries.persistence.list.medianRatio.toFixed(2)}× native for scoped list and ${decisionWorkloadD2Boundary.boundaries.persistence.create.medianRatio.toFixed(2)}× native for transactional creation. End-to-end file-backed mutation timings remain noisy because SQLite write/flush cost dominates; the mechanism diagnostic separates query-builder cost from that noise. Raw migration DDL and database CHECK constraints remain necessary.`,
-    'These results do not prove that the libraries are unprofitable in larger applications. They establish the initial adoption boundary; measuring how cost changes as routes, rules, templates and tables multiply requires a separate scaling experiment.',
+    'These results do not prove that the libraries are unprofitable in larger applications. D4 now measures validation scaling separately; equivalent scaling evidence for routes, templates, tables and query shapes remains open.',
     'D3 shows that one additional CRUD-like mutation is dominated by invariant propagation across composition, persistence and rendering, not by route declaration alone. No composition framework removes a meaningful amount of application work at that scale.',
     'The contextual high-value-order permission is exactly the same one-file patch in native, Hono and Elysia. Centralizing the invariant in the application-owned store neutralizes framework composition for that evolution.',
     'Transactional status history differentiates persistence boundaries: raw SQL native/Kita requires 26 added and 3 deleted nonblank lines, while Drizzle requires 40 added and 8 deleted lines across an additional file because typed schema metadata, event mapping and transaction-aware reads must be propagated alongside raw DDL.',
     'The exact relational SKU filter is nearly line-count parity between native SQL and Drizzle, and the Drizzle implementation still embeds a SQL EXISTS fragment. Typed composition does not eliminate relational reasoning.',
     'Hono 5.0.3, Valibot 1.6.0 and Elysia 1.4.34 install, type-check and pass the smoke contract without application source edits in the used API surface. Dependency-adoption cost and dependency-update cost are therefore separate dimensions.',
+    'D4 validation scaling shows why fixed-contract evidence cannot identify adoption thresholds: TypeBox is already smaller than competent manual validation at one form in this normalized catalog, and both schema libraries are smaller at three forms; the gap widens at six forms.',
+    `D4 runtime economics depend on the input path: at large scale TypeBox valid-input checking is ${d4Cell('large', 'typebox').runtime.validRatioToManual.toFixed(2)}× manual, while exact diagnostic generation is ${d4Cell('large', 'typebox').runtime.invalidRatioToManual.toFixed(2)}× manual. Valibot is ${d4Cell('large', 'valibot').runtime.validRatioToManual.toFixed(2)}× valid-input manual and ${d4Cell('large', 'valibot').runtime.invalidRatioToManual.toFixed(2)}× invalid-diagnostic manual.`,
+    `D4 cold module initialization reverses part of the schema compactness benefit for short-lived processes: TypeBox adds ${d4TypeboxLoadRange} ms and Valibot ${d4ValibotLoadRange} ms over the bare control across the measured scales.`,
+    `Illustrative D4 arithmetic, not a capacity model: repaying TypeBox's cold-start penalty through valid-input savings alone takes roughly ${d4TypeboxStartupRepaymentRange} complete valid scale iterations, while one invalid contract case offsets about ${d4TypeboxInvalidOffsetRange} valid form validations.`,
+    'D4 does not contradict D2: D2 measured one small application validation boundary dominated by exact mixed-representation glue, while D4 measures a normalized multi-form validation catalog. They answer different adoption questions.',
   ],
   perimeter: [
     'Linux x86_64, Bun 1.5.0, Node.js v24.11.1 as probe host, exact pinned dependency versions recorded in package.json and artifacts.',
@@ -918,6 +982,9 @@ files.set('docs/research/dependency-economics.html', researchPage({
     'D3 machine feedback uses warm temporary workspaces. Paired type-check measurements reduce ordering bias but remain sensitive to machine noise; dependency-update type-checks are sequential because installed dependencies cannot be reverse-patched in the same node_modules.',
     'D3 contract wall times include process startup, seeded users, Argon2id logins and multiple assertions. They are feedback-loop costs, not throughput measurements, and must not be compared across scenarios that intentionally perform different work.',
     'Dependency-update evidence covers only the API surface used by this workload and a warm dependency cache. A zero-source-change migration here does not generalize to applications using more framework features.',
+    'D4 validation scaling is controlled boundary evidence, not application evidence: inputs are normalized JSON-shaped candidates; HTTP, mixed form/JSON normalization, persistence, unknown-field policy and real user workflows are outside the probe. Root output-reference behavior is measured but not part of the acceptance contract.',
+    'D4 scale levels add different business forms rather than identical copies, so line growth is workload-scaling evidence rather than a precise linear per-form cost model. The manual control uses competent local helpers rather than deliberately repetitive strawman code.',
+    'D4 typecheck samples remain noise-dominated at this scale even after warming and interleaving; they are retained as raw feedback evidence but not interpreted as a validator ranking.',
   ],
   counterexamples: [
     'Native Bun is sufficient for the fixed contract despite lacking a framework, which is evidence against automatic dependency adoption.',
@@ -928,6 +995,8 @@ files.set('docs/research/dependency-economics.html', researchPage({
     'Drizzle also has the largest transactional status-history evolution patch, contradicting the assumption that the richest persistence abstraction automatically reduces evolution surface.',
     'Hono 5 is a major-version update yet requires no application source edit for this exact narrow surface; major version numbers alone are not maintenance-cost measurements.',
     'No small D3 application patch demonstrates a robust material paired type-check regression, so marginal machine feedback remains mostly below this environment\'s noise floor.',
+    'TypeBox has the smallest large-scale validation surface and fastest valid-input path in D4, yet the worst invalid-diagnostic and cold-module costs; no single validator wins every adoption dimension.',
+    'Valibot scales compactly but remains slower than competent manual validation on both measured runtime paths in this exact-diagnostic probe.',
   ],
   report: experimentLinks.decisionWorkload,
   artifacts: [
@@ -935,6 +1004,8 @@ files.set('docs/research/dependency-economics.html', researchPage({
     { label: 'D2 boundary diagnostics artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-d2-boundary-diagnostics.json` },
     { label: 'D3 report', href: experimentLinks.decisionWorkloadD3 },
     { label: 'D3 evolution artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-d3-evolution-economics.json` },
+    { label: 'D4 validation scaling report', href: `${repository}/blob/main/experiments/decision-workload/d4-validation-scaling-economics.md` },
+    { label: 'D4 validation scaling artifact', href: `${repository}/blob/main/benchmarks/results/validation-scaling-economics.json` },
     { label: 'Native artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-native.json` },
     { label: 'Hono artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-hono.json` },
     { label: 'Elysia artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-elysia.json` },
@@ -943,13 +1014,13 @@ files.set('docs/research/dependency-economics.html', researchPage({
     { label: 'Kita HTML artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-kita-rendering.json` },
     { label: 'Drizzle artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-drizzle-persistence.json` },
   ],
-  reproduction: 'make bench-decision-workload && make bench-decision-workload-d3',
-  afterEvidence: `${d2ComparisonTable}${d3ComparisonTable}`,
+  reproduction: 'make bench-decision-workload && make bench-decision-workload-d3 && make bench-validation-scaling',
+  afterEvidence: `${d2ComparisonTable}${d3ComparisonTable}${d4ComparisonTable}`,
   next: [
-    'Measure how marginal cost changes as the number of routes, validation rules, templates and tables grows; fixed-contract evidence cannot identify the crossing point of an adoption frontier.',
+    'Extend D4 scaling evidence from validation to routing, rendering and persistence boundaries before combining dependencies.',
     'Only after the isolated contributions are understood, study a composed application and dependency interaction/version alignment explicitly.',
     'Measure cumulative evolution sequences and merge/interaction costs; independent D3 patches deliberately cannot answer that question.',
-    'Measure scaling fronts as routes, validation rules, templates, tables and query variations multiply, including the point at which typed persistence or component composition amortizes its fixed and evolutionary cost.',
+    'Measure whether schema validation reduces evolution cost under optional/nullable/localized field changes and mixed form/JSON representations; D4 scaling alone does not answer evolution economics.',
     'PostgreSQL, multi-process deployment and production asset concerns require separate transfer experiments.',
   ],
 }));

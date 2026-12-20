@@ -173,6 +173,7 @@ The CI artifacts are not committed. The full artifacts are committed because the
 
 1. **D2 — Marginal Dependency Economics:** now reported in [the D2 marginal dependency report](d2-marginal-dependency-economics.md); dependencies remain deliberately uncombined.
 2. **D3 — Evolution Economics:** now reported in [the D3 evolution economics report](d3-evolution-economics.md); independent patches measure implementation surface, correctness, machine feedback and dependency-update behavior.
-3. **Architecture Economics:** implement direct, composed and layered versions of order creation/transition while preserving behavior; measure modification impact, not only execution cost.
-4. **Persistence & Representation Economics:** separate SQL rows, domain objects and response representations instead of treating rows as sufficient domain evidence.
-5. **Request Lifetime & Context:** compare explicit context propagation with implicit asynchronous context under concurrent requests, transactions and tests.
+3. **D4 — Dependency Scaling Economics:** validation scaling is now reported in [the D4 validation scaling report](d4-validation-scaling-economics.md); routing, rendering and persistence scaling remain open.
+4. **Architecture Economics:** implement direct, composed and layered versions of order creation/transition while preserving behavior; measure modification impact, not only execution cost.
+5. **Persistence & Representation Economics:** separate SQL rows, domain objects and response representations instead of treating rows as sufficient domain evidence.
+6. **Request Lifetime & Context:** compare explicit context propagation with implicit asynchronous context under concurrent requests, transactions and tests.

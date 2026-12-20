@@ -1,4 +1,4 @@
-.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering bench-decision-workload-ci bench-decision-workload bench-decision-workload-d3-ci bench-decision-workload-d3 test-decision-workload test-decision-workload-d3 build-tooling bench-tooling-ci bench-tooling bench-aot-oriented-ci bench-aot-oriented bench-aot-factorial-ci bench-aot-factorial bench-development-loop-ci bench-development-loop docs check-public-pages ci clean
+.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering bench-decision-workload-ci bench-decision-workload bench-decision-workload-d3-ci bench-decision-workload-d3 bench-validation-scaling-ci bench-validation-scaling test-decision-workload test-decision-workload-d3 build-tooling bench-tooling-ci bench-tooling bench-aot-oriented-ci bench-aot-oriented bench-aot-factorial-ci bench-aot-factorial bench-development-loop-ci bench-development-loop docs check-public-pages ci clean
 
 check:
 	bun check --no-script src
@@ -39,7 +39,9 @@ check:
 	node --check tests/assert-decision-workload-d3.mjs
 	node --check tests/assert-d2-isolation.mjs
 	node --check tests/assert-d2-boundary-diagnostics.mjs
+	node --check tests/assert-validation-scaling.mjs
 	bun check --no-script bin/decision-workload-boundary-probe.ts
+	bun check --no-script bin/validation-scaling-probe.ts
 	bun check --no-script scripts/provision-decision-workload-db.ts
 	bun check --no-script scripts/assert-order-transaction.ts
 	node --check scripts/build-public-pages.mjs
@@ -158,6 +160,14 @@ bench-decision-workload-d3: test-decision-workload-d3
 	node bin/decision-workload-d3-probe.mjs --artifact benchmarks/results/decision-workload-d3-evolution-economics.json
 	node tests/assert-decision-workload-d3.mjs benchmarks/results/decision-workload-d3-evolution-economics.json
 
+bench-validation-scaling-ci:
+	bun bin/validation-scaling-probe.ts --ci --artifact benchmarks/results/ci-validation-scaling-economics.json
+	node tests/assert-validation-scaling.mjs benchmarks/results/ci-validation-scaling-economics.json
+
+bench-validation-scaling:
+	bun bin/validation-scaling-probe.ts --artifact benchmarks/results/validation-scaling-economics.json
+	node tests/assert-validation-scaling.mjs benchmarks/results/validation-scaling-economics.json
+
 build-tooling:
 	node scripts/build-tooling-economics.mjs
 
@@ -212,7 +222,7 @@ check-public-pages:
 	node scripts/build-public-pages.mjs --check
 	node tests/assert-public-pages.mjs
 
-ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci bench-decision-workload-ci bench-tooling-ci bench-aot-oriented-ci bench-aot-factorial-ci bench-development-loop-ci bench-decision-workload-d3-ci
+ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci bench-decision-workload-ci bench-tooling-ci bench-aot-oriented-ci bench-aot-factorial-ci bench-development-loop-ci bench-decision-workload-d3-ci bench-validation-scaling-ci
 
 clean:
 	rm -rf dist artifacts dist-transfer artifacts-transfer dist-validation artifacts-validation generated-validation artifacts-tooling artifacts-dt3 artifacts-dt3-factorial artifacts-dle

@@ -86,8 +86,8 @@
 <span class="status measured">Synthesis · Controlled application-shaped support</span>
 <h3>Dependencies have adoption boundaries</h3>
 <p>A dedicated dependency is not automatically profitable at small fixed application scale; exact guarantees, boundary size and evolution shape determine whether its abstraction cost is repaid.</p>
-<p class="support"><strong>Evidence:</strong> In D2, isolated substitutions change boundary-owned code lines by +32 / +8 / +41 / +59 for routing/validation/rendering/persistence while introducing 0.039 MiB / 1.82 MiB / 1.57 MiB / 10.03 MiB of logical dependency closure. In D3, transactional status history is 26/3 in native/Kita versus 40/8 in Drizzle, while the contextual permission patch is identical across native, Hono and Elysia because the invariant is store-owned.</p>
-<p class="limit"><strong>Limit:</strong> One small fixed workload with independent patches; the experiment does not measure larger scaling, cumulative evolution, composed dependency interaction or human productivity.</p>
+<p class="support"><strong>Evidence:</strong> In D2, isolated substitutions change boundary-owned code lines by +32 / +8 / +41 / +59 for routing/validation/rendering/persistence while introducing 0.039 MiB / 1.82 MiB / 1.57 MiB / 10.03 MiB of logical dependency closure. In D3, transactional status history is 26/3 in native/Kita versus 40/8 in Drizzle. In D4 validation scaling, large-scale implementation surface is 237 / 162 / 176 lines while valid/invalid runtime ratios diverge for manual, TypeBox and Valibot.</p>
+<p class="limit"><strong>Limit:</strong> One small application workload plus a normalized validation-only scaling catalog; the experiment does not measure routing/rendering/persistence scaling, cumulative evolution, composed dependency interaction or human productivity.</p>
 <div class="meta">07 · <a href="findings.html#dependencies-have-adoption-boundaries">Inspect the supporting research</a></div>
 </div>
 </div>
@@ -134,9 +134,9 @@
 <div class="card programme">
 <span class="status measured">Controlled evidence · Application-shaped contract</span>
 <h3>Dependency &amp; Architecture Economics</h3>
-<p class="subjects">Decision workload, application architecture, persistence evolution and dependency maintenance</p>
-<p>Compares framework composition, isolated marginal dependencies and controlled application evolutions in the same order-management contract; scaling and composed dependency interaction remain open research questions.</p>
-<div class="meta">06 · <a href="research/dependency-economics.html">Dependency economics research</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/README.md">D1 framework composition report</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/d2-marginal-dependency-economics.md">D2 marginal dependency report</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/d3-evolution-economics.md">D3 evolution economics report</a></div>
+<p class="subjects">Decision workload, application architecture, persistence evolution, dependency maintenance and validation scaling</p>
+<p>Compares framework composition, isolated marginal dependencies, controlled application evolutions and validation scaling; routing, rendering and persistence scaling plus composed dependency interaction remain open research questions.</p>
+<div class="meta">06 · <a href="research/dependency-economics.html">Dependency economics research</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/README.md">D1 framework composition report</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/d2-marginal-dependency-economics.md">D2 marginal dependency report</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/d3-evolution-economics.md">D3 evolution economics report</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/d4-validation-scaling-economics.md">D4 validation scaling report</a></div>
 </div>
 </div>
 </section>
