@@ -196,6 +196,9 @@ export function createDecisionApp(dbPath: string): DecisionApp {
       input.customerEmail = normalized.customerEmail;
       input.items = normalized.items;
       normalizeNumericInputs(input);
+      if (normalized.items.length < 1 || normalized.items.length > 5) {
+        input.items = [];
+      }
     },
     body: orderBodySchema,
   });

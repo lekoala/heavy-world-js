@@ -64,7 +64,10 @@ function issueMessage(issue: { message: string; path?: readonly unknown[] | unde
 }
 
 export async function validateOrderInput(candidate: unknown): Promise<ValidationResult> {
-  const result = await orderInputSchema['~standard'].validate(normalizeOrderCandidate(candidate));
+  const normalized = normalizeOrderCandidate(candidate);
+  const rowCountInvalid = normalized.items.length < 1 || normalized.items.length > 5;
+  const validationInput = rowCountInvalid ? { ...normalized, items: [] } : normalized;
+  const result = await orderInputSchema['~standard'].validate(validationInput);
   if (result.issues) {
     return { value: null, errors: [...new Set(result.issues.map(issueMessage))] };
   }

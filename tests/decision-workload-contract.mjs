@@ -311,6 +311,10 @@ async function main() {
     'items[0].quantity must be an integer from 1 through 100',
   ]);
 
+  const oversizedItems = [
+    { sku: 'bad', quantity: 0, unitPriceCents: -1 },
+    ...Array.from({ length: 5 }, () => ({ sku: 'SKU-000001', quantity: 1, unitPriceCents: 100 })),
+  ];
   const canonicalValidationCases = [
     {
       body: {},
@@ -327,6 +331,15 @@ async function main() {
         customerName: 'String Items',
         customerEmail: 'string-items@example.com',
         items: 'bad',
+      },
+      errors: ['items must contain between 1 and 5 rows'],
+    },
+    {
+      body: {
+        reference: 'ORD-000393',
+        customerName: 'Oversized Items',
+        customerEmail: 'oversized@example.com',
+        items: oversizedItems,
       },
       errors: ['items must contain between 1 and 5 rows'],
     },
