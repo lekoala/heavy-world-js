@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, platform as osPlatform, release as osRelease, arch as osArch, tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -252,7 +252,27 @@ function measureProcess(command, cwd = root) {
   }
 }
 
-function parseStylelintDiagnostics(measured) {
+
+function normalizeDiagnosticSource(source, pathMappings) {
+  if (typeof source !== 'string') return source;
+  const resolvedSource = resolve(source);
+  for (const mapping of pathMappings) {
+    const base = resolve(mapping.base);
+    if (resolvedSource === base) return mapping.replacement;
+    if (resolvedSource.startsWith(`${base}${sep}`)) {
+      return `${mapping.replacement}/${relative(base, resolvedSource).split(sep).join('/')}`;
+    }
+  }
+  if (resolvedSource.startsWith(`${inputRoot}${sep}`)) {
+    return `<probe-input>/${relative(inputRoot, resolvedSource).split(sep).join('/')}`;
+  }
+  if (resolvedSource.startsWith(`${root}${sep}`)) {
+    return `<repository>/${relative(root, resolvedSource).split(sep).join('/')}`;
+  }
+  return source;
+}
+
+function parseStylelintDiagnostics(measured, pathMappings = []) {
   const text = measured.stderr.trim() !== '' ? measured.stderr : measured.stdout;
   try {
     const parsed = JSON.parse(text);
@@ -268,7 +288,7 @@ function parseStylelintDiagnostics(measured) {
       }
     }
     const canonicalFiles = parsed.map((fileResult) => ({
-      source: fileResult.source,
+      source: normalizeDiagnosticSource(fileResult.source, pathMappings),
       errored: fileResult.errored === true,
       warnings: (fileResult.warnings ?? []).map((warning) => ({
         line: warning.line,
@@ -347,7 +367,7 @@ function sampleFor(cell, command, operation, repetition, extra = {}) {
   if (operation.kind === 'version') {
     sample.version = parseVersion(measured);
   } else if (cell.implementation === 'stylelint') {
-    sample.diagnostics = parseStylelintDiagnostics(measured);
+    sample.diagnostics = parseStylelintDiagnostics(measured, extra.pathMappings ?? []);
   } else {
     sample.diagnostics = parseBiomeDiagnostics(measured);
   }
@@ -402,7 +422,9 @@ function measureOperation(operation) {
         input = materializeAutofixInput(cell, repetition);
       }
       const command = commandFor(cell, operation, input);
-      const sample = sampleFor(cell, command, operation, repetition);
+      const sample = sampleFor(cell, command, operation, repetition, {
+        pathMappings: operation.autofix ? [{ base: input, replacement: '<autofix-input>' }] : [],
+      });
       if (operation.autofix) {
         outputTree = hashIfDirectory(input);
         sample.outputTree = outputTree;
