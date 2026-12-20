@@ -9,11 +9,12 @@ function asString(value: unknown): string {
 }
 
 function asInteger(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isInteger(value)) {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) {
     return value;
   }
   if (typeof value === 'string' && /^-?[0-9]+$/.test(value.trim())) {
-    return Number.parseInt(value.trim(), 10);
+    const parsed = Number.parseInt(value.trim(), 10);
+    return Number.isSafeInteger(parsed) ? parsed : null;
   }
   return null;
 }

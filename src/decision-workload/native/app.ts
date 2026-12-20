@@ -2,7 +2,7 @@ import { expiredSessionCookie, sessionCookie, sessionCookieId, SessionStore } fr
 import { OrderStore, StoreError } from './store';
 import type { OrderStatus, SessionRecord } from './types';
 import { orderInputFromForm, parseStatusFilter, validateOrderInput } from './validation';
-import { layout, loginPage, newOrderPage, orderDetailPage, ordersPage } from './views';
+import { escapeHtml, layout, loginPage, newOrderPage, orderDetailPage, ordersPage } from './views';
 
 function html(body: string, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(body, {
@@ -55,17 +55,21 @@ export function createDecisionApp(dbPath: string): DecisionApp {
     return session;
   }
 
-  async function readMutationInput(request: Request): Promise<{ form: FormData | null; body: unknown }> {
+  async function readMutationInput(request: Request): Promise<{ form: FormData | null; body: unknown; malformedJson: boolean }> {
     const contentType = request.headers.get('content-type') ?? '';
     if (contentType.includes('application/json')) {
-      return { form: null, body: await request.json() };
+      try {
+        return { form: null, body: await request.json(), malformedJson: false };
+      } catch {
+        return { form: null, body: null, malformedJson: true };
+      }
     }
     const form = await request.formData();
-    return { form, body: null };
+    return { form, body: null, malformedJson: false };
   }
 
-  function csrfValid(session: SessionRecord, form: FormData | null, body: unknown, request: Request): boolean {
-    const candidate = form?.get('csrf') ?? request.headers.get('x-csrf-token') ?? (body && typeof body === 'object' ? (body as Record<string, unknown>).csrf : null);
+  function csrfValid(session: SessionRecord, form: FormData | null, request: Request): boolean {
+    const candidate = form?.get('csrf') ?? request.headers.get('x-csrf-token');
     return candidate === session.csrfToken;
   }
 
@@ -115,8 +119,15 @@ export function createDecisionApp(dbPath: string): DecisionApp {
         return html(newOrderPage(session));
       }
       if (url.pathname === '/orders' && request.method === 'POST') {
-        const { form, body } = await readMutationInput(request);
-        if (!csrfValid(session, form, body, request)) {
+        const isJsonMutation = (request.headers.get('content-type') ?? '').includes('application/json');
+        if (isJsonMutation && request.headers.get('x-csrf-token') !== session.csrfToken) {
+          return json({ errors: ['forbidden'] }, 403);
+        }
+        const { form, body, malformedJson } = await readMutationInput(request);
+        if (malformedJson) {
+          return json({ errors: ['request body must be valid JSON'] }, 400);
+        }
+        if (!isJsonMutation && !csrfValid(session, form, request)) {
           return html(layout('Forbidden', session, '<h1>Forbidden</h1>'), 403);
         }
         const rawInput = form ? orderInputFromForm(form) : body;
@@ -174,7 +185,7 @@ export function createDecisionApp(dbPath: string): DecisionApp {
     } catch (error) {
       if (error instanceof StoreError) {
         const session = currentSession(request);
-        return html(layout(error.message, session, `<h1>${error.message}</h1>`), storeStatus(error));
+        return html(layout(error.message, session, `<h1>${escapeHtml(error.message)}</h1>`), storeStatus(error));
       }
       throw error;
     }

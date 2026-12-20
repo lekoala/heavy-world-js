@@ -1,10 +1,18 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "name": "order-management-decision-workload",
   "purpose": "small framework-independent business workload used to compare dependency, architecture and development-loop economics",
   "actors": [
-    { "username": "admin", "role": "admin", "password": "admin-password" },
-    { "username": "agent", "role": "agent", "password": "agent-password" }
+    {
+      "username": "admin",
+      "role": "admin",
+      "password": "admin-password"
+    },
+    {
+      "username": "agent",
+      "role": "agent",
+      "password": "agent-password"
+    }
   ],
   "capabilities": [
     "session authentication",
@@ -18,16 +26,56 @@
     "scoped JSON export"
   ],
   "routes": [
-    { "method": "GET", "path": "/health", "kind": "operational" },
-    { "method": "GET", "path": "/login", "kind": "browser" },
-    { "method": "POST", "path": "/login", "kind": "browser" },
-    { "method": "POST", "path": "/logout", "kind": "browser" },
-    { "method": "GET", "path": "/orders", "kind": "html" },
-    { "method": "GET", "path": "/orders/new", "kind": "html" },
-    { "method": "POST", "path": "/orders", "kind": "mutation" },
-    { "method": "GET", "path": "/orders/:id", "kind": "html" },
-    { "method": "POST", "path": "/orders/:id/transition", "kind": "mutation" },
-    { "method": "GET", "path": "/orders/export.json", "kind": "json" }
+    {
+      "method": "GET",
+      "path": "/health",
+      "kind": "operational"
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "kind": "browser"
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "kind": "browser"
+    },
+    {
+      "method": "POST",
+      "path": "/logout",
+      "kind": "browser"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "kind": "html"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/new",
+      "kind": "html"
+    },
+    {
+      "method": "POST",
+      "path": "/orders",
+      "kind": "mutation"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/:id",
+      "kind": "html"
+    },
+    {
+      "method": "POST",
+      "path": "/orders/:id/transition",
+      "kind": "mutation"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/export.json",
+      "kind": "json"
+    }
   ],
   "invariants": [
     "order references match ORD-000000 and are unique",
@@ -37,5 +85,42 @@
     "failed item insertion rolls back the parent order",
     "agents only list, read and export their own orders",
     "administrators can read all orders but only administrators can confirm"
-  ]
+  ],
+  "inputBoundary": {
+    "unknownFields": "ignored and never retained in the normalized order input, including unknown item fields",
+    "strings": "leading and trailing whitespace is trimmed before validation for reference, customerName, customerEmail and item sku",
+    "formNumbers": "decimal numeric strings are converted to integers before range validation",
+    "jsonNumbers": "integer JSON numbers and decimal numeric strings are both accepted; boolean, fractional, null and unsafe integer values are rejected",
+    "itemsText": "the browser form represents items as one CSV-shaped line per item: sku, quantity, unit price cents",
+    "normalization": "successful validation returns a new normalized order input rather than retaining the raw request object"
+  },
+  "errorContract": {
+    "invalidLogin": "401 HTML response",
+    "unauthenticatedBrowserRoute": "303 redirect to /login",
+    "invalidFormInput": "422 HTML response exposing validation errors without persisting any order or item",
+    "invalidJsonInput": "422 JSON response with an errors string array and no order or item persistence",
+    "duplicateReference": "422 validation failure",
+    "foreignOrderDetailOrTransition": "403 HTML response for an authenticated non-owner agent",
+    "missingOrder": "404 HTML response",
+    "invalidTransition": "422 HTML response",
+    "missingOrWrongCsrf": "403 response for protected mutations; browser/form mutations use HTML and JSON mutations use a JSON errors string array",
+    "malformedJson": "400 JSON response with an errors string array"
+  },
+  "securityBoundary": {
+    "sessions": "in-memory sessions with no expiration and no restart persistence; this limitation is common to every compared variant",
+    "sessionCookie": "HttpOnly, SameSite=Lax, loopback-development cookie; Secure is intentionally absent because the laboratory serves plain loopback HTTP",
+    "csrf": "required for /logout, POST /orders and POST /orders/:id/transition; forms carry the token in the csrf field, JSON mutations carry it in the x-csrf-token header, and login is outside the authenticated-session CSRF boundary",
+    "html": "every dynamic error or business value rendered into HTML must pass through escaping"
+  },
+  "persistenceContract": {
+    "atomicity": "a failure after parent order insertion but before transaction completion must leave neither the parent order nor any item persisted",
+    "visibility": "list and export use the same owner scope as detail authorization",
+    "comparisonHook": "implementations must expose a small test-only rollback capability or scenario proving the same atomicity without making the whole store abstract"
+  },
+  "representationContract": {
+    "htmlList": "newest first, bounded to 100 orders, with optional exact status and substring search filters",
+    "htmlDetail": "one visible order with all items and state-appropriate transition controls",
+    "jsonExport": "complete scoped order collection, not bounded by the HTML list limit",
+    "ordering": "newer order ids appear before older order ids in list and export"
+  }
 }

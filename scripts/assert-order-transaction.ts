@@ -1,25 +1,35 @@
-import assert from 'node:assert/strict';
-import { OrderStore, StoreError } from '../src/decision-workload/native/store';
+import { OrderStore } from '../src/decision-workload/native/store';
+import { assertOrderTransactionRollback } from './lib/order-transaction-probe';
+import type { OrderTransactionAtomicityProbe } from './lib/order-transaction-probe';
 
 const dbPath = process.argv[2];
-assert.ok(dbPath, 'database path is required');
+if (!dbPath) {
+  throw new Error('database path is required');
+}
 const store = new OrderStore(dbPath);
+const probe: OrderTransactionAtomicityProbe = {
+  insertParentThenFailingItem: (scope) => {
+    try {
+      store.createOrder(scope, {
+        reference: 'ORD-999999',
+        customerName: 'Rollback Check',
+        customerEmail: 'rollback@example.com',
+        items: [{ sku: 'SKU-000001', quantity: 0, unitPriceCents: 100 }],
+      });
+      return { failedAfterParentInsertion: false };
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('CHECK constraint failed') && error.message.includes('quantity')) {
+        return { failedAfterParentInsertion: true };
+      }
+      throw error;
+    }
+  },
+  countOrdersAndItems: () => store.countOrdersAndItems(),
+  close: () => store.close(),
+};
 try {
-  const before = store.countOrdersAndItems();
-  try {
-    store.createOrder({ userId: 1, role: 'admin' }, {
-      reference: 'ORD-999999',
-      customerName: 'Rollback Check',
-      customerEmail: 'rollback@example.com',
-      items: [{ sku: 'SKU-000001', quantity: 0, unitPriceCents: 100 }],
-    });
-    assert.fail('invalid item should violate the order_items quantity constraint');
-  } catch (error) {
-    assert.ok(!(error instanceof StoreError), `expected a raw SQL constraint failure, got ${error}`);
-  }
-  const after = store.countOrdersAndItems();
-  assert.deepEqual(after, before, 'a failed item insert must roll back the parent order');
+  await assertOrderTransactionRollback(probe);
   console.log('order transaction rollback passed');
 } finally {
-  store.close();
+  await probe.close();
 }

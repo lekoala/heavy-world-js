@@ -21,7 +21,7 @@ check:
 	node --check tests/assert-rendering-economics.mjs
 	node --check bin/decision-workload-probe.mjs
 	node --check tests/assert-decision-workload.mjs
-	node --check tests/decision-workload-native-contract.mjs
+	node --check tests/decision-workload-contract.mjs
 	bun check --no-script scripts/provision-decision-workload-db.ts
 	bun check --no-script scripts/assert-order-transaction.ts
 	node --check scripts/build-public-pages.mjs
@@ -84,7 +84,7 @@ bench-rendering:
 	node tests/assert-rendering-economics.mjs benchmarks/results/rendering-economics.json
 
 test-decision-workload:
-	node tests/decision-workload-native-contract.mjs
+	node tests/decision-workload-contract.mjs --variant=native
 
 bench-decision-workload-ci: test-decision-workload
 	node bin/decision-workload-probe.mjs --ci --artifact benchmarks/results/ci-decision-workload-native.json
