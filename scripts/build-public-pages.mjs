@@ -59,6 +59,7 @@ const provisioning = readJson('benchmarks/results/compiler-provisioning-tax.json
 const rendering = readJson('benchmarks/results/rendering-economics.json');
 const tooling = readJson('benchmarks/results/tooling-economics.json');
 const dt3 = readJson('benchmarks/results/aot-oriented-design.json');
+const dt3Factorial = readJson('benchmarks/results/aot-oriented-factorial.json');
 
 const aotCold = aot.httpCold.summary;
 const transferCold = transfer.httpCold.summary;
@@ -76,6 +77,11 @@ const toolingSmall = tooling.operations['small-file'].cells;
 const toolingProject1000 = tooling.operations.project1000.cells;
 const dt3CorpusX4 = dt3.operations['corpus-x4'].cells;
 const dt3Small = dt3.operations['small-file'].cells;
+const dt3FactorialHash = dt3Factorial.hashCostDiagnostics.cells;
+const aotRepresentationEffectRssKiB = dt3Factorial.factorialEffects['corpus-x4']['bun-aot'].metrics.maxRssKiB.representationMainEffect.median;
+const aotRepresentationEffectRssNegativeCount = dt3Factorial.factorialEffects['corpus-x4']['bun-aot'].metrics.maxRssKiB.representationMainEffect.negativeCount;
+const dt3FactorialAotRepetitionCount = dt3Factorial.factorialEffects['corpus-x4']['bun-aot'].repetitionCount;
+const hashDiagnosticShares = Object.values(dt3FactorialHash).map((cell) => cell.deltaSummary.wallMs.median / cell.withHashSummary.wallMs.median);
 
 function renderingStrategy(runtime, key) {
   return rendering.runtimes[runtime].strategies[key];
@@ -154,6 +160,7 @@ const experimentLinks = {
   rendering: `${repository}/blob/main/experiments/rendering-economics/README.md`,
   tooling: `${repository}/blob/main/experiments/developer-tooling-economics/README.md`,
   toolingDt3: `${repository}/blob/main/experiments/developer-tooling-economics/dt3-aot-oriented-design.md`,
+  toolingDt3Factorial: `${repository}/blob/main/experiments/developer-tooling-economics/dt3-factorial-follow-up.md`,
 };
 
 const indexBody = `<section class="hero">
@@ -565,12 +572,12 @@ files.set('docs/research/rendering-economics.html', researchPage({
 files.set('docs/research/developer-tooling-economics.html', researchPage({
   title: 'Developer Tooling Economics',
   subtitle: 'A case study of Stylelint, Biome, Bun JIT/AOT and a same-algorithm Rust CSS analyzer',
-  subjectHtml: '<p>DT1 compares the unmodified <a href="https://stylelint.io/">Stylelint</a> CLI under Node.js, Bun JIT and Bun AOT with the native <a href="https://biomejs.dev/">Biome</a> binary on a mapped rule subset. DT3 then isolates implementation design with a small hand-written CSS structural analyzer in JavaScript, TypeScript and Rust.</p>',
+  subjectHtml: '<p>DT1 compares the unmodified <a href="https://stylelint.io/">Stylelint</a> CLI under Node.js, Bun JIT and Bun AOT with the native <a href="https://biomejs.dev/">Biome</a> binary on a mapped rule subset. DT3 then isolates implementation design with a small hand-written CSS structural analyzer in JavaScript, TypeScript and Rust. A DT3 factorial follow-up then separates byte representation from compiler-guided hash specialization.</p>',
   motivationTitle: 'Why developer tools?',
   motivationHtml: '<p>Developer tools are latency-sensitive and repeatedly invoked, but their cost is a mixture of runtime startup, dependency loading, parsing architecture, parallelism, plugin extensibility and distribution. Runtime substitution alone cannot separate those variables.</p>',
   hypothesis: 'Bun AOT can remove much of the startup penalty without rewriting an existing tool, while same-algorithm native implementation evidence is needed before attributing the remaining gap to language alone.',
-  design: 'First measure an unmodified real CLI across runtime substitutions on the pinned Actual CSS corpus. Then compare byte-identical same-algorithm analyzer implementations in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust.',
-  correctness: 'DT1 canonicalizes scheduler-dependent lint output across Stylelint runtimes and reports diagnostic differences from Biome explicitly. DT3 requires byte-identical JSON summaries, including malformed-input parse-error accounting, before any timing comparison.',
+  design: 'First measure an unmodified real CLI across runtime substitutions on the pinned Actual CSS corpus. Then compare byte-identical same-algorithm analyzer implementations in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust. The follow-up measures string/bytes × original/optimized hash variants under Bun JIT/AOT, with rotated execution order.',
+  correctness: 'DT1 canonicalizes scheduler-dependent lint output across Stylelint runtimes and reports diagnostic differences from Biome explicitly. DT3 and its factorial follow-up require byte-identical JSON summaries, including malformed-input parse-error accounting, before any timing comparison. Hash-disabled runs are a separate diagnostic, not part of the primary equivalence workload.',
   question: 'When do runtime substitution, AOT-oriented design and native implementation change command-line tool cost?',
   status: 'Level 1 · Measured',
   statusClass: 'measured',
@@ -579,6 +586,8 @@ files.set('docs/research/developer-tooling-economics.html', researchPage({
     { value: ms(toolingSmall['biome-native-reference'].summary.wallMs.median), label: 'Biome native small-file median reference' },
     { value: `${ms(toolingProject1000['bun-aot-stylelint-allow-disk-code'].summary.wallMs.median)} vs ${ms(toolingProject1000['biome-native-reference'].summary.wallMs.median)}`, label: 'AOT Stylelint vs Biome at 1000 files' },
     { value: `${ms(dt3CorpusX4['bun-aot-ts-optimized'].summary.wallMs.median)} vs ${ms(dt3CorpusX4['rust-release'].summary.wallMs.median)}`, label: 'same-algorithm optimized Bun AOT vs Rust, corpus-x4' },
+    { value: `${mib(Math.abs(aotRepresentationEffectRssKiB) * 1024).toFixed(1)} MiB lower`, label: `DT3 factorial byte-representation median max-RSS effect at corpus-x4, negative in ${aotRepresentationEffectRssNegativeCount}/${dt3FactorialAotRepetitionCount} AOT repetitions` },
+    { value: `${(Math.min(...hashDiagnosticShares) * 100).toFixed(0)}–${(Math.max(...hashDiagnosticShares) * 100).toFixed(0)}%`, label: 'share of measured wall cost attributable to structural hashing diagnostic' },
   ],
   findings: [
     'Runtime substitution is real for startup-dominated CLI invocations: unmodified Stylelint becomes much cheaper under Bun AOT.',
@@ -586,6 +595,8 @@ files.set('docs/research/developer-tooling-economics.html', researchPage({
     'Direct bytecode packaging is a negative admission result for the unmodified Stylelint CLI, not a slower working middle mode.',
     'In the same-algorithm DT3 analyzer, compiler-guided TypeScript lowers CPU or memory in several workload/runtime combinations, but does not produce a stable wall-time victory.',
     'Optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size, while staying within a small enough range to be a plausible engineering trade-off for some tools.',
+    'The DT3 factorial follow-up identifies byte representation as the robust memory improvement and clearest AOT representation effect, not merely hash-loop warning removal.',
+    'Structural hashing used for equivalence checking is a material workload component, so analyzer comparisons must say whether verification is part of the production-like contract.',
   ],
   perimeter: [
     'Linux x86_64, pinned Stylelint/Biome versions, Node.js v24.11.1, Bun 1.5.0 and the pinned copied Actual CSS revision.',
@@ -597,17 +608,21 @@ files.set('docs/research/developer-tooling-economics.html', researchPage({
     'The direct Stylelint bytecode executable compiles but cannot execute the tool, so it is excluded from performance conclusions.',
     'AOT external plugin loading works only with code available on disk and is not a self-contained extensible distribution.',
     'The DT3 optimized TypeScript variant has more potentially failing guards in the compiler report even though it removes the original loop warning.',
+    'Compiler-guided hash specialization has no stable independent wall-time win in the factorial artifact; compiler diagnostics are not performance budgets.',
   ],
   report: experimentLinks.tooling,
   artifacts: [
     { label: 'DT1 raw artifact', href: `${repository}/blob/main/benchmarks/results/tooling-economics.json` },
     { label: 'DT3 raw artifact', href: `${repository}/blob/main/benchmarks/results/aot-oriented-design.json` },
+    { label: 'DT3 factorial artifact', href: `${repository}/blob/main/benchmarks/results/aot-oriented-factorial.json` },
     { label: 'DT3 report', href: experimentLinks.toolingDt3 },
+    { label: 'DT3 factorial report', href: experimentLinks.toolingDt3Factorial },
   ],
-  reproduction: 'make bench-tooling && make bench-aot-oriented',
+  reproduction: 'make bench-tooling && make bench-aot-oriented && make bench-aot-factorial',
   next: [
+    'Development Loop Economics: measure the cost of building, evolving, compiling and distributing tools before further runtime microbenchmarks.',
+    'Content Mapping Economics: evaluate typed integration of external representations without code generation.',
     'DT4: isolate plugin and dynamic-code extensibility costs rather than treating extensibility as a packaging footnote.',
-    'DT5: compare build, download, installation and update cost for the produced artifacts.',
   ],
 }));
 

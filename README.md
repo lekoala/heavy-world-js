@@ -93,6 +93,8 @@ Its central result is workload-shaped: Bun AOT removes most of the small-invocat
 
 DT3 then isolates implementation design with a same-algorithm CSS structural analyzer in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust. Exact-output equality is contractualized before timing. The result is mixed: compiler-guided TypeScript reduces CPU or memory in several combinations but does not produce a stable wall-time victory; optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size without becoming an order-of-magnitude comparison.
 
+The DT3 factorial follow-up separates scanner representation from hash specialization across four TypeScript variants under Bun JIT and AOT. Its central result is methodological as well as performance-related: byte-oriented representation robustly reduces memory and is the clearest AOT representation effect, removing the hash-loop compiler warning has no stable cross-runtime wall-time win, and the structural hashing used to prove equivalence is itself a material share of the measured workload.
+
 ### Decision Workload — native baseline infrastructure
 
 The decision workload establishes a small framework-independent order-management application as a common evidence support for dependency, architecture, development-loop, persistence and request-context experiments. The first implementation is a native Bun baseline using `Bun.serve`, `bun:sqlite`, manual validation, sessions, CSRF, HTML escaping and SQL transactions.
@@ -111,7 +113,7 @@ make check-public-pages # verify freshness, required evidence and local links
 
 ## Commands
 
-Requirements: Linux, Node.js 24+, Bun 1.5+ and a C compiler for the small `wait4` measurement helper.
+Requirements: Linux, Node.js 24+, Bun 1.5+, a C compiler for the small `wait4` measurement helper and `rustc` for the DT3 native reference.
 
 ```sh
 bun install         # installs the pinned dependencies
@@ -132,6 +134,8 @@ make bench-tooling-ci      # CI-sized developer tooling probe
 make bench-tooling         # full developer tooling probe
 make bench-aot-oriented-ci  # CI-sized DT3 AOT-oriented design probe
 make bench-aot-oriented     # full DT3 AOT-oriented design probe
+make bench-aot-factorial-ci # CI-sized DT3 factorial follow-up probe
+make bench-aot-factorial    # full DT3 factorial follow-up probe
 make test-decision-workload  # behavioral decision-workload contract
 make bench-decision-workload-ci # CI-sized native decision-workload probe
 make bench-decision-workload   # full native decision-workload probe

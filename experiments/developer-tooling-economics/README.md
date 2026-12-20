@@ -150,3 +150,4 @@ The committed full artifact is `benchmarks/results/tooling-economics.json`; buil
 ## Follow-up probes
 
 - [DT3 — AOT-oriented Design](dt3-aot-oriented-design.md): same-algorithm JavaScript, TypeScript and Rust analyzer implementations, separating runtime substitution from implementation design.
+- [DT3 Factorial Follow-up](dt3-factorial-follow-up.md): separates scanner representation from compiler-guided hash specialization and measures the cost of structural hashing itself.

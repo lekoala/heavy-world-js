@@ -10,6 +10,7 @@ This index is intentionally short. It links only consolidated public results and
 | Is the Typia multi-gibibyte cache the validator artifact? | No. In the pinned environment it is mostly intermediate Go construction cache; the reusable transformer executable is much smaller and can be admitted from a correctly keyed cache locally. | [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) |
 | Does streaming universally improve rendering throughput? | No. In the isolated in-memory workload it is approximately throughput parity; its distinct evidence is much earlier producer-side first-chunk availability, not HTTP time-to-first-byte. | [Rendering Economics](research/rendering-economics.html) |
 | Does Bun AOT make TypeScript tooling equivalent to native Rust? | No. It removes much startup cost in both Stylelint and the same-algorithm analyzer, but native parallel architecture and the small same-algorithm Rust control retain clear project-scale, memory and artifact-size advantages. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
+| Does removing a Bun AOT compiler warning itself explain the optimized analyzer result? | No. In the factorial follow-up, byte-oriented representation is the robust memory improvement and the clearest AOT representation effect; the optimized hash has no stable cross-runtime wall-time win, and structural hashing used for equivalence checking is itself a material cost. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
 
 ## Reading rule
 
