@@ -176,6 +176,13 @@ async function main() {
   const missingCsrf = await agent.postForm('/orders', orderFields('ORD-000100'));
   assert.equal(missingCsrf.status, 403);
 
+  const alternateCreateMissingCsrf = await agent.postForm('/orders/', orderFields('ORD-000900'));
+  assert.ok([403, 404].includes(alternateCreateMissingCsrf.status), `alternate create path returned ${alternateCreateMissingCsrf.status}`);
+  const alternateLogoutMissingCsrf = await agent.postForm('/logout/', {});
+  assert.ok([403, 404].includes(alternateLogoutMissingCsrf.status), `alternate logout path returned ${alternateLogoutMissingCsrf.status}`);
+  const stillAuthenticated = await agent.get('/orders');
+  assert.equal(stillAuthenticated.status, 200);
+
   const invalid = await agent.postForm('/orders', orderFields('bad-reference', {
     customerEmail: 'not-an-email',
     itemsText: 'bad, 0, -1',
@@ -380,6 +387,8 @@ async function main() {
   const logoutWithoutCsrf = await agent.postForm('/logout', {});
   assert.equal(logoutWithoutCsrf.status, 403);
 
+  const alternateTransitionMissingCsrf = await agent.postForm(`${agentOrderPath}/transition/`, { action: 'submit' });
+  assert.ok([403, 404].includes(alternateTransitionMissingCsrf.status), `alternate transition path returned ${alternateTransitionMissingCsrf.status}`);
   const submit = await agent.postForm(`${agentOrderPath}/transition`, { csrf: agent.csrf, action: 'submit' });
   assert.equal(submit.status, 303);
   const confirmAsAgent = await agent.postForm(`${agentOrderPath}/transition`, { csrf: agent.csrf, action: 'confirm' });

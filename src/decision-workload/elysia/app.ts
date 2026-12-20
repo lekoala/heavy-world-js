@@ -62,7 +62,7 @@ function normalizeNumericInputs(body: unknown): void {
 export function createDecisionApp(dbPath: string): DecisionApp {
   const store = new OrderStore(dbPath);
   const sessions = new SessionStore();
-  const app = new Elysia().derive(({ request }) => ({
+  const app = new Elysia({ strictPath: true }).derive(({ request }) => ({
     session: sessionFor(request) as SessionRecord,
   }));
 
