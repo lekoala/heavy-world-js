@@ -73,6 +73,26 @@ const cacheRatio = goBuildBytes / pluginBytes;
 const repository = 'https://github.com/lekoala/heavy-world-js';
 const phpLaboratory = 'https://lekoala.github.io/heavy-world-experiment/';
 
+const navItems = [
+  { label: 'Overview', href: 'overview.html' },
+  { label: 'Methodology', href: 'methodology.html' },
+  { label: 'Findings', href: 'findings.html' },
+  { label: 'GitHub', href: 'https://github.com/lekoala/heavy-world-js', external: true },
+];
+
+function navLinks(prefix = '') {
+  return navItems.map((item) => `<a href="${item.external ? item.href : `${prefix}${item.href}`}">${item.label}</a>`).join('\n      ');
+}
+
+function docsTopbar(brandHref, prefix = '') {
+  return `<div class="topbar">
+    <a class="brand" href="${brandHref}">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      ${navLinks(prefix)}
+    </nav>
+  </div>`;
+}
+
 function pageShell(title, description, body, relativeRoot = '.') {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -110,22 +130,16 @@ const experimentLinks = {
 
 const indexBody = `<section class="hero">
 <div class="hero-inner">
-  <div class="topbar">
-    <a class="brand" href="./">HEAVY WORLD / JS</a>
-    <nav aria-label="Public research navigation">
-      <a href="methodology.html">Research</a>
-      <a href="findings.html">Findings</a>
-      <a href="${repository}">GitHub</a>
-    </nav>
-  </div>
+  ${docsTopbar('./')}
   <div class="eyebrow">An empirical JavaScript laboratory</div>
   <h1>The economics of moving work.</h1>
   <p class="subtitle">What happens when JavaScript work moves between provisioning, build time, startup, first use and steady-state execution?</p>
   <div class="hero-metrics">
-    <div class="hero-metric"><strong>${gib(goBuildBytes).toFixed(2)} GiB</strong><span>Intermediate Go compilation cache</span></div>
-    <div class="hero-metric"><strong>${mib(pluginBytes).toFixed(1)} MiB</strong><span>Resulting transformer executable</span></div>
+    <div class="hero-metric"><strong>${aotCold['bun-jit-bundle'].firstResponseMs.median.toFixed(1)} → ${aotCold['bun-aot'].firstResponseMs.median.toFixed(1)} ms</strong><span>Bun JIT → AOT cold first response</span></div>
+    <div class="hero-metric"><strong>${median(arkRuntimeFirst).toFixed(2)} → ${median(arkPrecompiledAotFirst).toFixed(3)} ms</strong><span>ArkType first validation: runtime bundle → precompiled AOT</span></div>
+    <div class="hero-metric"><strong>${gib(goBuildBytes).toFixed(2)} GiB → ${mib(pluginBytes).toFixed(1)} MiB</strong><span>Compiler construction cache → executable</span></div>
   </div>
-  <p class="hero-note">Compiler provisioning probe · Single cold observation · Logical bytes</p>
+  <p class="hero-note">Examples of moved work · Local measurements · Read each validity perimeter</p>
 </div>
 </section>
 
@@ -150,23 +164,6 @@ ${researchCard('02', 'Runtime Shift Transfer', 'Does the startup effect survive 
 ${researchCard('03', 'Type & Validation Economics', 'What do runtime guarantees cost across their validation lifecycle?', 'Level 1 · Measured', 'measured', 'research/type-validation-economics.html')}
 ${researchCard('04', 'Compiler Provisioning Tax', 'What does it cost to manufacture the toolchain before it can produce application artifacts?', 'Level 1 · Probe', 'measured', 'research/compiler-provisioning-tax.html')}
 ${researchCard('05', 'Rendering Economics', 'Where should representation work happen: composition, escaping, materialization or streaming?', 'Research in progress', 'active', 'research/rendering-economics.html')}
-</div>
-</section>
-
-<section>
-<h2>Compiler provisioning — intermediate state vs executable</h2>
-<div class="big-visual">
-<p class="muted">Single cold observation, in logical bytes.</p>
-<div class="compare">
-  <div>Intermediate Go cache<strong>${gib(goBuildBytes).toFixed(2)} GiB</strong></div>
-  <div>Transformer executable<strong>${mib(pluginBytes).toFixed(1)} MiB</strong></div>
-</div>
-<div class="sizebar" role="img" aria-label="The intermediate cache is about ${cacheRatio.toFixed(0)} times larger than the executable"><div class="executable"></div></div>
-<div class="legend"><span><i class="cache"></i>Intermediate cache</span><span><i class="exe"></i>Executable</span></div>
-<div class="ratio">${cacheRatio.toFixed(0)}×</div>
-<p>The intermediate cache represents about ${cacheRatio.toFixed(0)} times the size of the produced executable.</p>
-<p class="muted">A size comparison, not a measure of recoverable disk space and not a conclusion about Typia's runtime performance.</p>
-<p><a href="research/compiler-provisioning-tax.html">Read the public research page</a> · <a href="${experimentLinks.provisioning}">Inspect the experiment report ↗</a></p>
 </div>
 </section>
 
@@ -202,15 +199,12 @@ ${researchCard('05', 'Rendering Economics', 'Where should representation work ha
 <p><a href="methodology.html">Methodology</a> · <a href="findings.html">Findings</a> · <a href="${repository}">GitHub repository ↗</a></p>
 </footer>`;
 
-function researchPage({ title, question, hypothesis, design, correctness, status, statusClass, evidence, findings, perimeter, counterexamples, report, artifact, artifacts, reproduction, next }) {
+function researchPage({ title, question, hypothesis, design, correctness, status, statusClass, evidence, findings, perimeter, counterexamples, report, artifact, artifacts, reproduction, next, afterEvidence = '' }) {
   const evidenceHtml = evidence.map((item) => `<div class="evidence"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.label)}</span></div>`).join('\n');
   const list = (items) => `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
   const artifactLinks = (artifacts ?? [{ label: 'Raw artifact', href: artifact }]).map((item) => `<a href="${item.href}">${item.label} ↗</a>`).join(' · ');
   return pageShell(`${title} — Heavy World JS`, question, `<section class="research-hero">
-<div class="topbar">
-  <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
-  <nav aria-label="Public research navigation"><a href="../methodology.html">Research</a><a href="../findings.html">Findings</a><a href="${repository}">GitHub</a></nav>
-</div>
+${docsTopbar('../index.html', '../')}
 <span class="status ${statusClass}">${escapeHtml(status)}</span>
 <h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(question)}</p>
@@ -243,6 +237,7 @@ ${evidenceHtml}
 </div>
 <p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
 </section>
+${afterEvidence}
 
 <section>
 <h2>Findings</h2>
@@ -271,7 +266,58 @@ ${list(next.map(escapeHtml))}
 </section>`, '..');
 }
 
+const compilerVisual = `<section>
+<h2>Intermediate state vs executable</h2>
+<div class="big-visual">
+<p class="muted">Single cold observation, in logical bytes.</p>
+<div class="compare">
+  <div>Intermediate Go cache<strong>${gib(goBuildBytes).toFixed(2)} GiB</strong></div>
+  <div>Transformer executable<strong>${mib(pluginBytes).toFixed(1)} MiB</strong></div>
+</div>
+<div class="sizebar" role="img" aria-label="The intermediate cache is about ${cacheRatio.toFixed(0)} times larger than the executable"><div class="executable"></div></div>
+<div class="legend"><span><i class="cache"></i>Intermediate cache</span><span><i class="exe"></i>Executable</span></div>
+<div class="ratio">${cacheRatio.toFixed(0)}×</div>
+<p>The intermediate cache represents about ${cacheRatio.toFixed(0)} times the size of the produced executable.</p>
+<p class="muted">A size comparison, not a measure of recoverable disk space and not a conclusion about Typia's runtime performance.</p>
+<p><a href="${experimentLinks.provisioning}">Inspect the experiment report ↗</a></p>
+</div>
+</section>`;
+
+function jekyllLayout() {
+  const nav = navItems.map((item) => item.external
+    ? `<a href="${item.href}">${item.label}</a>`
+    : `<a href="{{ '/${item.href}' | relative_url }}">${item.label}</a>`).join('\n      ');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title and page.title != "" %}{{ page.title }} · {% endif %}Heavy World JS</title>
+<meta name="description" content="An empirical JavaScript laboratory for the economics of moving work.">
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+<header class="doc-header">
+  <div class="doc-header-inner">
+    <a class="brand" href="{{ '/' | relative_url }}">HEAVY WORLD / JS</a>
+    <nav class="site-nav" aria-label="Documentation">
+      ${nav}
+    </nav>
+  </div>
+</header>
+<main class="document">
+{{ content }}
+</main>
+<footer class="site-footer document">
+  <p>Heavy World JS preserves measured facts, validity perimeters, negative controls and reproduction evidence. Independent research; no framework advocacy.</p>
+</footer>
+</body>
+</html>
+`;
+}
+
 const files = new Map();
+files.set('docs/_layouts/default.html', jekyllLayout());
 files.set('docs/index.html', pageShell('Heavy World JS — The economics of moving work', 'An empirical JavaScript laboratory for runtime architecture, compilation, validation, provisioning and rendering.', indexBody));
 
 files.set('docs/research/aot-runtime-shift.html', researchPage({
@@ -419,6 +465,7 @@ files.set('docs/research/compiler-provisioning-tax.html', researchPage({
   report: experimentLinks.provisioning,
   artifact: `${repository}/blob/main/benchmarks/results/compiler-provisioning-tax.json`,
   reproduction: 'make bench-compiler-provisioning',
+  afterEvidence: compilerVisual,
   next: [
     'Investigate versioned, authenticated distribution of transformer artifacts.',
     'Measure incremental regeneration in larger application graphs and multi-file projects.',
@@ -426,10 +473,7 @@ files.set('docs/research/compiler-provisioning-tax.html', researchPage({
 }));
 
 files.set('docs/research/rendering-economics.html', pageShell('Rendering Economics — Heavy World JS', 'Where should representation work happen?', `<section class="research-hero">
-<div class="topbar">
-  <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
-  <nav aria-label="Public research navigation"><a href="../methodology.html">Research</a><a href="../findings.html">Findings</a><a href="${repository}">GitHub</a></nav>
-</div>
+${docsTopbar('../index.html', '../')}
 <span class="status active">Research in progress</span>
 <h1>Rendering Economics</h1>
 <p>Where should representation work happen: composition, escaping, materialization or streaming?</p>

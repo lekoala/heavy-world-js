@@ -14,7 +14,8 @@
   <div class="topbar">
     <a class="brand" href="./">HEAVY WORLD / JS</a>
     <nav aria-label="Public research navigation">
-      <a href="methodology.html">Research</a>
+      <a href="overview.html">Overview</a>
+      <a href="methodology.html">Methodology</a>
       <a href="findings.html">Findings</a>
       <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
     </nav>
@@ -23,10 +24,11 @@
   <h1>The economics of moving work.</h1>
   <p class="subtitle">What happens when JavaScript work moves between provisioning, build time, startup, first use and steady-state execution?</p>
   <div class="hero-metrics">
-    <div class="hero-metric"><strong>2.68 GiB</strong><span>Intermediate Go compilation cache</span></div>
-    <div class="hero-metric"><strong>31.9 MiB</strong><span>Resulting transformer executable</span></div>
+    <div class="hero-metric"><strong>26.6 → 11.4 ms</strong><span>Bun JIT → AOT cold first response</span></div>
+    <div class="hero-metric"><strong>15.49 → 0.057 ms</strong><span>ArkType first validation: runtime bundle → precompiled AOT</span></div>
+    <div class="hero-metric"><strong>2.68 GiB → 31.9 MiB</strong><span>Compiler construction cache → executable</span></div>
   </div>
-  <p class="hero-note">Compiler provisioning probe · Single cold observation · Logical bytes</p>
+  <p class="hero-note">Examples of moved work · Local measurements · Read each validity perimeter</p>
 </div>
 </section>
 
@@ -76,23 +78,6 @@
 <p>Where should representation work happen: composition, escaping, materialization or streaming?</p>
 <div class="meta">05 · <a href="research/rendering-economics.html">Research page</a></div>
 </div>
-</div>
-</section>
-
-<section>
-<h2>Compiler provisioning — intermediate state vs executable</h2>
-<div class="big-visual">
-<p class="muted">Single cold observation, in logical bytes.</p>
-<div class="compare">
-  <div>Intermediate Go cache<strong>2.68 GiB</strong></div>
-  <div>Transformer executable<strong>31.9 MiB</strong></div>
-</div>
-<div class="sizebar" role="img" aria-label="The intermediate cache is about 86 times larger than the executable"><div class="executable"></div></div>
-<div class="legend"><span><i class="cache"></i>Intermediate cache</span><span><i class="exe"></i>Executable</span></div>
-<div class="ratio">86×</div>
-<p>The intermediate cache represents about 86 times the size of the produced executable.</p>
-<p class="muted">A size comparison, not a measure of recoverable disk space and not a conclusion about Typia's runtime performance.</p>
-<p><a href="research/compiler-provisioning-tax.html">Read the public research page</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/compiler-provisioning-tax/README.md">Inspect the experiment report ↗</a></p>
 </div>
 </section>
 

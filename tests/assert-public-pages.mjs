@@ -18,6 +18,7 @@ function read(path) {
 
 const required = [
   'docs/index.html',
+  'docs/_layouts/default.html',
   'docs/overview.md',
   'docs/methodology.md',
   'docs/findings.md',
@@ -33,13 +34,14 @@ for (const path of required) {
 }
 
 const index = read('docs/index.html');
-for (const expected of ['2.68 GiB', '31.9 MiB', '86×', 'Level 1 — Isolation', 'Level 2 — Transfer', 'Level 3 — Application', 'No framework advocacy']) {
+for (const expected of ['26.6 → 11.4 ms', '15.49 → 0.057 ms', '2.68 GiB → 31.9 MiB', 'Level 1 — Isolation', 'Level 2 — Transfer', 'Level 3 — Application', 'No framework advocacy']) {
   check(index.includes(expected), `index must include ${expected}`);
 }
 check(!index.includes('0.09–0.18 µs'), 'index must not publish preliminary rendering numbers');
+check(!index.includes('Compiler provisioning — intermediate state vs executable'), 'index must keep the large compiler comparison on its research page');
 
 const compiler = read('docs/research/compiler-provisioning-tax.html');
-for (const expected of ['148.8 s', '2.68 GiB', '31.9 MiB', 'local admission feasibility only', 'supply-chain-safe distribution design']) {
+for (const expected of ['148.8 s', '2.68 GiB', '31.9 MiB', '86×', 'local admission feasibility only', 'supply-chain-safe distribution design']) {
   check(compiler.includes(expected), `compiler page must include ${expected}`);
 }
 
@@ -64,7 +66,7 @@ function sourceExistsForHtmlLink(baseFile, href) {
   return false;
 }
 
-for (const path of required.filter((entry) => entry.endsWith('.html'))) {
+for (const path of required.filter((entry) => entry.endsWith('.html') && !entry.startsWith('docs/_layouts/'))) {
   const html = read(path);
   for (const match of html.matchAll(/href="([^"]+)"/g)) {
     check(sourceExistsForHtmlLink(path, match[1]), `${path} has broken local link ${match[1]}`);

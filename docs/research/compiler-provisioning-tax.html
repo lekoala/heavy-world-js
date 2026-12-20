@@ -11,9 +11,14 @@
 <main>
 <section class="research-hero">
 <div class="topbar">
-  <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
-  <nav aria-label="Public research navigation"><a href="../methodology.html">Research</a><a href="../findings.html">Findings</a><a href="https://github.com/lekoala/heavy-world-js">GitHub</a></nav>
-</div>
+    <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      <a href="../overview.html">Overview</a>
+      <a href="../methodology.html">Methodology</a>
+      <a href="../findings.html">Findings</a>
+      <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
+    </nav>
+  </div>
 <span class="status measured">Level 1 · Probe</span>
 <h1>Compiler Provisioning Tax</h1>
 <p>What does it cost to manufacture the transformer before it can generate application validators?</p>
@@ -47,6 +52,22 @@
 <div class="evidence"><strong>31.9 MiB</strong><span>reusable transformer executable, logical bytes</span></div>
 </div>
 <p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+<section>
+<h2>Intermediate state vs executable</h2>
+<div class="big-visual">
+<p class="muted">Single cold observation, in logical bytes.</p>
+<div class="compare">
+  <div>Intermediate Go cache<strong>2.68 GiB</strong></div>
+  <div>Transformer executable<strong>31.9 MiB</strong></div>
+</div>
+<div class="sizebar" role="img" aria-label="The intermediate cache is about 86 times larger than the executable"><div class="executable"></div></div>
+<div class="legend"><span><i class="cache"></i>Intermediate cache</span><span><i class="exe"></i>Executable</span></div>
+<div class="ratio">86×</div>
+<p>The intermediate cache represents about 86 times the size of the produced executable.</p>
+<p class="muted">A size comparison, not a measure of recoverable disk space and not a conclusion about Typia's runtime performance.</p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/compiler-provisioning-tax/README.md">Inspect the experiment report ↗</a></p>
+</div>
 </section>
 
 <section>
