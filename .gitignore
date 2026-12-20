@@ -28,3 +28,4 @@ benchmarks/results/ci-aot-oriented-factorial-build.json
 artifacts-dle/
 benchmarks/results/ci-development-loop-economics.json
 benchmarks/results/ci-development-loop-economics-build.json
+benchmarks/results/ci-validation-scaling-economics.json

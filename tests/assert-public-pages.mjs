@@ -99,7 +99,7 @@ for (const expected of ['A case study of evolving the same CSS analyzer in TypeS
 }
 
 const dependency = read('docs/research/dependency-economics.html');
-for (const expected of ['A case study of framework composition, marginal dependency adoption and controlled application evolution in the same order-management workload', 'Controlled evidence · Decision workload', 'Valibot', 'TypeBox', 'itty-router', 'Kita HTML', 'Drizzle ORM', 'D2 marginal dependency evidence', 'D3 evolution economics evidence', 'Interleaved boundary mechanism diagnostic', 'in-process microbenchmarks', 'mixed JSON/form semantics', 'separate sequential probe executions', 'transactional status history', 'store-owned', 'make bench-decision-workload']) {
+for (const expected of ['A case study of framework composition, marginal dependency adoption, controlled application evolution and validation scaling thresholds', 'Controlled evidence · Decision workload', 'Valibot', 'TypeBox', 'itty-router', 'Kita HTML', 'Drizzle ORM', 'D2 marginal dependency evidence', 'D3 evolution economics evidence', 'Interleaved boundary mechanism diagnostic', 'in-process microbenchmarks', 'mixed JSON/form semantics', 'separate sequential probe executions', 'transactional status history', 'store-owned', 'make bench-decision-workload', 'D4 validation scaling evidence', 'row-count precedence', 'manual / TypeBox / Valibot']) {
   check(dependency.includes(expected), `dependency economics page must include ${expected}`);
 }
 
