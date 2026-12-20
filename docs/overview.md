@@ -22,7 +22,7 @@ The laboratory studies what happens when JavaScript work moves between provision
 | [Runtime Shift Transfer](research/runtime-shift-transfer.html) | Does the effect survive framework boundaries? | Level 2 transfer |
 | [Type & Validation Economics](research/type-validation-economics.html) | What do runtime validation guarantees cost? | Level 1 measured |
 | [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) | What does toolchain manufacturing cost? | Level 1 probe |
-| [Rendering Economics](research/rendering-economics.html) | Where should representation work happen? | Research in progress |
+| [Rendering Economics](research/rendering-economics.html) | Where should representation work happen? | Level 1 feasibility |
 
 ## Relationship to Heavy World Experiment
 

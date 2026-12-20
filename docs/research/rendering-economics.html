@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rendering Economics — Heavy World JS</title>
-<meta name="description" content="Where should representation work happen?">
+<meta name="description" content="Where should representation work happen: composition, escaping, materialization or streaming?">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
@@ -19,27 +19,66 @@
       <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
     </nav>
   </div>
-<span class="status active">Research in progress</span>
+<span class="status measured">Level 1 · Feasibility</span>
 <h1>Rendering Economics</h1>
 <p>Where should representation work happen: composition, escaping, materialization or streaming?</p>
 </section>
+
 <section>
 <h2>Research question</h2>
-<p>The rendering probe is being prepared as a separate branch. Its purpose is to isolate template composition, escaping guarantees, materialization strategy and streaming lifecycle before any rendering API is designed.</p>
+<p>Where should representation work happen: composition, escaping, materialization or streaming?</p>
 </section>
+
 <section>
-<h2>Publication rule</h2>
-<p>No rendering result is published here yet. Heavy World separates scaffolding and active measurements from verified conclusions, so this page intentionally acts as a research placeholder rather than reusing preliminary numbers as evidence.</p>
+<h2>Hypothesis</h2>
+<p>Composition shape, escaping guarantees, materialization strategy and streaming lifecycle have separable costs; streaming is expected to trade lifecycle and first-chunk availability rather than universally improve throughput.</p>
 </section>
+
 <section>
-<h2>Planned controls</h2>
-<ul>
-<li>Byte-identical canonical HTML for semantically equivalent strategies.</li>
-<li>Plain versus replacement-heavy input to expose input-shaped escaping cost.</li>
-<li>A deliberately insecure trusted control to distinguish performance from guarantee strength.</li>
-<li>Full-generation cost separated from producer-side first-byte availability.</li>
-</ul>
-<p><a href="../index.html">All research pages</a></p>
+<h2>Experimental design</h2>
+<p>Compare byte-identical escaped rendering strategies under Node.js and Bun across plain and replacement-heavy ASCII-only documents, with a deliberately insecure trusted control and batched producer-side first-byte measurements.</p>
+</section>
+
+<section>
+<h2>Correctness contract</h2>
+<p>Escaped strategies must produce byte-identical canonical HTML for the same workload; the trusted control is allowed to diverge precisely because it omits the escaping guarantee and exposes raw script-shaped input.</p>
+</section>
+
+<section>
+<h2>Evidence</h2>
+<div class="evidence-grid">
+<div class="evidence"><strong>1.94–2.04×</strong><span>plain escaped array cost vs insecure trusted control</span></div>
+<div class="evidence"><strong>10.57–10.83×</strong><span>escape-heavy array cost vs smaller insecure control</span></div>
+<div class="evidence"><strong>0.09–0.17 µs</strong><span>producer-side first chunk availability across runtimes/workloads</span></div>
+</div>
+<p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+
+
+<section>
+<h2>Findings</h2>
+<ul><li>Escaping cost is strongly input-shaped and can dominate composition shape in replacement-heavy input.</li><li>Incremental concatenation is not a naive baseline that arrays always beat; it is the fastest escaped materialized plain-input strategy in both measured runtimes.</li><li>Full generator streaming is approximately throughput parity, while first-chunk availability is materially lower because only the first chunk must be produced.</li><li>Runtime transfer is behavioral rather than ranking-preserving; allocation and GC tails remain visible.</li></ul>
+</section>
+
+<section>
+<h2>Validity perimeter</h2>
+<ul><li>Artificial ASCII-only 80-item documents consumed in memory under Node.js v24.11.1 and Bun 1.5.0.</li><li>No socket, HTTP server, backpressure, write batching, UTF-8 output encoding, framework renderer or real application template graph.</li><li>One tagged-template implementation is measured as a composition fixture, not as a proposed rendering API.</li></ul>
+</section>
+
+<section>
+<h2>Counterexamples and negative controls</h2>
+<ul><li>The trusted control is smaller and insecure in replacement-heavy input, so its speed cannot be compared as semantically equivalent rendering.</li><li>Producer-side first-byte evidence is not HTTP time-to-first-byte, streaming throughput, memory superiority or framework transfer evidence.</li><li>Some distributions are bimodal or tail-sensitive, so medians must not be read as universal strategy rankings.</li></ul>
+</section>
+
+<section>
+<h2>Reproduction</h2>
+<p><code>make bench-rendering</code></p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/rendering-economics/README.md">Experiment report ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/rendering-economics.json">Raw artifact ↗</a> · <a href="../index.html">All research pages</a></p>
+</section>
+
+<section>
+<h2>Next questions</h2>
+<ul><li>Measure socket/write batching and backpressure separately before claiming HTTP time-to-first-byte transfer.</li><li>Test representative framework rendering only if this fundamental lifecycle effect justifies that transfer target.</li></ul>
 </section>
 </main>
 </body>

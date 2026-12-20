@@ -8,7 +8,7 @@ This index is intentionally short. It links only consolidated public results and
 | Does that startup movement survive framework boundaries? | Yes for the small equivalent native Bun, Hono and Elysia contract, without establishing a universal warm winner. | [Runtime Shift Transfer](research/runtime-shift-transfer.html) |
 | Are TypeScript annotations runtime guarantees? | No. The unsafe TypeScript control accepts invalid runtime shapes; validation libraries also differ in object identity and mutation behavior even when verdicts are close. | [Type & Validation Economics](research/type-validation-economics.html) |
 | Is the Typia multi-gibibyte cache the validator artifact? | No. In the pinned environment it is mostly intermediate Go construction cache; the reusable transformer executable is much smaller and can be admitted from a correctly keyed cache locally. | [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) |
-| Is Rendering Economics established? | No. It is active research and intentionally has no published performance conclusion yet. | [Rendering Economics](research/rendering-economics.html) |
+| Does streaming universally improve rendering throughput? | No. In the isolated in-memory workload it is approximately throughput parity; its distinct evidence is much earlier producer-side first-chunk availability, not HTTP time-to-first-byte. | [Rendering Economics](research/rendering-economics.html) |
 
 ## Reading rule
 

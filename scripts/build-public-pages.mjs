@@ -56,6 +56,7 @@ const transfer = readJson('benchmarks/results/transfer-probe.json');
 const t1 = readJson('benchmarks/results/type-validation-t1.json');
 const lifecycle = readJson('benchmarks/results/type-validation-lifecycle.json');
 const provisioning = readJson('benchmarks/results/compiler-provisioning-tax.json');
+const rendering = readJson('benchmarks/results/rendering-economics.json');
 
 const aotCold = aot.httpCold.summary;
 const transferCold = transfer.httpCold.summary;
@@ -69,6 +70,24 @@ const cold = provisioning.scenarios.trulyColdInstall;
 const goBuildBytes = cold.ttscCache.goBuild.bytes;
 const pluginBytes = cold.ttscCache.plugins.bytes;
 const cacheRatio = goBuildBytes / pluginBytes;
+
+function renderingStrategy(runtime, key) {
+  return rendering.runtimes[runtime].strategies[key];
+}
+
+function renderingRatio(runtime, workload) {
+  return renderingStrategy(runtime, `${workload}/array-flat-escaped`).medianMsPerDocument
+    / renderingStrategy(runtime, `${workload}/array-flat-trusted-control`).medianMsPerDocument;
+}
+
+const renderingRuntimes = Object.keys(rendering.runtimes);
+const plainEscapingRatios = renderingRuntimes.map((runtime) => renderingRatio(runtime, 'plain'));
+const heavyEscapingRatios = renderingRuntimes.map((runtime) => renderingRatio(runtime, 'escape-heavy'));
+const streamFirstByteMicroseconds = renderingRuntimes.flatMap((runtime) => [
+  renderingStrategy(runtime, 'plain/generator-stream-escaped').firstByte.microsecondsPerDocument,
+  renderingStrategy(runtime, 'escape-heavy/generator-stream-escaped').firstByte.microsecondsPerDocument,
+]);
+const nodePlainStream = renderingStrategy('node', 'plain/generator-stream-escaped');
 
 const repository = 'https://github.com/lekoala/heavy-world-js';
 const phpLaboratory = 'https://lekoala.github.io/heavy-world-experiment/';
@@ -126,6 +145,7 @@ const experimentLinks = {
   transfer: `${repository}/blob/main/experiments/runtime-shift-transfer/README.md`,
   validation: `${repository}/blob/main/experiments/type-validation-economics/README.md`,
   provisioning: `${repository}/blob/main/experiments/compiler-provisioning-tax/README.md`,
+  rendering: `${repository}/blob/main/experiments/rendering-economics/README.md`,
 };
 
 const indexBody = `<section class="hero">
@@ -137,7 +157,7 @@ const indexBody = `<section class="hero">
   <div class="hero-metrics">
     <div class="hero-metric"><strong>${aotCold['bun-jit-bundle'].firstResponseMs.median.toFixed(1)} → ${aotCold['bun-aot'].firstResponseMs.median.toFixed(1)} ms</strong><span>Bun JIT → AOT cold first response</span></div>
     <div class="hero-metric"><strong>${median(arkRuntimeFirst).toFixed(2)} → ${median(arkPrecompiledAotFirst).toFixed(3)} ms</strong><span>ArkType first validation: runtime bundle → precompiled AOT</span></div>
-    <div class="hero-metric"><strong>${gib(goBuildBytes).toFixed(2)} GiB → ${mib(pluginBytes).toFixed(1)} MiB</strong><span>Compiler construction cache → executable</span></div>
+    <div class="hero-metric"><strong>${(nodePlainStream.medianMsPerDocument * 1000).toFixed(2)} → ${nodePlainStream.firstByte.microsecondsPerDocument.toFixed(2)} µs</strong><span>Generator full document → first chunk availability</span></div>
   </div>
   <p class="hero-note">Examples of moved work · Local measurements · Read each validity perimeter</p>
 </div>
@@ -163,7 +183,7 @@ ${researchCard('01', 'AOT Runtime Shift', 'Where does execution work move when B
 ${researchCard('02', 'Runtime Shift Transfer', 'Does the startup effect survive equivalent native Bun, Hono and Elysia applications?', 'Level 2 · Transfer', 'transfer', 'research/runtime-shift-transfer.html')}
 ${researchCard('03', 'Type & Validation Economics', 'What do runtime guarantees cost across their validation lifecycle?', 'Level 1 · Measured', 'measured', 'research/type-validation-economics.html')}
 ${researchCard('04', 'Compiler Provisioning Tax', 'What does it cost to manufacture the toolchain before it can produce application artifacts?', 'Level 1 · Probe', 'measured', 'research/compiler-provisioning-tax.html')}
-${researchCard('05', 'Rendering Economics', 'Where should representation work happen: composition, escaping, materialization or streaming?', 'Research in progress', 'active', 'research/rendering-economics.html')}
+${researchCard('05', 'Rendering Economics', 'Where should representation work happen: composition, escaping, materialization or streaming?', 'Level 1 · Feasibility', 'measured', 'research/rendering-economics.html')}
 </div>
 </section>
 
@@ -472,30 +492,43 @@ files.set('docs/research/compiler-provisioning-tax.html', researchPage({
   ],
 }));
 
-files.set('docs/research/rendering-economics.html', pageShell('Rendering Economics — Heavy World JS', 'Where should representation work happen?', `<section class="research-hero">
-${docsTopbar('../index.html', '../')}
-<span class="status active">Research in progress</span>
-<h1>Rendering Economics</h1>
-<p>Where should representation work happen: composition, escaping, materialization or streaming?</p>
-</section>
-<section>
-<h2>Research question</h2>
-<p>The rendering probe is being prepared as a separate branch. Its purpose is to isolate template composition, escaping guarantees, materialization strategy and streaming lifecycle before any rendering API is designed.</p>
-</section>
-<section>
-<h2>Publication rule</h2>
-<p>No rendering result is published here yet. Heavy World separates scaffolding and active measurements from verified conclusions, so this page intentionally acts as a research placeholder rather than reusing preliminary numbers as evidence.</p>
-</section>
-<section>
-<h2>Planned controls</h2>
-<ul>
-<li>Byte-identical canonical HTML for semantically equivalent strategies.</li>
-<li>Plain versus replacement-heavy input to expose input-shaped escaping cost.</li>
-<li>A deliberately insecure trusted control to distinguish performance from guarantee strength.</li>
-<li>Full-generation cost separated from producer-side first-byte availability.</li>
-</ul>
-<p><a href="../index.html">All research pages</a></p>
-</section>`, '..'));
+files.set('docs/research/rendering-economics.html', researchPage({
+  title: 'Rendering Economics',
+  hypothesis: 'Composition shape, escaping guarantees, materialization strategy and streaming lifecycle have separable costs; streaming is expected to trade lifecycle and first-chunk availability rather than universally improve throughput.',
+  design: 'Compare byte-identical escaped rendering strategies under Node.js and Bun across plain and replacement-heavy ASCII-only documents, with a deliberately insecure trusted control and batched producer-side first-byte measurements.',
+  correctness: 'Escaped strategies must produce byte-identical canonical HTML for the same workload; the trusted control is allowed to diverge precisely because it omits the escaping guarantee and exposes raw script-shaped input.',
+  question: 'Where should representation work happen: composition, escaping, materialization or streaming?',
+  status: 'Level 1 · Feasibility',
+  statusClass: 'measured',
+  evidence: [
+    { value: `${Math.min(...plainEscapingRatios).toFixed(2)}–${Math.max(...plainEscapingRatios).toFixed(2)}×`, label: 'plain escaped array cost vs insecure trusted control' },
+    { value: `${Math.min(...heavyEscapingRatios).toFixed(2)}–${Math.max(...heavyEscapingRatios).toFixed(2)}×`, label: 'escape-heavy array cost vs smaller insecure control' },
+    { value: `${Math.min(...streamFirstByteMicroseconds).toFixed(2)}–${Math.max(...streamFirstByteMicroseconds).toFixed(2)} µs`, label: 'producer-side first chunk availability across runtimes/workloads' },
+  ],
+  findings: [
+    'Escaping cost is strongly input-shaped and can dominate composition shape in replacement-heavy input.',
+    'Incremental concatenation is not a naive baseline that arrays always beat; it is the fastest escaped materialized plain-input strategy in both measured runtimes.',
+    'Full generator streaming is approximately throughput parity, while first-chunk availability is materially lower because only the first chunk must be produced.',
+    'Runtime transfer is behavioral rather than ranking-preserving; allocation and GC tails remain visible.',
+  ],
+  perimeter: [
+    'Artificial ASCII-only 80-item documents consumed in memory under Node.js v24.11.1 and Bun 1.5.0.',
+    'No socket, HTTP server, backpressure, write batching, UTF-8 output encoding, framework renderer or real application template graph.',
+    'One tagged-template implementation is measured as a composition fixture, not as a proposed rendering API.',
+  ],
+  counterexamples: [
+    'The trusted control is smaller and insecure in replacement-heavy input, so its speed cannot be compared as semantically equivalent rendering.',
+    'Producer-side first-byte evidence is not HTTP time-to-first-byte, streaming throughput, memory superiority or framework transfer evidence.',
+    'Some distributions are bimodal or tail-sensitive, so medians must not be read as universal strategy rankings.',
+  ],
+  report: experimentLinks.rendering,
+  artifact: `${repository}/blob/main/benchmarks/results/rendering-economics.json`,
+  reproduction: 'make bench-rendering',
+  next: [
+    'Measure socket/write batching and backpressure separately before claiming HTTP time-to-first-byte transfer.',
+    'Test representative framework rendering only if this fundamental lifecycle effect justifies that transfer target.',
+  ],
+}));
 
 const failures = [];
 for (const [path, content] of files) {

@@ -34,11 +34,12 @@ for (const path of required) {
 }
 
 const index = read('docs/index.html');
-for (const expected of ['26.6 → 11.4 ms', '15.49 → 0.057 ms', '2.68 GiB → 31.9 MiB', 'Level 1 — Isolation', 'Level 2 — Transfer', 'Level 3 — Application', 'No framework advocacy']) {
+for (const expected of ['26.6 → 11.4 ms', '15.49 → 0.057 ms', '42.48 → 0.14 µs', 'Level 1 — Isolation', 'Level 2 — Transfer', 'Level 3 — Application', 'No framework advocacy']) {
   check(index.includes(expected), `index must include ${expected}`);
 }
 check(!index.includes('0.09–0.18 µs'), 'index must not publish preliminary rendering numbers');
 check(!index.includes('Compiler provisioning — intermediate state vs executable'), 'index must keep the large compiler comparison on its research page');
+check(!index.includes('2.68 GiB → 31.9 MiB'), 'index must not make compiler provisioning the hero evidence');
 
 const compiler = read('docs/research/compiler-provisioning-tax.html');
 for (const expected of ['148.8 s', '2.68 GiB', '31.9 MiB', '86×', 'local admission feasibility only', 'supply-chain-safe distribution design']) {
@@ -46,7 +47,9 @@ for (const expected of ['148.8 s', '2.68 GiB', '31.9 MiB', '86×', 'local admiss
 }
 
 const rendering = read('docs/research/rendering-economics.html');
-check(rendering.includes('No rendering result is published here yet'), 'rendering page must remain a placeholder until evidence is merged');
+for (const expected of ['Level 1 · Feasibility', '10.57–10.83×', '0.09–0.17 µs', 'not HTTP time-to-first-byte', 'make bench-rendering']) {
+  check(rendering.includes(expected), `rendering page must include ${expected}`);
+}
 
 function sourceExistsForHtmlLink(baseFile, href) {
   if (href.startsWith('http') || href.startsWith('#') || href.startsWith('mailto:')) {
