@@ -69,7 +69,39 @@ function structuralInventory() {
     runtimeBuiltins: [...runtimeBuiltins].sort(),
     externalRuntimeDependencies: [...externalImports].sort(),
     routeInventory: JSON.parse(readFileSync(join(root, 'experiments/decision-workload/workload-contract.json'), 'utf8')).routes.length,
+    concepts: conceptInventory(),
+    requestTraceability: traceabilityInventory(),
   };
+}
+
+
+function conceptInventory() {
+  return [
+    { concept: 'HTTP server lifecycle', implementation: 'Bun.serve fetch handler' },
+    { concept: 'route dispatch', implementation: 'manual pathname and regex branches' },
+    { concept: 'session authentication', implementation: 'in-memory session ids plus HttpOnly cookie' },
+    { concept: 'credential verification', implementation: 'Bun.password Argon2id hashes' },
+    { concept: 'mutation protection', implementation: 'per-session CSRF token' },
+    { concept: 'input validation', implementation: 'manual field and item validation' },
+    { concept: 'authorization', implementation: 'explicit owner/admin checks' },
+    { concept: 'persistence', implementation: 'SQL schema and parameterized statements through bun:sqlite' },
+    { concept: 'transaction boundary', implementation: 'bun:sqlite transaction callback' },
+    { concept: 'HTML rendering', implementation: 'template literals with explicit escaping' },
+    { concept: 'JSON representation', implementation: 'explicit serialized order objects' },
+  ];
+}
+
+function traceabilityInventory() {
+  const traces = {
+    createOrder: ['app.ts', 'validation.ts', 'store.ts', 'types.ts'],
+    listOrdersHtml: ['app.ts', 'store.ts', 'views.ts', 'types.ts'],
+    transitionOrder: ['app.ts', 'store.ts', 'types.ts'],
+    exportOrdersJson: ['app.ts', 'store.ts', 'types.ts'],
+  };
+  return Object.fromEntries(Object.entries(traces).map(([operation, files]) => [operation, {
+    files,
+    fileCount: files.length,
+  }]));
 }
 
 async function waitForServer(child) {

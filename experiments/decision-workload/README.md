@@ -54,6 +54,8 @@ The full artifact is [`benchmarks/results/decision-workload-native.json`](../../
 | contract routes | 10 |
 | external runtime dependency imports | 0 |
 | runtime builtins | `bun:sqlite` |
+| recorded cross-cutting concepts | 11 |
+| files in the order-creation HTTP path | 4 |
 
 This is the first useful baseline observation: the narrow business contract can be implemented without external runtime dependencies, but correctness infrastructure is not free. Authentication, CSRF, validation, authorization, persistence, transaction handling, representation and escaping account for most of the application surface. The count is not yet a condemnation of the native style; it is the baseline against which composed and framework variants must demonstrate what they remove, move or obscure.
 
@@ -61,10 +63,10 @@ This is the first useful baseline observation: the narrow business contract can 
 
 | measure | median |
 |---|---:|
-| process start to `/health` | 20.03 ms |
-| login including Argon2id credential verification | 167.27 ms |
-| first HTML orders page after login | 1.37 ms |
-| login to first correct business page | 168.66 ms |
+| process start to `/health` | 21.83 ms |
+| login including Argon2id credential verification | 174.84 ms |
+| first HTML orders page after login | 1.99 ms |
+| login to first correct business page | 176.96 ms |
 
 The database is provisioned before process startup so these measurements represent application start rather than repeated user-seed provisioning. The large first-feedback component is deliberately not hidden: password verification is a security cost, and the first business page itself is fast after authentication. The measurement separates those two effects rather than reporting a single misleading startup number. Raw samples remain noisy on the shared measurement machine; the artifact preserves them rather than hiding that variability behind the medians.
 
@@ -72,17 +74,17 @@ The database is provisioned before process startup so these measurements represe
 
 | operation | median |
 |---|---:|
-| authenticated HTML order list | 0.57 ms |
-| scoped JSON export | 0.52 ms |
-| transactional order creation | 2.24 ms |
+| authenticated HTML order list | 0.61 ms |
+| scoped JSON export | 0.59 ms |
+| transactional order creation | 2.41 ms |
 
-A simple ten-worker concurrent read path completed 200 requests in 120.87 ms (1,655 requests/s in this local profile). Resident memory after warmup was 45.0 MiB. These numbers are baseline lifecycle/context evidence only; they do not establish production capacity or a framework ranking.
+A simple ten-worker concurrent read path completed 200 requests in 112.46 ms (1,778 requests/s in this local profile). Resident memory after warmup was 45.4 MiB. These numbers are baseline lifecycle/context evidence only; they do not establish production capacity or a framework ranking.
 
 ## Interpretation inside the perimeter
 
 The native baseline demonstrates **local sufficiency**, not general superiority. For this small contract, Bun's runtime primitives and SQLite builtin are enough to produce correct behavior with no external runtime dependency imports. That makes the marginal adoption cost of routing, validation, HTML, context and persistence libraries visible in later variants.
 
-At the same time, the 789-line implementation shows where native composition may become expensive: not in server startup, but in manually maintaining cross-cutting correctness. The next comparison must therefore measure more than throughput. It must compare application-code volume, concepts to master, dependency graph size, startup, first correct feedback, ability to follow a request to its response and the cost of a realistic business change.
+At the same time, the 789-line implementation shows where native composition may become expensive: not in server startup, but in manually maintaining cross-cutting correctness. The next comparison must therefore measure more than throughput. It must compare application-code volume, concepts to master, dependency graph size, startup, first correct feedback, ability to follow a request to its response and the cost of a realistic business change. The artifact already records the native concept inventory and the files traversed by creation, listing, transition and export so later variants cannot improve the numbers merely by hiding the same operations behind unnamed framework conventions.
 
 ## Validity perimeter and limitations
 

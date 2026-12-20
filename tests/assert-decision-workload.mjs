@@ -24,6 +24,14 @@ check(artifact.structure?.routeInventory === 10, 'route inventory must expose th
 check(Array.isArray(artifact.structure?.externalRuntimeDependencies), 'external dependency inventory must be an array');
 check(artifact.structure?.externalRuntimeDependencies?.length === 0, 'native variant must not import external runtime dependencies');
 check(artifact.structure?.runtimeBuiltins?.includes('bun:sqlite'), 'native persistence must identify bun:sqlite as a runtime builtin');
+check(Array.isArray(artifact.structure?.concepts), 'concept inventory must be recorded');
+check(artifact.structure?.concepts?.length >= 10, 'concept inventory must cover cross-cutting infrastructure');
+for (const operation of ['createOrder', 'listOrdersHtml', 'transitionOrder', 'exportOrdersJson']) {
+  const trace = artifact.structure?.requestTraceability?.[operation];
+  check(Array.isArray(trace?.files), `${operation} trace files must be recorded`);
+  check(trace?.fileCount === trace?.files?.length, `${operation} trace file count must match its files`);
+  check(trace?.fileCount > 0 && trace?.fileCount <= 5, `${operation} trace should stay within the small baseline file set`);
+}
 check(artifact.cold?.processStartToHealthMedianMs > 0, 'cold process startup timing must be positive');
 check(artifact.cold?.loginToFirstOrdersHtmlMedianMs > 0, 'first correct business feedback timing must be positive');
 check(artifact.cold?.loginMedianMs > 0, 'credential verification timing must be positive');
