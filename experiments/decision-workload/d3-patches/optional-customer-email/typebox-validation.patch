@@ -34,7 +34,7 @@ index d314690..4b58f2d 100644
        <p class="muted">One item per line: sku, quantity, unit price in cents.</p>
        <button type="submit">Create draft order</button>
 diff --git a/src/decision-workload/typebox-validation/validation.ts b/src/decision-workload/typebox-validation/validation.ts
-index 85e43e9..cb89072 100644
+index 85e43e9..069382a 100644
 --- a/src/decision-workload/typebox-validation/validation.ts
 +++ b/src/decision-workload/typebox-validation/validation.ts
 @@ -23,7 +23,7 @@ const orderItemSchema = Type.Object({
@@ -68,3 +68,12 @@ index 85e43e9..cb89072 100644
  }
  
  export function orderInputFromForm(form: FormData): unknown {
+@@ -84,7 +84,7 @@ export function orderInputFromForm(form: FormData): unknown {
+   return {
+     reference: form.get('reference'),
+     customerName: form.get('customerName'),
+-    customerEmail: form.get('customerEmail'),
++    customerEmail: form.get('customerEmail') ?? '',
+     items: parseRawItemsText(typeof itemsTextValue === 'string' ? itemsTextValue : ''),
+   };
+ }

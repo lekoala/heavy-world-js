@@ -221,6 +221,14 @@ async function optionalCustomerEmailScenario(agent) {
   });
   assert.equal(validForm.status, 303);
 
+  const validFormWithoutEmail = await agent.postForm('/orders', {
+    reference: 'ORD-040010',
+    customerName: 'Ada Lovelace',
+    itemsText: 'SKU-000001, 1, 100',
+    csrf: agent.csrf,
+  });
+  assert.equal(validFormWithoutEmail.status, 303);
+
   const invalidForm = await agent.postForm('/orders', {
     reference: 'ORD-040005',
     customerName: 'Ada Lovelace',

@@ -1,5 +1,5 @@
 diff --git a/src/decision-workload/hono/validation.ts b/src/decision-workload/hono/validation.ts
-index 6058438..0ee3b33 100644
+index 6058438..509b0e7 100644
 --- a/src/decision-workload/hono/validation.ts
 +++ b/src/decision-workload/hono/validation.ts
 @@ -46,7 +46,11 @@ const itemSchema = v.object({
@@ -15,6 +15,15 @@ index 6058438..0ee3b33 100644
    items: v.pipe(v.array(itemSchema), v.minLength(1, validationMessages.items), v.maxLength(5, validationMessages.items)),
  });
  
+@@ -79,7 +83,7 @@ export function orderInputFromForm(form: FormData): unknown {
+   return {
+     reference: form.get('reference'),
+     customerName: form.get('customerName'),
+-    customerEmail: form.get('customerEmail'),
++    customerEmail: form.get('customerEmail') ?? '',
+     items: parseRawItemsText(itemsText),
+   };
+ }
 diff --git a/src/decision-workload/shared/order-candidate.ts b/src/decision-workload/shared/order-candidate.ts
 index 8df25f6..740bdb6 100644
 --- a/src/decision-workload/shared/order-candidate.ts
