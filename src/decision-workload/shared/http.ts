@@ -1,4 +1,4 @@
-import { StoreError } from './store';
+import type { StoreError } from './store-error';
 
 export function html(body: string, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(body, {

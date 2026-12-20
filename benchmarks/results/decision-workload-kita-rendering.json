@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 3,
+  "artifact": "decision-workload-kita-rendering",
+  "generatedAt": "2026-12-20T15:48:23.357Z",
+  "profile": "full",
+  "runtime": {
+    "bunVersion": "1.5.0",
+    "nodeVersion": "v24.11.1",
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpus": 8
+  },
+  "variant": {
+    "key": "kita-rendering",
+    "description": "Bun.serve with only template-literal rendering replaced by Kita HTML TSX components; routing, validation, persistence and business rules remain the native baseline choices"
+  },
+  "structure": {
+    "inventoryMode": "static application-owned source inventory closed over local relative imports; concept and request-trace inventories are declarative variant metadata, not automatic framework tracing",
+    "implementationFiles": 11,
+    "implementationFileList": [
+      "src/decision-workload/kita-rendering/app.ts",
+      "src/decision-workload/kita-rendering/server.ts",
+      "src/decision-workload/kita-rendering/validation.ts",
+      "src/decision-workload/kita-rendering/views.tsx",
+      "src/decision-workload/shared/auth.ts",
+      "src/decision-workload/shared/http.ts",
+      "src/decision-workload/shared/order-candidate.ts",
+      "src/decision-workload/shared/order-form.ts",
+      "src/decision-workload/shared/store-error.ts",
+      "src/decision-workload/shared/store.ts",
+      "src/decision-workload/shared/types.ts"
+    ],
+    "totalLines": 873,
+    "codeLines": 801,
+    "composition": {
+      "sharedFiles": 7,
+      "sharedTotalLines": 434,
+      "sharedCodeLines": 391,
+      "variantFiles": 4,
+      "variantTotalLines": 439,
+      "variantCodeLines": 410,
+      "measurementNote": "shared lines are common application-owned infrastructure reused by the variant; variant lines are files physically present in the variant directory, including unchanged control copies in D2, so boundary ownership—not raw marginal variant totals—is the measure of isolated dependency cost"
+    },
+    "codeOwnership": {
+      "applicationOwnedFiles": 11,
+      "applicationOwnedTotalLines": 873,
+      "applicationOwnedCodeLines": 801,
+      "dependencyOwnedRuntimeImportCount": 1,
+      "dependencyOwnedCodeLines": null,
+      "measurementNote": "application-owned line counts do not include code moved into dependencies; zero is meaningful only when there are no external runtime imports, while null means not yet measured"
+    },
+    "internalImportCount": 9,
+    "runtimeBuiltins": [
+      "bun:sqlite"
+    ],
+    "externalRuntimeDependencies": [
+      "@kitajs/html"
+    ],
+    "externalTypeDependencies": [],
+    "dependencyFootprint": {
+      "directPackages": [
+        "@kitajs/html"
+      ],
+      "transitivePackageCount": 1,
+      "packageCount": 2,
+      "missingPackages": [],
+      "packages": {
+        "@kitajs/html": {
+          "version": "5.0.1",
+          "files": 60,
+          "logicalBytes": 302383
+        },
+        "csstype": {
+          "version": "3.2.4",
+          "files": 5,
+          "logicalBytes": 1346277
+        }
+      },
+      "totalFiles": 65,
+      "totalLogicalBytes": 1648660,
+      "measurementNote": "production dependency closure inferred from declared package dependencies and installed package footprint; peer and optional capabilities are outside this closure, while declared dependencies are included even when their payload is primarily type artifacts; the footprint includes metadata, documentation and type artifacts, so it is not a dependency-owned application-code line count"
+    },
+    "boundaryOwnership": {
+      "measurementNote": "declarative semantic ownership by dependency boundary; support files are common application infrastructure and entrypoint code not being substituted in D2, while D1 framework variants keep the same baseline rendering/persistence files",
+      "missingFiles": [],
+      "boundaries": {
+        "composition": {
+          "files": [
+            "src/decision-workload/kita-rendering/app.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 170,
+          "codeLines": 162
+        },
+        "validation": {
+          "files": [
+            "src/decision-workload/kita-rendering/validation.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 83,
+          "codeLines": 76
+        },
+        "rendering": {
+          "files": [
+            "src/decision-workload/kita-rendering/views.tsx"
+          ],
+          "fileCount": 1,
+          "totalLines": 165,
+          "codeLines": 155
+        },
+        "persistence": {
+          "files": [
+            "src/decision-workload/shared/store.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 245,
+          "codeLines": 225
+        },
+        "support": {
+          "files": [
+            "src/decision-workload/kita-rendering/server.ts",
+            "src/decision-workload/shared/auth.ts",
+            "src/decision-workload/shared/http.ts",
+            "src/decision-workload/shared/order-candidate.ts",
+            "src/decision-workload/shared/order-form.ts",
+            "src/decision-workload/shared/store-error.ts",
+            "src/decision-workload/shared/types.ts"
+          ],
+          "fileCount": 7,
+          "totalLines": 210,
+          "codeLines": 183
+        }
+      }
+    },
+    "routeInventory": 10,
+    "concepts": {
+      "inventoryMode": "declarative variant metadata; not automatic framework tracing",
+      "explicit": [
+        {
+          "concept": "HTTP server lifecycle",
+          "implementation": "Bun.serve fetch handler"
+        },
+        {
+          "concept": "session authentication",
+          "implementation": "shared in-memory session ids plus HttpOnly cookie"
+        },
+        {
+          "concept": "credential verification",
+          "implementation": "Bun.password Argon2id hashes"
+        },
+        {
+          "concept": "mutation protection",
+          "implementation": "per-session CSRF token"
+        },
+        {
+          "concept": "authorization",
+          "implementation": "explicit owner/admin checks"
+        },
+        {
+          "concept": "persistence",
+          "implementation": "shared SQL schema and parameterized statements through bun:sqlite"
+        },
+        {
+          "concept": "transaction boundary",
+          "implementation": "shared bun:sqlite transaction callback"
+        },
+        {
+          "concept": "HTML rendering",
+          "implementation": "Kita HTML TSX components with explicit safe leaves, explicit escapeHtml calls for mixed markup/text and a synchronous-rendering assertion"
+        },
+        {
+          "concept": "JSON representation",
+          "implementation": "explicit serialized order objects"
+        },
+        {
+          "concept": "route dispatch",
+          "implementation": "manual pathname and regex branches copied from the native baseline"
+        },
+        {
+          "concept": "input validation",
+          "implementation": "manual field and item validation copied from the native baseline"
+        },
+        {
+          "concept": "rendering type integration",
+          "implementation": "TSX compilation requires react-jsx and @kitajs/html as the JSX import source in tsconfig"
+        }
+      ],
+      "hiddenFramework": [
+        {
+          "concept": "JSX string composition",
+          "implementation": "Kita turns component trees into HTML strings rather than DOM nodes"
+        },
+        {
+          "concept": "contextual escaping discipline",
+          "implementation": "Kita does not escape children by default; safe leaves and explicit escapeHtml calls determine the guarantee"
+        }
+      ],
+      "hiddenFrameworkNote": "the rendering guarantee depends on correct local use of safe and escapeHtml; the repository does not add the separate Kita XSS scanner because that would change the pinned TypeScript toolchain used by earlier probes"
+    },
+    "requestTraceability": {
+      "createOrder": {
+        "files": [
+          "kita-rendering/app.ts",
+          "kita-rendering/validation.ts",
+          "shared/order-candidate.ts",
+          "shared/order-form.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 6
+      },
+      "listOrdersHtml": {
+        "files": [
+          "kita-rendering/app.ts",
+          "shared/store.ts",
+          "kita-rendering/views.tsx",
+          "shared/types.ts"
+        ],
+        "fileCount": 4
+      },
+      "transitionOrder": {
+        "files": [
+          "kita-rendering/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 3
+      },
+      "exportOrdersJson": {
+        "files": [
+          "kita-rendering/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 3
+      }
+    }
+  },
+  "cold": {
+    "iterations": 31,
+    "processStartToHealthMedianMs": 15.371178000001237,
+    "loginMedianMs": 161.14429699999982,
+    "firstOrdersHtmlAfterLoginMedianMs": 2.6735170000001744,
+    "loginToFirstOrdersHtmlMedianMs": 164.17517599999883,
+    "startupSamplesMs": [
+      58.81010199999997,
+      15.302686999999992,
+      14.83536499999991,
+      14.732876000000033,
+      14.853516000000127,
+      25.01609099999996,
+      15.413036999999804,
+      15.476902999999766,
+      21.066576999999597,
+      15.188098999999966,
+      15.127473000000464,
+      14.454430000000684,
+      16.37764799999968,
+      14.92692999999963,
+      20.65276300000005,
+      16.17615300000034,
+      35.1163519999991,
+      15.286347999999634,
+      15.788049000000683,
+      14.374047000001156,
+      15.780275999999503,
+      15.402223000000959,
+      14.413500999999087,
+      14.718125000001237,
+      14.220805999999357,
+      14.854376000001139,
+      21.092114999999467,
+      15.406345999999758,
+      15.697346999999354,
+      15.371178000001237,
+      15.152280999998766
+    ],
+    "loginSamplesMs": [
+      163.08635800000002,
+      161.10709199999997,
+      158.89923,
+      158.22129599999994,
+      161.14429699999982,
+      162.59786299999996,
+      154.86047099999996,
+      166.44774899999993,
+      193.58491799999956,
+      157.80675200000042,
+      171.52445999999964,
+      155.2092620000003,
+      158.69259299999976,
+      164.15011800000048,
+      159.1723260000008,
+      340.6831199999997,
+      213.77238800000123,
+      174.63856999999916,
+      160.2507029999997,
+      160.56763599999977,
+      237.43774199999825,
+      177.4037649999991,
+      159.46760300000096,
+      170.8545099999992,
+      162.67890400000033,
+      160.69317700000101,
+      189.28091200000017,
+      229.41583799999898,
+      158.14616999999998,
+      159.6045120000017,
+      161.14056400000118
+    ],
+    "firstOrdersHtmlAfterLoginSamplesMs": [
+      3.6242770000000064,
+      2.822879999999941,
+      2.975441000000046,
+      5.532766000000265,
+      2.64449599999989,
+      2.6735170000001744,
+      2.7476309999997284,
+      2.5776540000006207,
+      2.6713529999997263,
+      2.4475249999995867,
+      2.718471000000136,
+      2.779642999999851,
+      2.5737060000001293,
+      2.7541149999997288,
+      2.7021230000000287,
+      2.8412719999996625,
+      2.7031580000002577,
+      3.0683090000002267,
+      2.599272999999812,
+      3.6060469999993074,
+      2.7014189999990776,
+      2.3871839999992517,
+      2.5709330000008777,
+      3.4455659999985073,
+      2.5153340000015305,
+      2.6229920000005222,
+      2.499538999998549,
+      2.42806599999858,
+      2.5332259999995586,
+      2.445319999998901,
+      2.529318000000785
+    ],
+    "firstCorrectFeedbackSamplesMs": [
+      166.717356,
+      163.93189900000004,
+      161.87659499999995,
+      163.75593000000003,
+      163.79446700000017,
+      165.2738730000001,
+      157.6101709999998,
+      169.02691399999958,
+      196.2578450000001,
+      160.25616099999934,
+      174.24479299999985,
+      157.99082999999973,
+      161.26789199999985,
+      166.90572599999996,
+      161.87585300000046,
+      343.5260559999988,
+      216.4771720000008,
+      177.70847400000093,
+      162.85170800000014,
+      164.17517599999883,
+      240.1414189999996,
+      179.79278200000044,
+      162.04041900000084,
+      174.30173599999944,
+      165.19568900000013,
+      163.3178220000009,
+      191.78242799999862,
+      231.84535499999947,
+      160.68112699999983,
+      162.05151600000136,
+      163.67130800000086
+    ]
+  },
+  "warm": {
+    "datasets": {
+      "small": {
+        "seededAgentOrders": 5
+      },
+      "standard": {
+        "seededAgentOrders": 50
+      },
+      "large": {
+        "seededAgentOrders": 200
+      }
+    },
+    "representation": {
+      "small": {
+        "seededAgentOrders": 5,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.4827464999998483,
+            0.3192620000008901,
+            0.3963469999998779
+          ],
+          "medianMs": 0.3963469999998779,
+          "minRoundMedianMs": 0.3192620000008901,
+          "maxRoundMedianMs": 0.4827464999998483
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.3746310000005906,
+            0.28303500000038184,
+            0.2673529999992752
+          ],
+          "medianMs": 0.28303500000038184,
+          "minRoundMedianMs": 0.2673529999992752,
+          "maxRoundMedianMs": 0.3746310000005906
+        }
+      },
+      "standard": {
+        "seededAgentOrders": 50,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.6300869999995484,
+            0.5299530000011146,
+            0.5643470000013622
+          ],
+          "medianMs": 0.5643470000013622,
+          "minRoundMedianMs": 0.5299530000011146,
+          "maxRoundMedianMs": 0.6300869999995484
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.5164170000007289,
+            0.4642844999998488,
+            0.46574499999951513
+          ],
+          "medianMs": 0.46574499999951513,
+          "minRoundMedianMs": 0.4642844999998488,
+          "maxRoundMedianMs": 0.5164170000007289
+        }
+      },
+      "large": {
+        "seededAgentOrders": 200,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.7681814999996277,
+            0.7300805000013497,
+            0.793940499999735
+          ],
+          "medianMs": 0.7681814999996277,
+          "minRoundMedianMs": 0.7300805000013497,
+          "maxRoundMedianMs": 0.793940499999735
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.9821445000015956,
+            1.1054909999984375,
+            1.0088094999991881
+          ],
+          "medianMs": 1.0088094999991881,
+          "minRoundMedianMs": 0.9821445000015956,
+          "maxRoundMedianMs": 1.1054909999984375
+        }
+      }
+    },
+    "representationProtocol": "three rotated rounds; dataset order rotates each round and HTML/JSON measurement order alternates each round",
+    "transactionalCreate": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "growthNote": "each creation intentionally persists; samples therefore include the incremental growth of a small standard dataset, while read/export measurements use independent unmodified copies",
+      "warmupIterations": 10,
+      "warmupNote": "the measured process is warmed with non-mutating reads on its initial standard dataset; creation requests are not prewarmed because every successful creation mutates that dataset",
+      "iterations": 60,
+      "medianMs": 1.5402385000015784,
+      "minMs": 1.2725989999999001,
+      "maxMs": 39.490366999998514,
+      "samplesMs": [
+        8.578196000002208,
+        2.2737300000007963,
+        1.8769029999966733,
+        1.9676550000003772,
+        1.4276649999992514,
+        1.5431960000023537,
+        1.4165829999983544,
+        1.4305009999989124,
+        2.495463999999629,
+        4.686768999999913,
+        1.563109999999142,
+        1.6812910000007832,
+        1.4041069999984757,
+        1.4489729999986594,
+        1.395118000000366,
+        2.218806000000768,
+        1.4406349999990198,
+        1.4216569999989588,
+        1.766046999997343,
+        1.416030000000319,
+        1.3708460000016203,
+        1.7973299999976007,
+        1.6403680000003078,
+        1.84190899999885,
+        1.4593459999996412,
+        1.3794379999999364,
+        2.2824360000013257,
+        1.2808939999995346,
+        1.4643839999989723,
+        2.8401259999991453,
+        1.7350200000000768,
+        1.2725989999999001,
+        1.3556510000016715,
+        1.5822129999978642,
+        1.5231969999986177,
+        1.6655339999997523,
+        1.826826999997138,
+        1.6835719999980938,
+        1.3938039999993634,
+        1.6061110000009649,
+        1.4962940000004892,
+        1.879743999998027,
+        1.460082000001421,
+        1.3851619999986724,
+        1.4330300000001444,
+        2.7649679999994987,
+        1.4094180000029155,
+        1.3862049999988812,
+        1.4296680000006745,
+        2.220206000001781,
+        1.4522560000004887,
+        1.5832639999971434,
+        1.9637359999978798,
+        39.490366999998514,
+        2.6957210000000487,
+        1.6991449999986799,
+        1.4032850000003236,
+        1.537281000000803,
+        1.4866430000001856,
+        1.3183079999980691
+      ]
+    },
+    "concurrentRead": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "concurrency": 10,
+      "requestsPerBatch": 200,
+      "totalRequests": 200,
+      "measuredBatches": 11,
+      "warmupBatch": true,
+      "batchTotalsMs": [
+        71.09136399999988,
+        58.44465700000001,
+        51.43470800000068,
+        50.84007499999643,
+        54.70882399999755,
+        55.22541999999885,
+        54.45667500000127,
+        59.223049000000174,
+        59.231283000000985,
+        75.2411119999997,
+        65.09289599999829
+      ],
+      "totalMs": 58.44465700000001,
+      "throughputRequestsPerSecond": 3422.0407863801815,
+      "residentSetAfterWarmupMiB": 62.9453125
+    },
+    "residentSetAfterWarmupMiB": 62.9453125,
+    "measurementNote": "single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples; variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are not a framework ranking and these are comparative rather than deployed-system capacity evidence"
+  }
+}

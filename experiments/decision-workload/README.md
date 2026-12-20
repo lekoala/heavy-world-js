@@ -38,6 +38,8 @@ Hono validation integration is deliberately explicit rather than middleware-base
 
 TypeBox is imported directly in the Elysia schema even though Elysia re-exports TypeBox helpers. That keeps a required validation peer dependency visible in the dependency inventory instead of treating framework re-export as dependency erasure.
 
+D1 answers the framework-composition question. The isolated marginal contribution of individual routing, validation, rendering and persistence dependencies is reported separately in [D2 — Marginal Dependency Economics](d2-marginal-dependency-economics.md).
+
 
 ## Why this experiment?
 
@@ -73,12 +75,12 @@ They were produced on Linux x86_64 with Bun 1.5.0 and Node.js v24.11.1 as probe 
 
 | measure | native | Hono | Elysia |
 |---|---:|---:|---:|
-| implementation files in local import closure | 10 | 10 | 10 |
-| application-owned total lines | 830 | 850 | 889 |
-| application-owned nonblank/non-comment lines | 758 | 761 | 799 |
+| implementation files in local import closure | 11 | 11 | 11 |
+| application-owned total lines | 831 | 851 | 890 |
+| application-owned nonblank/non-comment lines | 760 | 763 | 801 |
 | shared application infrastructure lines | 557 | 557 | 557 |
-| marginal variant implementation lines | 273 | 293 | 332 |
-| marginal variant nonblank/non-comment lines | 254 | 257 | 295 |
+| marginal variant implementation lines | 274 | 294 | 333 |
+| marginal variant nonblank/non-comment lines | 255 | 258 | 296 |
 | external runtime dependency imports | 0 | 2 (`hono`, `valibot`) | 2 (`elysia`, `@sinclair/typebox`) |
 | inferred production dependency closure | 0 packages | 2 packages | 6 packages |
 | installed production-package logical footprint | 0 MiB | 3.04 MiB | 3.09 MiB |
@@ -86,11 +88,13 @@ They were produced on Linux x86_64 with Bun 1.5.0 and Node.js v24.11.1 as probe 
 
 The line counts are simple physical counts, not a complexity score. They nevertheless expose an important shape: most of the workload is shared correctness infrastructure — persistence, authorization, sessions, CSRF, HTML and representation — rather than route declaration. Changing the composition model moves only the marginal variant surface.
 
+The current artifacts include one additional shared support file because `StoreError` was moved out of the raw SQL store during D2. That keeps a replacement persistence implementation from inheriting the raw SQL implementation merely through error typing. The split adds one import line to each marginal variant and does not change behavior or the D1 interpretation.
+
 The per-file shape is more informative than the total:
 
 | implementation surface | native | Hono | Elysia |
 |---|---:|---:|---:|
-| application composition file | 169 lines | 183 lines | 233 lines |
+| application composition file | 170 lines | 184 lines | 234 lines |
 | validation file | 83 lines | 89 lines | 78 lines |
 | server entrypoint | 21 lines | 21 lines | 21 lines |
 
@@ -102,28 +106,28 @@ The dependency footprint is not a dependency-owned code-line count. Installed pa
 
 | measure, median | native | Hono | Elysia |
 |---|---:|---:|---:|
-| process start to `/health` | 21.84 ms | 35.69 ms | 60.15 ms |
-| login including Argon2id credential verification | 238.12 ms | 223.09 ms | 186.49 ms |
-| first HTML orders page after login | 2.97 ms | 2.71 ms | 2.33 ms |
-| login to first correct business page | 241.63 ms | 227.13 ms | 188.82 ms |
+| process start to `/health` | 13.59 ms | 22.98 ms | 50.93 ms |
+| login including Argon2id credential verification | 158.33 ms | 161.56 ms | 160.34 ms |
+| first HTML orders page after login | 1.73 ms | 1.96 ms | 2.06 ms |
+| login to first correct business page | 160.23 ms | 163.71 ms | 162.17 ms |
 
-Framework/module loading is visible in process start: native is fastest, Hono adds a moderate cost and Elysia adds a larger cost in this small application. The post-startup credential path tells a different lifecycle story: Argon2id verification dominates it completely. In this run the same shared credential path even has a higher sequential median in the native artifact than in the framework artifacts; that inversion is not evidence that Hono accelerates Argon2id. It is a warning that run-to-run noise on this machine is larger than framework dispatch differences once credential verification dominates. Moving work earlier is not automatically user-visible; the frequency and position of that work in the lifecycle matter.
+Framework/module loading is visible in process start: native is fastest, Hono adds a moderate cost and Elysia adds a larger cost in this small application. The post-startup credential path tells a different lifecycle story: Argon2id verification dominates it completely, with all three implementations clustered around 158–162 ms. Small differences inside that cluster are not evidence that a framework accelerates or slows the shared credential path. Moving work earlier is not automatically user-visible; the frequency and position of that work in the lifecycle matter.
 
 ### Warm behavior
 
 | operation and dataset, median | native | Hono | Elysia |
 |---|---:|---:|---:|
-| HTML order list, 5 seeded agent orders | 0.46 ms | 0.49 ms | 0.49 ms |
-| HTML order list, 50 seeded agent orders | 0.85 ms | 0.66 ms | 0.54 ms |
-| HTML order list, 200 seeded agent orders | 1.13 ms | 0.82 ms | 0.77 ms |
-| scoped JSON export, 5 seeded agent orders | 0.45 ms | 0.32 ms | 0.41 ms |
-| scoped JSON export, 50 seeded agent orders | 0.93 ms | 0.57 ms | 0.51 ms |
-| scoped JSON export, 200 seeded agent orders | 1.25 ms | 1.08 ms | 1.12 ms |
-| transactional order creation, standard dataset | 2.70 ms | 1.57 ms | 1.89 ms |
-| resident memory after warmup | 50.2 MiB | 55.4 MiB | 59.0 MiB |
-| simple concurrent-read median batch | 79.94 ms | 57.85 ms | 63.36 ms |
+| HTML order list, 5 seeded agent orders | 0.36 ms | 0.51 ms | 0.31 ms |
+| HTML order list, 50 seeded agent orders | 0.52 ms | 0.60 ms | 0.49 ms |
+| HTML order list, 200 seeded agent orders | 0.78 ms | 0.76 ms | 0.74 ms |
+| scoped JSON export, 5 seeded agent orders | 0.37 ms | 0.45 ms | 0.28 ms |
+| scoped JSON export, 50 seeded agent orders | 0.46 ms | 0.53 ms | 0.50 ms |
+| scoped JSON export, 200 seeded agent orders | 0.92 ms | 1.03 ms | 0.93 ms |
+| transactional order creation, standard dataset | 1.55 ms | 2.07 ms | 1.38 ms |
+| resident memory after warmup | 50.0 MiB | 54.1 MiB | 58.4 MiB |
+| simple concurrent-read median batch | 64.46 ms | 55.39 ms | 47.94 ms |
 
-The JSON export is intentionally unbounded, so the 200-order measurement exports the complete scoped collection rather than the 100-row HTML page window. In this sequential run the warm ordering often favors the framework variants over native even though startup ordering is reversed. That inversion is not evidence that a framework accelerates the shared store, renderer or serializer; it demonstrates how sensitive these small measurements are to run conditions and dispatch-specific effects. All three implementations nevertheless remain in the same sub-millisecond-to-low-millisecond operating range for the measured representations. The stronger structural observation is that framework adoption does not remove the dominant business work: persistence, serialization, authorization and rendering remain shared.
+The JSON export is intentionally unbounded, so the 200-order measurement exports the complete scoped collection rather than the 100-row HTML page window. In this sequential run no warm ordering is stable across representations and operations. That variation is not evidence that a framework accelerates the shared store, renderer or serializer; it demonstrates how sensitive these small measurements are to run conditions and dispatch-specific effects. All three implementations nevertheless remain in the same sub-millisecond-to-low-millisecond operating range for the measured representations. The stronger structural observation is that framework adoption does not remove the dominant business work: persistence, serialization, authorization and rendering remain shared.
 
 ## Hidden framework concepts and traceability
 
@@ -138,7 +142,7 @@ Creation touches 6 files in every variant once canonical shape normalization and
 ## Interpretation inside the perimeter
 
 1. **Native primitives are locally sufficient.** For this fixed small contract, `Bun.serve` plus manual composition can implement the behavior with zero external runtime dependency imports. That is a boundary result: dependency adoption is not automatic merely because an application has routes and validation.
-2. **Hono's value is incremental composition, not automatic contract ownership or initial code reduction.** It does not reduce marginal nonblank/non-comment lines in this exact contract (257 versus 254 native), because parsing, Standard Schema invocation, diagnostic precedence and error representation remain application-controlled. Its cost is a two-package production closure and a measurable startup increase; its potential payoff is compositional clarity and later evolution, which D1 does not yet measure.
+2. **Hono's value is incremental composition, not automatic contract ownership or initial code reduction.** It does not reduce marginal nonblank/non-comment lines in this exact contract (258 versus 255 native), because parsing, Standard Schema invocation, diagnostic precedence and error representation remain application-controlled. Its cost is a two-package production closure and a measurable startup increase; its potential payoff is compositional clarity and later evolution, which D1 does not yet measure.
 3. **Elysia's integrated validation is powerful but not free of adaptation cost.** Its validation file is the smallest, yet exact error shape, mixed representations, numeric normalization, input repopulation, row-count precedence and character semantics push glue into application lifecycle code. Its hidden framework services must be counted as concepts even when they reduce visible code.
 4. **Lifecycle placement matters.** Startup cost rises with framework loading, but first correct feedback is dominated by credential verification. Warm CRUD-like behavior remains dominated by shared application work rather than framework dispatch.
 5. **The result is a dependency-boundary map, not a winner.** Hono may be attractive when lightweight composition and explicit control are desired. Elysia may be attractive when its validation and inference model matches the application contract. Native remains credible when the contract is small and explicit ownership is acceptable. D1 does not decide the general boundary; it makes the variables measurable.
@@ -158,7 +162,7 @@ Creation touches 6 files in every variant once canonical shape normalization and
 ## Reproduction
 
 ```sh
-make test-decision-workload      # behavioral contract for native, Hono and Elysia
+make test-decision-workload      # behavioral contract for all measured variants
 make bench-decision-workload-ci  # CI-sized measurement artifacts
 make bench-decision-workload     # full local artifacts
 ```
@@ -167,7 +171,7 @@ The CI artifacts are not committed. The full artifacts are committed because the
 
 ## Next questions
 
-1. **D2 — Marginal Dependency Economics:** introduce routing, validation, rendering and persistence libraries individually against the native baseline before combining them. Candidates such as itty-router, TypeBox, Kita HTML and Drizzle remain plausible but must not be committed to before their individual contracts are defined.
+1. **D2 — Marginal Dependency Economics:** now reported in [the D2 marginal dependency report](d2-marginal-dependency-economics.md); dependencies remain deliberately uncombined.
 2. **D3 — Evolution Economics:** impose the same business changes on the equivalent applications and measure change surface, contract updates, dependency maintenance and feedback cost.
 3. **Architecture Economics:** implement direct, composed and layered versions of order creation/transition while preserving behavior; measure modification impact, not only execution cost.
 4. **Persistence & Representation Economics:** separate SQL rows, domain objects and response representations instead of treating rows as sufficient domain evidence.

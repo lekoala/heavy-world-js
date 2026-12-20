@@ -3,7 +3,8 @@ import { expiredSessionCookie, sessionCookie, sessionCookieId, SessionStore } fr
 import { html, json, redirect, storeStatus } from '../shared/http';
 import { normalizeOrderCandidate } from '../shared/order-candidate';
 import { parseRawItemsText } from '../shared/order-form';
-import { OrderStore, StoreError } from '../shared/store';
+import { OrderStore } from '../shared/store';
+import { StoreError } from '../shared/store-error';
 import type { OrderInput, SessionRecord } from '../shared/types';
 import { escapeHtml, layout, loginPage, newOrderPage, orderDetailPage, ordersPage } from '../shared/views';
 import { orderBodySchema, parseStatusFilter, validationMessages } from './validation';

@@ -9,7 +9,9 @@
     "noImplicitOverride": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "types": ["node", "bun"]
+    "types": ["node", "bun"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "@kitajs/html"
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

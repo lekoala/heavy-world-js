@@ -29,8 +29,8 @@ check(contract.securityBoundary?.sessions?.includes('no expiration'), 'contract 
 check(contract.persistenceContract?.comparisonHook?.includes('rollback'), 'contract must require a reusable rollback capability');
 check(contract.representationContract?.htmlList?.includes('100 orders'), 'contract must fix the bounded HTML representation');
 check(contract.representationContract?.jsonExport?.includes('complete scoped order collection'), 'contract must fix the unbounded scoped JSON export');
-check(artifact.schemaVersion === 2, 'schemaVersion must be 2');
-check(['native', 'hono', 'elysia'].includes(artifact.variant?.key), 'artifact must identify a known decision workload variant');
+check(artifact.schemaVersion === 3, 'schemaVersion must be 3');
+check(['native', 'hono', 'elysia', 'itty-routing', 'typebox-validation', 'kita-rendering', 'drizzle-persistence'].includes(artifact.variant?.key), 'artifact must identify a known decision workload variant');
 check(artifact.artifact === `decision-workload-${artifact.variant?.key}`, 'artifact identity must match its variant');
 check(artifact.runtime?.bunVersion === '1.5.0', 'Bun runtime evidence must be pinned to 1.5.0');
 check(artifact.structure?.implementationFiles >= 5, 'implementation inventory should span the application files actually used');
@@ -48,17 +48,46 @@ if (artifact.variant?.key === 'elysia') {
   check(artifact.structure?.externalRuntimeDependencies?.includes('elysia'), 'elysia variant must inventory the elysia import');
   check(artifact.structure?.dependencyFootprint?.packages?.['@sinclair/typebox'], 'elysia production dependency closure must inventory TypeBox');
 }
+if (artifact.variant?.key === 'itty-routing') {
+  check(artifact.structure?.dependencyFootprint?.directPackages?.includes('itty-router'), 'itty routing variant must inventory the itty-router package');
+}
+if (artifact.variant?.key === 'typebox-validation') {
+  check(artifact.structure?.dependencyFootprint?.directPackages?.includes('@sinclair/typebox'), 'TypeBox validation variant must inventory the TypeBox package');
+}
+if (artifact.variant?.key === 'kita-rendering') {
+  check(artifact.structure?.dependencyFootprint?.directPackages?.includes('@kitajs/html'), 'Kita rendering variant must inventory the Kita HTML package');
+}
+if (artifact.variant?.key === 'drizzle-persistence') {
+  check(artifact.structure?.dependencyFootprint?.directPackages?.includes('drizzle-orm'), 'Drizzle persistence variant must inventory the drizzle-orm package');
+}
 check(artifact.structure?.runtimeBuiltins?.includes('bun:sqlite'), 'native persistence must identify bun:sqlite as a runtime builtin');
 check(typeof artifact.structure?.concepts === 'object' && artifact.structure?.concepts !== null, 'concept inventory must be recorded');
+check(new Set((artifact.structure?.concepts?.explicit ?? []).map((entry) => entry.concept)).size === (artifact.structure?.concepts?.explicit ?? []).length, 'explicit concept inventory must not contain duplicate concepts');
 check(artifact.structure?.concepts?.explicit?.length >= 10, 'concept inventory must cover cross-cutting infrastructure');
-if (artifact.variant?.key === 'native') {
-  check(artifact.structure?.concepts?.hiddenFramework?.length === 0, 'native variant must not hide framework concepts');
-} else {
-  check(artifact.structure?.concepts?.hiddenFramework?.length > 0, 'framework variants must declare hidden framework-supplied concepts');
-}
+const expectedHiddenConcepts = {
+  native: 0,
+  hono: 1,
+  elysia: 3,
+  'itty-routing': 1,
+  'typebox-validation': 0,
+  'kita-rendering': 2,
+  'drizzle-persistence': 3,
+};
+check(artifact.structure?.concepts?.hiddenFramework?.length === expectedHiddenConcepts[artifact.variant?.key], `${artifact.variant?.key} must declare the expected hidden dependency/framework concept count`);
 check(artifact.structure?.composition?.sharedTotalLines > 0, 'shared application-owned infrastructure lines must be recorded');
 check(artifact.structure?.composition?.variantTotalLines > 0, 'variant marginal composition lines must be recorded');
 check(artifact.structure?.composition?.sharedTotalLines + artifact.structure?.composition?.variantTotalLines === artifact.structure?.totalLines, 'shared and variant lines must sum to total application-owned lines');
+check(Array.isArray(artifact.structure?.boundaryOwnership?.missingFiles), 'boundary ownership must retain missing-file diagnostics');
+check(artifact.structure?.boundaryOwnership?.missingFiles?.length === 0, 'boundary ownership files must be present in the implementation closure');
+let boundaryLineTotal = 0;
+for (const boundary of ['composition', 'validation', 'rendering', 'persistence', 'support']) {
+  const stats = artifact.structure?.boundaryOwnership?.boundaries?.[boundary];
+  check(stats?.fileCount > 0, `${boundary} boundary must contain implementation files`);
+  check(stats?.totalLines > 0, `${boundary} boundary lines must be recorded`);
+  check(stats?.codeLines > 0, `${boundary} boundary code lines must be recorded`);
+  boundaryLineTotal += stats?.totalLines ?? 0;
+}
+check(boundaryLineTotal === artifact.structure?.totalLines, 'semantic boundary lines must sum to total application-owned lines');
 check(Array.isArray(artifact.structure?.implementationFileList), 'implementation inventory must retain file identity');
 for (const operation of ['createOrder', 'listOrdersHtml', 'transitionOrder', 'exportOrdersJson']) {
   const trace = artifact.structure?.requestTraceability?.[operation];
@@ -68,7 +97,8 @@ for (const operation of ['createOrder', 'listOrdersHtml', 'transitionOrder', 'ex
 }
 check(Array.isArray(artifact.structure?.dependencyFootprint?.directPackages), 'dependency footprint must inventory direct packages');
 check(artifact.structure?.dependencyFootprint?.measurementNote?.includes('not a dependency-owned application-code line count'), 'dependency footprint must disclose installed-package semantics');
-check(artifact.structure?.dependencyFootprint?.measurementNote?.includes('peer, optional and type-only capabilities'), 'dependency footprint must disclose peer/optional/type-only limits');
+check(artifact.structure?.dependencyFootprint?.measurementNote?.includes('peer and optional capabilities'), 'dependency footprint must disclose peer/optional limits');
+check(artifact.structure?.dependencyFootprint?.measurementNote?.includes('primarily type artifacts'), 'dependency footprint must disclose type-artifact payload limits');
 check(artifact.structure?.inventoryMode?.includes('declarative'), 'inventory mode must disclose declarative concept/trace metadata');
 check(artifact.structure?.codeOwnership?.applicationOwnedFiles === artifact.structure?.implementationFiles, 'application-owned file count must match implementation inventory');
 check(artifact.structure?.codeOwnership?.applicationOwnedTotalLines === artifact.structure?.totalLines, 'application-owned line count must match implementation inventory');
@@ -91,6 +121,7 @@ for (const key of ['readHtml', 'exportJson']) {
 }
 check(artifact.warm?.transactionalCreate?.medianMs > 0, 'transactionalCreate median must be positive');
 check(artifact.warm?.transactionalCreate?.iterations >= 10, 'transactionalCreate must be repeated');
+check(Array.isArray(artifact.warm?.transactionalCreate?.samplesMs) && artifact.warm.transactionalCreate.samplesMs.length === artifact.warm.transactionalCreate.iterations, 'transactional creation samples must be retained');
 check(artifact.warm?.transactionalCreate?.maxMs >= artifact.warm?.transactionalCreate?.medianMs, 'transactionalCreate max must be at least the median');
 for (const label of ['small', 'standard', 'large']) {
   check(artifact.warm?.datasets?.[label]?.seededAgentOrders > 0, `${label} dataset must record a positive seeded order count`);

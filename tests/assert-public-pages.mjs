@@ -47,6 +47,7 @@ for (const expected of [
   'Distribution is part of the design',
   'Development and production have different optima',
   'Compiler guidance is not a performance budget',
+  'Dependencies have adoption boundaries',
   'Research programmes',
   'Dependency &amp; Architecture Economics',
   'Evidence maturity',
@@ -73,7 +74,7 @@ for (const expected of ['Generalize the questions, particularize the evidence', 
 }
 
 const findings = read('docs/findings.md');
-for (const expected of ['## Costs move across lifecycle phases', '## Representation matters', '## Guarantees are not free', '## Distribution is part of the design', '## Development and production have different optima', '## Compiler guidance is not a performance budget', 'Research programme maturity', 'Controlled evidence · application-shaped contract']) {
+for (const expected of ['## Costs move across lifecycle phases', '## Representation matters', '## Guarantees are not free', '## Distribution is part of the design', '## Development and production have different optima', '## Compiler guidance is not a performance budget', '## Dependencies have adoption boundaries', 'Research programme maturity', 'Controlled evidence · application-shaped contract']) {
   check(findings.includes(expected), `findings must include ${expected}`);
 }
 
@@ -98,7 +99,7 @@ for (const expected of ['A case study of evolving the same CSS analyzer in TypeS
 }
 
 const dependency = read('docs/research/dependency-economics.html');
-for (const expected of ['A case study of the same order-management workload in native Bun, Hono and Elysia', 'Controlled evidence · Decision workload', 'Valibot', 'TypeBox', 'mixed form/JSON adaptation', 'separate sequential probe executions', 'make bench-decision-workload']) {
+for (const expected of ['A case study of framework composition and marginal dependency adoption in the same order-management workload', 'Controlled evidence · Decision workload', 'Valibot', 'TypeBox', 'itty-router', 'Kita HTML', 'Drizzle ORM', 'D2 marginal dependency evidence', 'Interleaved boundary mechanism diagnostic', 'in-process microbenchmarks', 'mixed JSON/form semantics', 'separate sequential probe executions', 'make bench-decision-workload']) {
   check(dependency.includes(expected), `dependency economics page must include ${expected}`);
 }
 

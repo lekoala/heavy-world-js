@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 3,
+  "artifact": "decision-workload-drizzle-persistence",
+  "generatedAt": "2026-12-20T15:48:51.043Z",
+  "profile": "full",
+  "runtime": {
+    "bunVersion": "1.5.0",
+    "nodeVersion": "v24.11.1",
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpus": 8
+  },
+  "variant": {
+    "key": "drizzle-persistence",
+    "description": "Bun.serve with only the raw SQL store replaced by Drizzle ORM over bun:sqlite; routing, validation, rendering and business rules remain the native baseline choices"
+  },
+  "structure": {
+    "inventoryMode": "static application-owned source inventory closed over local relative imports; concept and request-trace inventories are declarative variant metadata, not automatic framework tracing",
+    "implementationFiles": 12,
+    "implementationFileList": [
+      "src/decision-workload/drizzle-persistence/app.ts",
+      "src/decision-workload/drizzle-persistence/schema.ts",
+      "src/decision-workload/drizzle-persistence/server.ts",
+      "src/decision-workload/drizzle-persistence/store.ts",
+      "src/decision-workload/drizzle-persistence/validation.ts",
+      "src/decision-workload/shared/auth.ts",
+      "src/decision-workload/shared/http.ts",
+      "src/decision-workload/shared/order-candidate.ts",
+      "src/decision-workload/shared/order-form.ts",
+      "src/decision-workload/shared/store-error.ts",
+      "src/decision-workload/shared/types.ts",
+      "src/decision-workload/shared/views.ts"
+    ],
+    "totalLines": 894,
+    "codeLines": 819,
+    "composition": {
+      "sharedFiles": 7,
+      "sharedTotalLines": 312,
+      "sharedCodeLines": 280,
+      "variantFiles": 5,
+      "variantTotalLines": 582,
+      "variantCodeLines": 539,
+      "measurementNote": "shared lines are common application-owned infrastructure reused by the variant; variant lines are files physically present in the variant directory, including unchanged control copies in D2, so boundary ownership—not raw marginal variant totals—is the measure of isolated dependency cost"
+    },
+    "codeOwnership": {
+      "applicationOwnedFiles": 12,
+      "applicationOwnedTotalLines": 894,
+      "applicationOwnedCodeLines": 819,
+      "dependencyOwnedRuntimeImportCount": 3,
+      "dependencyOwnedCodeLines": null,
+      "measurementNote": "application-owned line counts do not include code moved into dependencies; zero is meaningful only when there are no external runtime imports, while null means not yet measured"
+    },
+    "internalImportCount": 10,
+    "runtimeBuiltins": [
+      "bun:sqlite"
+    ],
+    "externalRuntimeDependencies": [
+      "drizzle-orm",
+      "drizzle-orm/bun-sqlite",
+      "drizzle-orm/sqlite-core"
+    ],
+    "externalTypeDependencies": [
+      "drizzle-orm"
+    ],
+    "dependencyFootprint": {
+      "directPackages": [
+        "drizzle-orm"
+      ],
+      "transitivePackageCount": 0,
+      "packageCount": 1,
+      "missingPackages": [],
+      "packages": {
+        "drizzle-orm": {
+          "version": "0.45.4",
+          "files": 2690,
+          "logicalBytes": 10517974
+        }
+      },
+      "totalFiles": 2690,
+      "totalLogicalBytes": 10517974,
+      "measurementNote": "production dependency closure inferred from declared package dependencies and installed package footprint; peer and optional capabilities are outside this closure, while declared dependencies are included even when their payload is primarily type artifacts; the footprint includes metadata, documentation and type artifacts, so it is not a dependency-owned application-code line count"
+    },
+    "boundaryOwnership": {
+      "measurementNote": "declarative semantic ownership by dependency boundary; support files are common application infrastructure and entrypoint code not being substituted in D2, while D1 framework variants keep the same baseline rendering/persistence files",
+      "missingFiles": [],
+      "boundaries": {
+        "composition": {
+          "files": [
+            "src/decision-workload/drizzle-persistence/app.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 170,
+          "codeLines": 162
+        },
+        "validation": {
+          "files": [
+            "src/decision-workload/drizzle-persistence/validation.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 83,
+          "codeLines": 76
+        },
+        "rendering": {
+          "files": [
+            "src/decision-workload/shared/views.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 123,
+          "codeLines": 114
+        },
+        "persistence": {
+          "files": [
+            "src/decision-workload/drizzle-persistence/store.ts",
+            "src/decision-workload/drizzle-persistence/schema.ts"
+          ],
+          "fileCount": 2,
+          "totalLines": 308,
+          "codeLines": 284
+        },
+        "support": {
+          "files": [
+            "src/decision-workload/drizzle-persistence/server.ts",
+            "src/decision-workload/shared/auth.ts",
+            "src/decision-workload/shared/http.ts",
+            "src/decision-workload/shared/order-candidate.ts",
+            "src/decision-workload/shared/order-form.ts",
+            "src/decision-workload/shared/store-error.ts",
+            "src/decision-workload/shared/types.ts"
+          ],
+          "fileCount": 7,
+          "totalLines": 210,
+          "codeLines": 183
+        }
+      }
+    },
+    "routeInventory": 10,
+    "concepts": {
+      "inventoryMode": "declarative variant metadata; not automatic framework tracing",
+      "explicit": [
+        {
+          "concept": "HTTP server lifecycle",
+          "implementation": "Bun.serve fetch handler"
+        },
+        {
+          "concept": "session authentication",
+          "implementation": "shared in-memory session ids plus HttpOnly cookie"
+        },
+        {
+          "concept": "credential verification",
+          "implementation": "Bun.password Argon2id hashes"
+        },
+        {
+          "concept": "mutation protection",
+          "implementation": "per-session CSRF token"
+        },
+        {
+          "concept": "authorization",
+          "implementation": "explicit owner/admin checks"
+        },
+        {
+          "concept": "persistence",
+          "implementation": "Drizzle table/query abstraction over the same SQLite schema, with raw DDL retained because runtime query building is the isolated dependency boundary"
+        },
+        {
+          "concept": "transaction boundary",
+          "implementation": "shared bun:sqlite transaction callback"
+        },
+        {
+          "concept": "HTML rendering",
+          "implementation": "shared template literals with explicit escaping"
+        },
+        {
+          "concept": "JSON representation",
+          "implementation": "explicit serialized order objects"
+        },
+        {
+          "concept": "route dispatch",
+          "implementation": "manual pathname and regex branches copied from the native baseline"
+        },
+        {
+          "concept": "input validation",
+          "implementation": "manual field and item validation copied from the native baseline"
+        }
+      ],
+      "hiddenFramework": [
+        {
+          "concept": "SQL generation",
+          "implementation": "Drizzle composes parameterized SQL from table definitions and query-builder calls"
+        },
+        {
+          "concept": "column/result mapping",
+          "implementation": "Drizzle maps camelCase schema properties to snake_case columns and shaped result rows"
+        },
+        {
+          "concept": "transaction callback lifecycle",
+          "implementation": "Drizzle owns transaction begin/commit/rollback around the callback"
+        }
+      ],
+      "hiddenFrameworkNote": "the same SQLite constraints remain the correctness backstop; Drizzle schema declarations do not replace the raw migration DDL or encode every database CHECK constraint"
+    },
+    "requestTraceability": {
+      "createOrder": {
+        "files": [
+          "drizzle-persistence/app.ts",
+          "drizzle-persistence/validation.ts",
+          "shared/order-candidate.ts",
+          "drizzle-persistence/store.ts",
+          "drizzle-persistence/schema.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 6
+      },
+      "listOrdersHtml": {
+        "files": [
+          "drizzle-persistence/app.ts",
+          "drizzle-persistence/store.ts",
+          "drizzle-persistence/schema.ts",
+          "shared/views.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 5
+      },
+      "transitionOrder": {
+        "files": [
+          "drizzle-persistence/app.ts",
+          "drizzle-persistence/store.ts",
+          "drizzle-persistence/schema.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 4
+      },
+      "exportOrdersJson": {
+        "files": [
+          "drizzle-persistence/app.ts",
+          "drizzle-persistence/store.ts",
+          "drizzle-persistence/schema.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 4
+      }
+    }
+  },
+  "cold": {
+    "iterations": 31,
+    "processStartToHealthMedianMs": 31.927991000000475,
+    "loginMedianMs": 167.71463700000095,
+    "firstOrdersHtmlAfterLoginMedianMs": 3.405047000000195,
+    "loginToFirstOrdersHtmlMedianMs": 171.10992700000133,
+    "startupSamplesMs": [
+      67.08531300000004,
+      32.39543200000003,
+      40.66128299999991,
+      38.97090800000001,
+      31.55272500000001,
+      29.910451000000194,
+      30.474941999999828,
+      33.45788099999936,
+      29.465077000000747,
+      37.195482000000084,
+      30.353887000000213,
+      40.42597999999998,
+      31.09722899999997,
+      30.985435999999936,
+      30.988321000000724,
+      30.971043999999893,
+      32.293375999999625,
+      41.71138599999904,
+      45.23090200000115,
+      59.18419300000096,
+      39.97069900000133,
+      46.82621599999948,
+      37.61107399999855,
+      31.927991000000475,
+      30.31876099999863,
+      32.42927799999961,
+      30.415091999999277,
+      30.46624200000042,
+      31.604732999996486,
+      30.401589000000968,
+      31.317215999999462
+    ],
+    "loginSamplesMs": [
+      167.43547899999993,
+      162.91522199999997,
+      171.71787199999994,
+      164.29319399999986,
+      314.7874979999997,
+      154.38849500000015,
+      162.63037299999996,
+      162.11379299999953,
+      162.68610100000024,
+      174.50656399999934,
+      168.55771399999958,
+      160.80016500000056,
+      164.00444799999968,
+      164.44895199999974,
+      289.2896330000003,
+      161.87054700000044,
+      167.95802600000025,
+      187.64914699999827,
+      186.17493900000045,
+      192.2835439999999,
+      316.1351049999994,
+      172.35324200000105,
+      205.1840769999999,
+      279.04196299999967,
+      158.6697640000002,
+      175.95979799999986,
+      161.26687700000002,
+      167.71463700000095,
+      163.74944200000027,
+      179.75670600000012,
+      166.57336100000248
+    ],
+    "firstOrdersHtmlAfterLoginSamplesMs": [
+      12.272961999999893,
+      3.4864350000000286,
+      4.173528999999917,
+      3.378132999999707,
+      3.1842639999999847,
+      3.416965999999775,
+      3.240726999999879,
+      3.405047000000195,
+      5.0062559999996665,
+      3.204486000000543,
+      3.2888640000001033,
+      3.435978000000432,
+      3.1856849999994665,
+      3.071848999999929,
+      2.9969190000010713,
+      3.473727999999028,
+      3.150552000000971,
+      4.150502000000415,
+      4.498716000000059,
+      14.289748999999574,
+      4.086420999999973,
+      3.818101000000752,
+      3.9458899999990535,
+      3.5131750000000466,
+      2.9914330000010523,
+      3.22897600000033,
+      3.0936930000007123,
+      3.260400999999547,
+      3.2285250000022643,
+      3.1013639999982843,
+      3.4392710000029183
+    ],
+    "firstCorrectFeedbackSamplesMs": [
+      179.71310800000003,
+      166.40341799999987,
+      175.89286900000002,
+      167.6734059999999,
+      317.97414800000024,
+      157.80777799999987,
+      165.87357900000006,
+      165.5202649999992,
+      167.6941139999999,
+      177.71554000000015,
+      171.84773799999948,
+      164.23748299999988,
+      167.19150499999978,
+      167.52227800000037,
+      292.28838899999937,
+      165.34613499999978,
+      171.10992700000133,
+      191.80249700000059,
+      190.67529400000058,
+      206.57545400000163,
+      320.22370000000046,
+      176.1734639999995,
+      209.13155499999993,
+      282.55675899999915,
+      161.66263099999924,
+      179.1902539999992,
+      164.3618660000011,
+      170.97666799999934,
+      166.97931799999787,
+      182.8593860000001,
+      170.014188000001
+    ]
+  },
+  "warm": {
+    "datasets": {
+      "small": {
+        "seededAgentOrders": 5
+      },
+      "standard": {
+        "seededAgentOrders": 50
+      },
+      "large": {
+        "seededAgentOrders": 200
+      }
+    },
+    "representation": {
+      "small": {
+        "seededAgentOrders": 5,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.8064450000001671,
+            0.6815669999996317,
+            0.592896500000279
+          ],
+          "medianMs": 0.6815669999996317,
+          "minRoundMedianMs": 0.592896500000279,
+          "maxRoundMedianMs": 0.8064450000001671
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.799605000000156,
+            0.5538894999990589,
+            0.5280800000000454
+          ],
+          "medianMs": 0.5538894999990589,
+          "minRoundMedianMs": 0.5280800000000454,
+          "maxRoundMedianMs": 0.799605000000156
+        }
+      },
+      "standard": {
+        "seededAgentOrders": 50,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            1.0473394999989978,
+            0.9321160000017699,
+            0.8765405000012834
+          ],
+          "medianMs": 0.9321160000017699,
+          "minRoundMedianMs": 0.8765405000012834,
+          "maxRoundMedianMs": 1.0473394999989978
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.8643724999983533,
+            0.9700290000000678,
+            0.7665225000000646
+          ],
+          "medianMs": 0.8643724999983533,
+          "minRoundMedianMs": 0.7665225000000646,
+          "maxRoundMedianMs": 0.9700290000000678
+        }
+      },
+      "large": {
+        "seededAgentOrders": 200,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            1.177433500000916,
+            1.1429705000009562,
+            1.2122394999987591
+          ],
+          "medianMs": 1.177433500000916,
+          "minRoundMedianMs": 1.1429705000009562,
+          "maxRoundMedianMs": 1.2122394999987591
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            1.4922689999984868,
+            1.6972900000000664,
+            1.5516404999980296
+          ],
+          "medianMs": 1.5516404999980296,
+          "minRoundMedianMs": 1.4922689999984868,
+          "maxRoundMedianMs": 1.6972900000000664
+        }
+      }
+    },
+    "representationProtocol": "three rotated rounds; dataset order rotates each round and HTML/JSON measurement order alternates each round",
+    "transactionalCreate": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "growthNote": "each creation intentionally persists; samples therefore include the incremental growth of a small standard dataset, while read/export measurements use independent unmodified copies",
+      "warmupIterations": 10,
+      "warmupNote": "the measured process is warmed with non-mutating reads on its initial standard dataset; creation requests are not prewarmed because every successful creation mutates that dataset",
+      "iterations": 60,
+      "medianMs": 1.9867439999998169,
+      "minMs": 1.5384720000001835,
+      "maxMs": 5.360198999998829,
+      "samplesMs": [
+        5.360198999998829,
+        2.1649429999997665,
+        2.0876739999985148,
+        2.5420219999978144,
+        2.026018999997177,
+        2.3438139999998384,
+        1.9381680000005872,
+        1.8225139999995008,
+        1.9300839999996242,
+        2.070847999999387,
+        1.7971849999994447,
+        1.8606590000017604,
+        2.3335450000013225,
+        1.639402999997401,
+        1.5839020000021264,
+        1.8670829999973648,
+        1.8016410000018368,
+        2.2620910000005097,
+        1.8056020000003628,
+        3.3292699999983597,
+        1.991056999999273,
+        1.6636389999985113,
+        1.8058710000004794,
+        1.6410419999992882,
+        1.7118279999995138,
+        1.6588040000024193,
+        1.6812940000017988,
+        1.6197869999996328,
+        1.6821280000003753,
+        1.687619000000268,
+        1.7549939999989874,
+        1.591472000000067,
+        2.3651460000000952,
+        3.63836000000083,
+        2.213951999998244,
+        1.898736999999528,
+        2.0884939999996277,
+        1.753128000000288,
+        1.9824310000003607,
+        2.096079999999347,
+        1.841773000000103,
+        1.6121120000025257,
+        1.6927710000018124,
+        1.951400999998441,
+        2.3536689999964437,
+        1.5668959999966319,
+        1.5384720000001835,
+        2.2645570000022417,
+        2.879252999999153,
+        4.053678999996919,
+        3.7658400000000256,
+        2.6074939999998605,
+        3.2232030000013765,
+        2.028158999997686,
+        2.334316000000399,
+        2.7627509999983886,
+        2.493633999998565,
+        4.9402179999997315,
+        2.5159679999997024,
+        2.3601070000004256
+      ]
+    },
+    "concurrentRead": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "concurrency": 10,
+      "requestsPerBatch": 200,
+      "totalRequests": 200,
+      "measuredBatches": 11,
+      "warmupBatch": true,
+      "batchTotalsMs": [
+        161.3174340000005,
+        159.73111100000096,
+        152.54364399999758,
+        217.40588299999945,
+        439.56486100000257,
+        433.1425829999971,
+        389.07655499999964,
+        356.9406949999975,
+        426.92200800000137,
+        342.7784780000002,
+        476.6338429999996
+      ],
+      "totalMs": 356.9406949999975,
+      "throughputRequestsPerSecond": 560.3171697752239,
+      "residentSetAfterWarmupMiB": 76.73046875
+    },
+    "residentSetAfterWarmupMiB": 76.73046875,
+    "measurementNote": "single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples; variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are not a framework ranking and these are comparative rather than deployed-system capacity evidence"
+  }
+}

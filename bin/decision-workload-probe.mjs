@@ -10,11 +10,6 @@ const ci = process.argv.includes('--ci');
 const coldIterations = ci ? 7 : 31;
 const warmIterations = ci ? 25 : 100;
 const mutationIterations = ci ? 15 : 60;
-const artifactPath = process.argv.includes('--artifact')
-  ? process.argv[process.argv.indexOf('--artifact') + 1]
-  : join(root, 'benchmarks/results/decision-workload-native.json');
-
-
 const sharedConcepts = [
   { concept: 'HTTP server lifecycle', implementation: 'Bun.serve fetch handler' },
   { concept: 'session authentication', implementation: 'shared in-memory session ids plus HttpOnly cookie' },
@@ -38,6 +33,12 @@ const variantDefinitions = {
     ],
     hiddenFramework: [],
     hiddenFrameworkNote: 'empty for the native baseline because no framework supplies application behavior by convention',
+    boundaryFiles: {
+      composition: ['src/decision-workload/native/app.ts'],
+      validation: ['src/decision-workload/native/validation.ts'],
+      rendering: ['src/decision-workload/shared/views.ts'],
+      persistence: ['src/decision-workload/shared/store.ts'],
+    },
     traces: {
       createOrder: ['native/app.ts', 'native/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
       listOrdersHtml: ['native/app.ts', 'shared/store.ts', 'shared/views.ts', 'shared/types.ts'],
@@ -57,6 +58,12 @@ const variantDefinitions = {
       { concept: 'route/context dispatch', implementation: 'Hono matches parameterized routes and constructs the context object' },
     ],
     hiddenFrameworkNote: 'Hono supplies routing/context mechanics; body parsing and validation error representation remain application-controlled in this contract',
+    boundaryFiles: {
+      composition: ['src/decision-workload/hono/app.ts'],
+      validation: ['src/decision-workload/hono/validation.ts'],
+      rendering: ['src/decision-workload/shared/views.ts'],
+      persistence: ['src/decision-workload/shared/store.ts'],
+    },
     traces: {
       createOrder: ['hono/app.ts', 'hono/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
       listOrdersHtml: ['hono/app.ts', 'shared/store.ts', 'shared/views.ts', 'shared/types.ts'],
@@ -78,11 +85,121 @@ const variantDefinitions = {
       { concept: 'route/context dispatch', implementation: 'Elysia matches parameterized routes, injects derived context properties and constructs the context object' },
     ],
     hiddenFrameworkNote: 'these are framework-supplied mechanics made explicit for comparison; they are not automatically counted as application-owned lines',
+    boundaryFiles: {
+      composition: ['src/decision-workload/elysia/app.ts'],
+      validation: ['src/decision-workload/elysia/validation.ts'],
+      rendering: ['src/decision-workload/shared/views.ts'],
+      persistence: ['src/decision-workload/shared/store.ts'],
+    },
     traces: {
       createOrder: ['elysia/app.ts', 'elysia/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
       listOrdersHtml: ['elysia/app.ts', 'shared/store.ts', 'shared/views.ts', 'shared/types.ts'],
       transitionOrder: ['elysia/app.ts', 'shared/store.ts', 'shared/types.ts'],
       exportOrdersJson: ['elysia/app.ts', 'shared/store.ts', 'shared/types.ts'],
+    },
+  },
+  'itty-routing': {
+    serverArgs: ['src/decision-workload/itty-routing/server.ts'],
+    directory: 'src/decision-workload/itty-routing',
+    description: 'Bun.serve with only routing replaced by itty-router; validation, rendering, persistence and business rules remain the native baseline choices',
+    concepts: [
+      { concept: 'route dispatch', implementation: 'itty-router route declarations and parameter extraction plus application-owned canonical path admission glue' },
+      { concept: 'input validation', implementation: 'manual field and item validation copied from the native baseline' },
+    ],
+    hiddenFramework: [
+      { concept: 'route/path normalization and parameter extraction', implementation: 'itty-router compiles route strings, accepts loose path spellings internally and populates request params/query objects' },
+    ],
+    hiddenFrameworkNote: 'the variant adds explicit canonical path admission because itty-router does not provide strict path matching; the CSRF mutation boundary remains application-owned',
+    boundaryFiles: {
+      composition: ['src/decision-workload/itty-routing/app.ts'],
+      validation: ['src/decision-workload/itty-routing/validation.ts'],
+      rendering: ['src/decision-workload/shared/views.ts'],
+      persistence: ['src/decision-workload/shared/store.ts'],
+    },
+    traces: {
+      createOrder: ['itty-routing/app.ts', 'itty-routing/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
+      listOrdersHtml: ['itty-routing/app.ts', 'shared/store.ts', 'shared/views.ts', 'shared/types.ts'],
+      transitionOrder: ['itty-routing/app.ts', 'shared/store.ts', 'shared/types.ts'],
+      exportOrdersJson: ['itty-routing/app.ts', 'shared/store.ts', 'shared/types.ts'],
+    },
+  },
+  'typebox-validation': {
+    serverArgs: ['src/decision-workload/typebox-validation/server.ts'],
+    directory: 'src/decision-workload/typebox-validation',
+    description: 'Bun.serve with only manual validation replaced by a compiled TypeBox schema; routing, rendering, persistence and business rules remain the native baseline choices',
+    concepts: [
+      { concept: 'route dispatch', implementation: 'manual pathname and regex branches copied from the native baseline' },
+      { concept: 'input validation', implementation: 'compiled TypeBox schema with application-owned numeric conversion and canonical diagnostic adaptation' },
+    ],
+    hiddenFramework: [],
+    hiddenFrameworkNote: 'TypeBox validation is explicitly invoked in application code; it is a library dependency rather than a framework lifecycle in this isolated variant',
+    boundaryFiles: {
+      composition: ['src/decision-workload/typebox-validation/app.ts'],
+      validation: ['src/decision-workload/typebox-validation/validation.ts'],
+      rendering: ['src/decision-workload/shared/views.ts'],
+      persistence: ['src/decision-workload/shared/store.ts'],
+    },
+    traces: {
+      createOrder: ['typebox-validation/app.ts', 'typebox-validation/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
+      listOrdersHtml: ['typebox-validation/app.ts', 'shared/store.ts', 'shared/views.ts', 'shared/types.ts'],
+      transitionOrder: ['typebox-validation/app.ts', 'shared/store.ts', 'shared/types.ts'],
+      exportOrdersJson: ['typebox-validation/app.ts', 'shared/store.ts', 'shared/types.ts'],
+    },
+  },
+  'kita-rendering': {
+    serverArgs: ['src/decision-workload/kita-rendering/server.ts'],
+    directory: 'src/decision-workload/kita-rendering',
+    description: 'Bun.serve with only template-literal rendering replaced by Kita HTML TSX components; routing, validation, persistence and business rules remain the native baseline choices',
+    concepts: [
+      { concept: 'route dispatch', implementation: 'manual pathname and regex branches copied from the native baseline' },
+      { concept: 'input validation', implementation: 'manual field and item validation copied from the native baseline' },
+      { concept: 'HTML rendering', implementation: 'Kita HTML TSX components with explicit safe leaves, explicit escapeHtml calls for mixed markup/text and a synchronous-rendering assertion' },
+      { concept: 'rendering type integration', implementation: 'TSX compilation requires react-jsx and @kitajs/html as the JSX import source in tsconfig' },
+    ],
+    hiddenFramework: [
+      { concept: 'JSX string composition', implementation: 'Kita turns component trees into HTML strings rather than DOM nodes' },
+      { concept: 'contextual escaping discipline', implementation: 'Kita does not escape children by default; safe leaves and explicit escapeHtml calls determine the guarantee' },
+    ],
+    hiddenFrameworkNote: 'the rendering guarantee depends on correct local use of safe and escapeHtml; the repository does not add the separate Kita XSS scanner because that would change the pinned TypeScript toolchain used by earlier probes',
+    boundaryFiles: {
+      composition: ['src/decision-workload/kita-rendering/app.ts'],
+      validation: ['src/decision-workload/kita-rendering/validation.ts'],
+      rendering: ['src/decision-workload/kita-rendering/views.tsx'],
+      persistence: ['src/decision-workload/shared/store.ts'],
+    },
+    traces: {
+      createOrder: ['kita-rendering/app.ts', 'kita-rendering/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
+      listOrdersHtml: ['kita-rendering/app.ts', 'shared/store.ts', 'kita-rendering/views.tsx', 'shared/types.ts'],
+      transitionOrder: ['kita-rendering/app.ts', 'shared/store.ts', 'shared/types.ts'],
+      exportOrdersJson: ['kita-rendering/app.ts', 'shared/store.ts', 'shared/types.ts'],
+    },
+  },
+  'drizzle-persistence': {
+    serverArgs: ['src/decision-workload/drizzle-persistence/server.ts'],
+    directory: 'src/decision-workload/drizzle-persistence',
+    description: 'Bun.serve with only the raw SQL store replaced by Drizzle ORM over bun:sqlite; routing, validation, rendering and business rules remain the native baseline choices',
+    concepts: [
+      { concept: 'route dispatch', implementation: 'manual pathname and regex branches copied from the native baseline' },
+      { concept: 'input validation', implementation: 'manual field and item validation copied from the native baseline' },
+      { concept: 'persistence', implementation: 'Drizzle table/query abstraction over the same SQLite schema, with raw DDL retained because runtime query building is the isolated dependency boundary' },
+    ],
+    hiddenFramework: [
+      { concept: 'SQL generation', implementation: 'Drizzle composes parameterized SQL from table definitions and query-builder calls' },
+      { concept: 'column/result mapping', implementation: 'Drizzle maps camelCase schema properties to snake_case columns and shaped result rows' },
+      { concept: 'transaction callback lifecycle', implementation: 'Drizzle owns transaction begin/commit/rollback around the callback' },
+    ],
+    hiddenFrameworkNote: 'the same SQLite constraints remain the correctness backstop; Drizzle schema declarations do not replace the raw migration DDL or encode every database CHECK constraint',
+    boundaryFiles: {
+      composition: ['src/decision-workload/drizzle-persistence/app.ts'],
+      validation: ['src/decision-workload/drizzle-persistence/validation.ts'],
+      rendering: ['src/decision-workload/shared/views.ts'],
+      persistence: ['src/decision-workload/drizzle-persistence/store.ts', 'src/decision-workload/drizzle-persistence/schema.ts'],
+    },
+    traces: {
+      createOrder: ['drizzle-persistence/app.ts', 'drizzle-persistence/validation.ts', 'shared/order-candidate.ts', 'drizzle-persistence/store.ts', 'drizzle-persistence/schema.ts', 'shared/types.ts'],
+      listOrdersHtml: ['drizzle-persistence/app.ts', 'drizzle-persistence/store.ts', 'drizzle-persistence/schema.ts', 'shared/views.ts', 'shared/types.ts'],
+      transitionOrder: ['drizzle-persistence/app.ts', 'drizzle-persistence/store.ts', 'drizzle-persistence/schema.ts', 'shared/types.ts'],
+      exportOrdersJson: ['drizzle-persistence/app.ts', 'drizzle-persistence/store.ts', 'drizzle-persistence/schema.ts', 'shared/types.ts'],
     },
   },
 };
@@ -93,6 +210,14 @@ const variant = variantDefinitions[variantName];
 if (!variant) {
   throw new Error(`unknown decision workload variant: ${variantName}`);
 }
+
+const artifactArgument = process.argv.includes('--artifact')
+  ? process.argv[process.argv.indexOf('--artifact') + 1]
+  : join(root, `benchmarks/results/${ci ? 'ci-' : ''}decision-workload-${variantName}.json`);
+if (!artifactArgument) {
+  throw new Error('artifact path is required');
+}
+const artifactPath = artifactArgument;
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -111,7 +236,7 @@ function walk(directory) {
     const path = join(directory, entry);
     if (statSync(path).isDirectory()) {
       files.push(...walk(path));
-    } else if (path.endsWith('.ts')) {
+    } else if (path.endsWith('.ts') || path.endsWith('.tsx')) {
       files.push(path);
     }
   }
@@ -177,7 +302,7 @@ function dependencyInventory(externalImports) {
     packages: Object.fromEntries(entries),
     totalFiles: entries.reduce((total, [, entry]) => total + entry.files, 0),
     totalLogicalBytes: entries.reduce((total, [, entry]) => total + entry.logicalBytes, 0),
-    measurementNote: 'production dependency closure inferred from declared package dependencies and installed package footprint; peer, optional and type-only capabilities are outside this closure; the footprint includes metadata, documentation and type artifacts, so it is not a dependency-owned application-code line count',
+    measurementNote: 'production dependency closure inferred from declared package dependencies and installed package footprint; peer and optional capabilities are outside this closure, while declared dependencies are included even when their payload is primarily type artifacts; the footprint includes metadata, documentation and type artifacts, so it is not a dependency-owned application-code line count',
   };
 }
 
@@ -201,7 +326,15 @@ function runtimeImportSpecifiers(source) {
 
 function resolveRelativeImport(file, specifier) {
   const target = join(dirname(file), specifier);
-  return target.endsWith('.ts') ? target : `${target}.ts`;
+  if (target.endsWith('.ts') || target.endsWith('.tsx')) {
+    return target;
+  }
+  for (const extension of ['.ts', '.tsx']) {
+    if (existsSync(`${target}${extension}`)) {
+      return `${target}${extension}`;
+    }
+  }
+  return `${target}.ts`;
 }
 
 function implementationFiles(directory) {
@@ -231,6 +364,50 @@ function traceabilityInventory() {
   }]));
 }
 
+function boundaryOwnership(fileStats) {
+  const boundaries = {};
+  const assignedFiles = new Set();
+  const missingFiles = [];
+  for (const boundary of ['composition', 'validation', 'rendering', 'persistence']) {
+    const files = variant.boundaryFiles[boundary] ?? [];
+    const stats = { files, fileCount: 0, totalLines: 0, codeLines: 0 };
+    for (const file of files) {
+      const fileStat = fileStats.get(file);
+      if (!fileStat) {
+        missingFiles.push(file);
+        continue;
+      }
+      assignedFiles.add(file);
+      stats.fileCount += 1;
+      stats.totalLines += fileStat.totalLines;
+      stats.codeLines += fileStat.codeLines;
+    }
+    boundaries[boundary] = stats;
+  }
+  const supportFiles = [];
+  let supportTotalLines = 0;
+  let supportCodeLines = 0;
+  for (const [file, stat] of [...fileStats.entries()].sort(([left], [right]) => left.localeCompare(right))) {
+    if (assignedFiles.has(file)) {
+      continue;
+    }
+    supportFiles.push(file);
+    supportTotalLines += stat.totalLines;
+    supportCodeLines += stat.codeLines;
+  }
+  boundaries.support = {
+    files: supportFiles,
+    fileCount: supportFiles.length,
+    totalLines: supportTotalLines,
+    codeLines: supportCodeLines,
+  };
+  return {
+    measurementNote: 'declarative semantic ownership by dependency boundary; support files are common application infrastructure and entrypoint code not being substituted in D2, while D1 framework variants keep the same baseline rendering/persistence files',
+    missingFiles: missingFiles.sort(),
+    boundaries,
+  };
+}
+
 function structuralInventory() {
   const directory = join(root, variant.directory);
   const sharedDirectory = join(root, 'src/decision-workload/shared');
@@ -247,6 +424,7 @@ function structuralInventory() {
   const externalImports = new Set();
   const externalTypeImports = new Set();
   const runtimeBuiltins = new Set();
+  const fileStats = new Map();
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     const lines = source.split(/\r?\n/);
@@ -257,6 +435,7 @@ function structuralInventory() {
     const fileCodeLines = lines.filter((line) => line.trim() && !line.trim().startsWith('//')).length;
     totalLines += fileTotalLines;
     codeLines += fileCodeLines;
+    fileStats.set(relative(root, file), { totalLines: fileTotalLines, codeLines: fileCodeLines });
     if (file.startsWith(sharedDirectory)) {
       sharedFiles += 1;
       sharedTotalLines += fileTotalLines;
@@ -299,7 +478,7 @@ function structuralInventory() {
       variantFiles,
       variantTotalLines,
       variantCodeLines,
-      measurementNote: 'shared lines are common application-owned infrastructure reused by every variant; variant lines are the marginal composition code for this implementation style',
+      measurementNote: 'shared lines are common application-owned infrastructure reused by the variant; variant lines are files physically present in the variant directory, including unchanged control copies in D2, so boundary ownership—not raw marginal variant totals—is the measure of isolated dependency cost',
     },
     codeOwnership: {
       applicationOwnedFiles: files.length,
@@ -314,10 +493,11 @@ function structuralInventory() {
     externalRuntimeDependencies: [...externalImports].sort(),
     externalTypeDependencies: [...externalTypeImports].sort(),
     dependencyFootprint: dependencyInventory(externalImports),
+    boundaryOwnership: boundaryOwnership(fileStats),
     routeInventory: JSON.parse(readFileSync(join(root, 'experiments/decision-workload/workload-contract.json'), 'utf8')).routes.length,
     concepts: {
       inventoryMode: 'declarative variant metadata; not automatic framework tracing',
-      explicit: [...sharedConcepts, ...variant.concepts],
+      explicit: [...new Map([...sharedConcepts, ...variant.concepts].map((entry) => [entry.concept, entry])).values()],
       hiddenFramework: variant.hiddenFramework,
       hiddenFrameworkNote: variant.hiddenFrameworkNote,
     },
@@ -411,6 +591,7 @@ async function measureOperation(iterations, operation) {
     medianMs: median(samples),
     minMs: Math.min(...samples),
     maxMs: Math.max(...samples),
+    samplesMs: samples,
   };
 }
 
@@ -675,7 +856,7 @@ async function main() {
     const cold = await measureColdStart(tempRoot);
     const warm = await measureWarm(tempRoot);
     const artifact = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       artifact: `decision-workload-${variantName}`,
       generatedAt: new Date().toISOString(),
       profile: ci ? 'ci' : 'full',

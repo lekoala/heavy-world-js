@@ -1,7 +1,8 @@
 import { Hono } from 'hono';
 import { expiredSessionCookie, sessionCookie, sessionCookieId, SessionStore } from '../shared/auth';
 import { formString, html, json, redirect, storeStatus } from '../shared/http';
-import { OrderStore, StoreError } from '../shared/store';
+import { OrderStore } from '../shared/store';
+import { StoreError } from '../shared/store-error';
 import type { SessionRecord } from '../shared/types';
 import { escapeHtml, layout, loginPage, newOrderPage, orderDetailPage, ordersPage } from '../shared/views';
 import { orderInputFromForm, parseStatusFilter, validateOrderInput } from './validation';

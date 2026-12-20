@@ -1,4 +1,5 @@
 import { Database } from 'bun:sqlite';
+import { StoreError } from './store-error';
 import type { OrderInput, OrderItemInput, OrderRecord, OrderScope, OrderStatus, UserRecord } from './types';
 
 interface OrderRow {
@@ -21,15 +22,6 @@ interface ItemRow {
 }
 
 const itemLookupBatchSize = 500;
-
-export class StoreError extends Error {
-  constructor(
-    readonly code: 'duplicate-reference' | 'not-found' | 'forbidden' | 'invalid-transition',
-    message: string,
-  ) {
-    super(message);
-  }
-}
 
 function mapItems(rows: ItemRow[]): OrderItemInput[] {
   return rows.map((row) => ({

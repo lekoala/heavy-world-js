@@ -20,6 +20,7 @@ Cross-cutting observations supported so far:
 | Distribution is part of the design | A fast executable can still be expensive to provision, compile, install or distribute. | [Findings](https://lekoala.github.io/heavy-world-js/findings.html#distribution-is-part-of-the-design) |
 | Development and production have different optima | The fastest feedback loop and the fastest execution lane can be different choices. | [Findings](https://lekoala.github.io/heavy-world-js/findings.html#development-and-production-have-different-optima) |
 | Compiler guidance is not a performance budget | Compiler diagnostics identify opportunities to test, not guaranteed savings. | [Findings](https://lekoala.github.io/heavy-world-js/findings.html#compiler-guidance-is-not-a-performance-budget) |
+| Dependencies have adoption boundaries | A dedicated dependency is not automatically profitable at small fixed application scale. | [Findings](https://lekoala.github.io/heavy-world-js/findings.html#dependencies-have-adoption-boundaries) |
 
 These are observations inside explicit validity perimeters, not universal laws.
 
@@ -33,7 +34,7 @@ These are observations inside explicit validity perimeters, not universal laws.
 | [Compiler Provisioning Tax](experiments/compiler-provisioning-tax/README.md) | Typia, `ttsc`, TypeScript-Go and isolated cache layers | Feasibility |
 | [Rendering Economics](experiments/rendering-economics/README.md) | String, array, tagged-template and generator rendering under Node.js and Bun | Controlled evidence · isolated mechanics |
 | [Development Loop Economics](experiments/development-loop-economics/README.md) | Equivalent analyzer evolution in TypeScript/Bun and release Rust | Feasibility |
-| [Dependency Economics](experiments/decision-workload/README.md) | The same order-management contract in native Bun, Hono and Elysia | Controlled evidence · application-shaped contract |
+| [Dependency Economics](experiments/decision-workload/README.md) | The same order-management contract across framework composition and isolated marginal dependencies | Controlled evidence · application-shaped contract |
 
 ## Research principles
 
@@ -75,4 +76,4 @@ Raw artifacts live under `benchmarks/results/`; detailed reports live under `exp
 
 ## Status
 
-The repository contains controlled isolation evidence, some framework-transfer evidence and feasibility probes. It does not yet contain evidence from production-real applications for these conclusions. The next major research direction is marginal and evolutionary Dependency Economics using the Decision Workload as common evidence infrastructure.
+The repository contains controlled isolation evidence, some framework-transfer evidence and feasibility probes. It does not yet contain evidence from production-real applications for these conclusions. The next major research direction is evolutionary Dependency Economics using the Decision Workload as common evidence infrastructure, now that isolated marginal dependencies have been measured without combining them.

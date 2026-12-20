@@ -1,12 +1,17 @@
-import { OrderStore } from '../src/decision-workload/shared/store';
+import { OrderStore as SqlOrderStore } from '../src/decision-workload/shared/store';
+import { OrderStore as DrizzleOrderStore } from '../src/decision-workload/drizzle-persistence/store';
 import { assertOrderTransactionRollback } from './lib/order-transaction-probe';
 import type { OrderTransactionAtomicityProbe } from './lib/order-transaction-probe';
 
-const dbPath = process.argv[2];
+const storeName = process.argv.find((argument) => argument.startsWith('--store='))?.slice('--store='.length) ?? 'sql';
+const dbPath = process.argv.filter((argument, index) => index >= 2 && !argument.startsWith('--'))[0];
 if (!dbPath) {
   throw new Error('database path is required');
 }
-const store = new OrderStore(dbPath);
+if (!['sql', 'drizzle'].includes(storeName)) {
+  throw new Error(`unknown order store probe: ${storeName}`);
+}
+const store = storeName === 'drizzle' ? new DrizzleOrderStore(dbPath) : new SqlOrderStore(dbPath);
 const probe: OrderTransactionAtomicityProbe = {
   insertParentThenFailingItem: (scope) => {
     try {
@@ -29,7 +34,7 @@ const probe: OrderTransactionAtomicityProbe = {
 };
 try {
   await assertOrderTransactionRollback(probe);
-  console.log('order transaction rollback passed');
+  console.log(`order transaction rollback passed for ${storeName}`);
 } finally {
   await probe.close();
 }
