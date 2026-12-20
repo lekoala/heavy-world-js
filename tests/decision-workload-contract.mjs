@@ -9,6 +9,22 @@ const tempRoot = mkdtempSync(join(tmpdir(), 'decision-workload-contract-'));
 const dbPath = join(tempRoot, 'contract.sqlite');
 let serverProcess;
 
+const variants = {
+  native: {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/native/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts'],
+  },
+};
+
+const variantArg = process.argv.find((argument) => argument.startsWith('--variant='));
+const variantName = variantArg ? variantArg.slice('--variant='.length) : 'native';
+const variant = variants[variantName];
+if (!variant) {
+  throw new Error(`unknown decision workload variant: ${variantName}`);
+}
+
 function waitForServer(child) {
   return new Promise((resolve, reject) => {
     let output = '';
@@ -98,8 +114,7 @@ function orderFields(reference, overrides = {}) {
 }
 
 async function expectOrderTransactionRollback() {
-  const probePath = join(root, 'scripts/assert-order-transaction.ts');
-  const child = spawn('bun', [probePath, join(tempRoot, 'rollback.sqlite')], {
+  const child = spawn(variant.rollbackCommand, [...variant.rollbackArgs, join(tempRoot, 'rollback.sqlite')], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -111,7 +126,7 @@ async function expectOrderTransactionRollback() {
 }
 
 async function main() {
-  serverProcess = spawn('bun', ['src/decision-workload/native/server.ts'], {
+  serverProcess = spawn(variant.serverCommand, [...variant.serverArgs], {
     cwd: root,
     env: { ...process.env, DECISION_WORKLOAD_PORT: '0', DECISION_WORKLOAD_DB: dbPath },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -296,7 +311,7 @@ async function main() {
   assert.doesNotMatch(filteredHtml, /ORD-000200/);
 
   await expectOrderTransactionRollback();
-  console.log('decision workload native contract passed');
+  console.log(`decision workload contract passed for variant ${variantName}`);
 }
 
 try {

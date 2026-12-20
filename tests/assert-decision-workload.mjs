@@ -82,13 +82,15 @@ check(artifact.warm?.datasets?.small?.seededAgentOrders < artifact.warm?.dataset
 check(artifact.warm?.datasets?.standard?.seededAgentOrders < artifact.warm?.datasets?.large?.seededAgentOrders, 'standard dataset must be smaller than large');
 check(artifact.warm?.transactionalCreate?.dataset === 'standard-copy', 'transactional creation must use the standard dataset copy');
 check(artifact.warm?.transactionalCreate?.growthNote?.includes('intentionally persists'), 'transactional creation must disclose dataset growth');
-check(artifact.warm?.transactionalCreate?.warmupNote?.includes('discarded copy'), 'transactional creation warmup must not mutate the measured initial state');
+check(artifact.warm?.transactionalCreate?.warmupNote?.includes('measured process is warmed with non-mutating reads'), 'transactional creation must warm the measured process without mutating its initial state');
+check(artifact.warm?.transactionalCreate?.warmupNote?.includes('not prewarmed'), 'transactional creation must disclose that the mutating operation itself is not prewarmed');
 check(artifact.warm?.concurrentRead?.warmupBatch === true, 'concurrent reads must use an explicit warmup batch');
 check(artifact.warm?.concurrentRead?.measuredBatches >= 3, 'concurrent reads must measure multiple batches');
 check(Array.isArray(artifact.warm?.concurrentRead?.batchTotalsMs), 'concurrent reads must retain raw batch timings');
 check(artifact.warm?.concurrentRead?.concurrency === 10, 'concurrent read must use ten workers');
 check(artifact.warm?.concurrentRead?.throughputRequestsPerSecond > 0, 'concurrent throughput must be positive');
 check(artifact.warm?.residentSetAfterWarmupMiB > 0, 'resident set after warmup must be recorded');
+check(artifact.warm?.representationProtocol?.includes('alternates'), 'representation protocol must disclose HTML/JSON alternation');
 check(artifact.warm?.measurementNote?.includes('not deployed-system capacity evidence') || artifact.warm?.measurementNote?.includes('rather than deployed-system capacity evidence'), 'warm measurements must carry their capacity limit');
 
 if (failures.length > 0) {

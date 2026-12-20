@@ -38,7 +38,7 @@ The probe separates three evidence classes:
 2. **Cold lifecycle** — process start to `/health`, credential verification, first post-login HTML orders page and their composition.
 3. **Warm behavior** — explicit warmup, median HTML-list rendering and JSON export across small/standard/large seeded datasets, transactional creation from an independent standard-dataset copy, simple concurrent reads and resident memory after warmup.
 
-Correctness is behavioral, not benchmark-shaped. `tests/decision-workload-native-contract.mjs` starts the real server and verifies authentication failure, cookie attributes, CSRF refusal for form/JSON/logout mutations, input trimming, numeric conversion, ignored unknown fields, boolean and unsafe-number rejection, malformed/validation error shapes, scoped visibility, role-dependent transitions, filtering, JSON export shape, duplicate-reference refusal and transaction rollback. The rollback proof is deliberately outside HTTP validation. Its common capability lives in `scripts/lib/order-transaction-probe.ts`: each persistence implementation must expose a narrow test hook that proves the expected failure happened at item insertion after parent insertion, then prove that neither parent nor item survives. The native adapter currently triggers and recognizes that failure through the SQL item quantity constraint without making the whole store abstract.
+Correctness is behavioral, not benchmark-shaped. `tests/decision-workload-contract.mjs --variant=native` starts the real server and verifies authentication failure, cookie attributes, CSRF refusal for form/JSON/logout mutations, input trimming, numeric conversion, ignored unknown fields, boolean and unsafe-number rejection, malformed/validation error shapes, scoped visibility, role-dependent transitions, filtering, JSON export shape, duplicate-reference refusal and transaction rollback. The rollback proof is deliberately outside HTTP validation. Its common capability lives in `scripts/lib/order-transaction-probe.ts`: each persistence implementation must expose a narrow test hook that proves the expected failure happened at item insertion after parent insertion, then prove that neither parent nor item survives. The native adapter currently triggers and recognizes that failure through the SQL item quantity constraint without making the whole store abstract. The runner is variant-independent: the variant registry only selects the server entrypoint and rollback adapter, while every variant must satisfy the same assertions without framework-specific conditions.
 
 All measurements are single-process local loopback evidence on one machine. They are comparative support for later variants, not deployed-system capacity evidence.
 
@@ -67,10 +67,10 @@ The structural inventory is explicit about ownership: these are application-owne
 
 | measure | median |
 |---|---:|
-| process start to `/health` | 12.07 ms |
-| login including Argon2id credential verification | 119.55 ms |
-| first HTML orders page after login | 1.34 ms |
-| login to first correct business page | 120.46 ms |
+| process start to `/health` | 12.38 ms |
+| login including Argon2id credential verification | 136.54 ms |
+| first HTML orders page after login | 1.45 ms |
+| login to first correct business page | 137.73 ms |
 
 The database is provisioned before process startup so these measurements represent application start rather than repeated user-seed provisioning. The large first-feedback component is deliberately not hidden: password verification is a security cost, and the first business page itself is fast after authentication. The measurement separates those two effects rather than reporting a single misleading startup number. Raw samples remain noisy on the shared measurement machine; the artifact preserves them rather than hiding that variability behind the medians.
 
@@ -78,17 +78,17 @@ The database is provisioned before process startup so these measurements represe
 
 | operation and dataset | median |
 |---|---:|
-| HTML order list, 5 seeded agent orders | 0.43 ms |
-| HTML order list, 50 seeded agent orders | 0.58 ms |
-| HTML order list, 200 seeded agent orders | 0.67 ms |
-| scoped JSON export, 5 seeded agent orders | 0.15 ms |
-| scoped JSON export, 50 seeded agent orders | 0.56 ms |
-| scoped JSON export, 200 seeded agent orders | 0.69 ms |
-| transactional order creation, standard dataset | 1.84 ms |
+| HTML order list, 5 seeded agent orders | 0.26 ms |
+| HTML order list, 50 seeded agent orders | 0.47 ms |
+| HTML order list, 200 seeded agent orders | 0.72 ms |
+| scoped JSON export, 5 seeded agent orders | 0.19 ms |
+| scoped JSON export, 50 seeded agent orders | 0.43 ms |
+| scoped JSON export, 200 seeded agent orders | 0.66 ms |
+| transactional order creation, standard dataset | 1.61 ms |
 
-Read/export measurements use independent copies of the same deterministic seeded database. Each operation is explicitly warmed, then measured in three rotated rounds; the reported value is the median of round medians, and the artifact retains every round median. Small, standard and large datasets contain 5, 50 and 200 agent-owned orders in the full profile. The HTML list is deliberately bounded to 100 rows, while JSON export returns the complete scoped collection; representation costs therefore remain separated from unbounded browser rendering. Transactional creation warms up in a discarded copy, then starts timed measurement from another copy of the same standard dataset. It intentionally persists each measured order, so its artifact discloses incremental dataset growth rather than pretending that mutation is read-only.
+Read/export measurements use independent copies of the same deterministic seeded database. Each operation is explicitly warmed, then measured in three rounds; dataset order rotates and HTML/JSON measurement order alternates between rounds. The reported value is the median of round medians, and the artifact retains every round median. Small, standard and large datasets contain 5, 50 and 200 agent-owned orders in the full profile. The HTML list is deliberately bounded to 100 rows, while JSON export returns the complete scoped collection; representation costs therefore remain separated from unbounded browser rendering. Transactional creation warms the measured process with non-mutating reads on its initial standard dataset, because successful creation warmup would mutate that dataset. It intentionally persists each measured order, so its artifact discloses both the non-mutating warmup boundary and incremental dataset growth rather than pretending that mutation is read-only.
 
-In the simple ten-worker concurrent read path, each measured batch contained 200 requests; the median batch took 32.84 ms (6,090 requests/s in this local profile) across 7 measured batches. Resident memory after warmup was 47.3 MiB. These numbers are baseline lifecycle/context evidence only; they do not establish production capacity or a framework ranking. The artifact keeps per-batch concurrency timings because even the medians can move materially on this shared measurement machine.
+In the simple ten-worker concurrent read path, each measured batch contained 200 requests; the median batch took 51.53 ms (3,881 requests/s in this local profile) across 7 measured batches. Resident memory after warmup was 46.1 MiB. These numbers are baseline lifecycle/context evidence only; they do not establish production capacity or a framework ranking. The artifact keeps per-batch concurrency timings because even the medians can move materially on this shared measurement machine.
 
 ## Interpretation inside the perimeter
 

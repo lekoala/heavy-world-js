@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "artifact": "decision-workload-native",
-  "generatedAt": "2026-12-20T07:20:21.125Z",
+  "generatedAt": "2026-12-20T07:31:21.391Z",
   "profile": "full",
   "runtime": {
     "bunVersion": "1.5.0",
@@ -134,61 +134,61 @@
   },
   "cold": {
     "iterations": 11,
-    "processStartToHealthMedianMs": 12.074376999999913,
-    "loginMedianMs": 119.54689700000017,
-    "firstOrdersHtmlAfterLoginMedianMs": 1.340288999999757,
-    "loginToFirstOrdersHtmlMedianMs": 120.45870999999988,
+    "processStartToHealthMedianMs": 12.37501999999995,
+    "loginMedianMs": 136.54069299999992,
+    "firstOrdersHtmlAfterLoginMedianMs": 1.4527490000000398,
+    "loginToFirstOrdersHtmlMedianMs": 137.73393499999997,
     "startupSamplesMs": [
-      66.842152,
-      14.348627999999962,
-      11.36603500000001,
-      15.477204999999913,
-      14.464971999999989,
-      10.41168499999958,
-      10.845146000000113,
-      12.074376999999913,
-      9.85214300000007,
-      14.283804000000146,
-      11.45293600000059
+      43.103403999999955,
+      16.74159199999997,
+      11.123807999999826,
+      16.68771199999992,
+      13.164350000000013,
+      12.37501999999995,
+      12.045199000000139,
+      10.32502199999999,
+      11.787919999999758,
+      13.818578999999772,
+      10.770158000000265
     ],
     "loginSamplesMs": [
-      129.67954500000002,
-      124.59184099999993,
-      116.86302599999999,
-      126.28876600000012,
-      128.10317299999997,
-      115.67929000000004,
-      116.84015099999988,
-      124.30556200000001,
-      119.54689700000017,
-      113.00378799999999,
-      117.58313300000009
+      126.49074399999995,
+      119.12318900000002,
+      116.86283299999991,
+      136.54069299999992,
+      139.0702060000001,
+      139.04405300000008,
+      122.28647300000011,
+      117.99852499999997,
+      139.53325499999983,
+      157.01834099999996,
+      175.60164499999973
     ],
     "firstOrdersHtmlAfterLoginSamplesMs": [
-      1.6961810000000241,
-      1.5421859999999015,
-      1.3078909999999269,
-      1.3385250000001179,
-      1.7182949999998982,
-      1.2178109999999833,
-      1.401365000000169,
-      1.310805000000073,
-      0.9106379999998353,
-      1.661826999999903,
-      1.340288999999757
+      4.17614100000003,
+      1.6485079999999925,
+      2.060574000000088,
+      1.1906710000000658,
+      1.4527490000000398,
+      1.8877950000000965,
+      1.2046500000001288,
+      0.9394299999999021,
+      1.338212999999996,
+      2.2334100000002763,
+      1.1151810000001205
     ],
     "firstCorrectFeedbackSamplesMs": [
-      131.378334,
-      126.13591399999996,
-      118.17284900000004,
-      127.63007300000004,
-      129.82324700000004,
-      116.89937099999997,
-      118.24348299999974,
-      125.61808400000018,
-      120.45870999999988,
-      114.66744199999994,
-      118.92473700000028
+      130.66998,
+      120.7735879999999,
+      118.9254219999998,
+      137.73393499999997,
+      140.52528299999994,
+      140.9341370000002,
+      123.49291900000026,
+      118.93941300000006,
+      140.87280199999987,
+      159.25322800000004,
+      176.72963100000015
     ]
   },
   "warm": {
@@ -211,26 +211,26 @@
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.4390024999997877,
-            0.43051699999978155,
-            0.1604619999998249
+            0.4045654999999897,
+            0.17751250000037544,
+            0.2550919999994221
           ],
-          "medianMs": 0.43051699999978155,
-          "minRoundMedianMs": 0.1604619999998249,
-          "maxRoundMedianMs": 0.4390024999997877
+          "medianMs": 0.2550919999994221,
+          "minRoundMedianMs": 0.17751250000037544,
+          "maxRoundMedianMs": 0.4045654999999897
         },
         "exportJson": {
           "warmupIterations": 10,
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.3103934999999183,
-            0.13688399999955436,
-            0.15205500000047323
+            0.3616154999999708,
+            0.18792450000000827,
+            0.18061049999960233
           ],
-          "medianMs": 0.15205500000047323,
-          "minRoundMedianMs": 0.13688399999955436,
-          "maxRoundMedianMs": 0.3103934999999183
+          "medianMs": 0.18792450000000827,
+          "minRoundMedianMs": 0.18061049999960233,
+          "maxRoundMedianMs": 0.3616154999999708
         }
       },
       "standard": {
@@ -240,26 +240,26 @@
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.5970779999997831,
-            0.581365999999889,
-            0.3988869999993767
+            0.5846660000001975,
+            0.4746124999996937,
+            0.4430884999992486
           ],
-          "medianMs": 0.581365999999889,
-          "minRoundMedianMs": 0.3988869999993767,
-          "maxRoundMedianMs": 0.5970779999997831
+          "medianMs": 0.4746124999996937,
+          "minRoundMedianMs": 0.4430884999992486,
+          "maxRoundMedianMs": 0.5846660000001975
         },
         "exportJson": {
           "warmupIterations": 10,
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.5992270000001554,
-            0.5557549999998628,
-            0.481373000000076
+            0.4271195000001171,
+            0.5232569999998304,
+            0.2921329999999216
           ],
-          "medianMs": 0.5557549999998628,
-          "minRoundMedianMs": 0.481373000000076,
-          "maxRoundMedianMs": 0.5992270000001554
+          "medianMs": 0.4271195000001171,
+          "minRoundMedianMs": 0.2921329999999216,
+          "maxRoundMedianMs": 0.5232569999998304
         }
       },
       "large": {
@@ -269,39 +269,40 @@
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.7206654999999955,
-            0.6578059999997095,
-            0.6705680000000029
+            0.7818864999999278,
+            0.7209990000005746,
+            0.6479925000003277
           ],
-          "medianMs": 0.6705680000000029,
-          "minRoundMedianMs": 0.6578059999997095,
-          "maxRoundMedianMs": 0.7206654999999955
+          "medianMs": 0.7209990000005746,
+          "minRoundMedianMs": 0.6479925000003277,
+          "maxRoundMedianMs": 0.7818864999999278
         },
         "exportJson": {
           "warmupIterations": 10,
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.687896500000079,
-            0.6287804999997206,
-            0.6913030000000617
+            0.692661500000213,
+            0.6561844999996538,
+            0.611980499999845
           ],
-          "medianMs": 0.687896500000079,
-          "minRoundMedianMs": 0.6287804999997206,
-          "maxRoundMedianMs": 0.6913030000000617
+          "medianMs": 0.6561844999996538,
+          "minRoundMedianMs": 0.611980499999845,
+          "maxRoundMedianMs": 0.692661500000213
         }
       }
     },
+    "representationProtocol": "three rotated rounds; dataset order rotates each round and HTML/JSON measurement order alternates each round",
     "transactionalCreate": {
       "dataset": "standard-copy",
       "initiallySeededAgentOrders": 50,
       "growthNote": "each creation intentionally persists; samples therefore include the incremental growth of a small standard dataset, while read/export measurements use independent unmodified copies",
       "warmupIterations": 10,
-      "warmupNote": "warmup creations run in a discarded copy, so every timed creation measurement starts from the same seeded standard state",
+      "warmupNote": "the measured process is warmed with non-mutating reads on its initial standard dataset; creation requests are not prewarmed because every successful creation mutates that dataset",
       "iterations": 60,
-      "medianMs": 1.8430495000002338,
-      "minMs": 0.9297000000005937,
-      "maxMs": 97.18376900000112
+      "medianMs": 1.6054530000010345,
+      "minMs": 0.9875059999994846,
+      "maxMs": 19.57361900000069
     },
     "concurrentRead": {
       "dataset": "standard-copy",
@@ -312,19 +313,19 @@
       "measuredBatches": 7,
       "warmupBatch": true,
       "batchTotalsMs": [
-        31.27934699999969,
-        26.915759000001344,
-        38.03168299999925,
-        32.839303999999174,
-        28.606422000000748,
-        38.75452399999995,
-        43.96882800000094
+        56.94849500000055,
+        51.52789499999926,
+        42.82992999999988,
+        59.45789900000091,
+        45.25895600000149,
+        58.8259479999997,
+        47.19364900000073
       ],
-      "totalMs": 32.839303999999174,
-      "throughputRequestsPerSecond": 6090.263057950468,
-      "residentSetAfterWarmupMiB": 47.3359375
+      "totalMs": 51.52789499999926,
+      "throughputRequestsPerSecond": 3881.392787343688,
+      "residentSetAfterWarmupMiB": 46.1171875
     },
-    "residentSetAfterWarmupMiB": 47.3359375,
+    "residentSetAfterWarmupMiB": 46.1171875,
     "measurementNote": "single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples, and these are comparative rather than deployed-system capacity evidence"
   }
 }

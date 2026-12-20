@@ -379,20 +379,33 @@ async function measureReadRepresentation(tempRoot, datasets) {
       const server = await startServer(provisionDatasetCopy(tempRoot, label, datasets[label]));
       try {
         const agent = await login(server.baseUrl, 'agent', 'agent-password');
-        const readHtml = await measureOperationWithWarmup(warmIterations, warmupIterations, async () => {
-          const response = await fetch(`${server.baseUrl}/orders`, { headers: headers(agent) });
-          const body = await response.text();
-          if (response.status !== 200 || !body.includes('<h1>Orders</h1>')) {
-            throw new Error(`unexpected order list response ${response.status}`);
-          }
-        });
-        const exportJson = await measureOperationWithWarmup(warmIterations, warmupIterations, async () => {
-          const response = await fetch(`${server.baseUrl}/orders/export.json`, { headers: headers(agent) });
-          const body = await response.json();
-          if (response.status !== 200 || !Array.isArray(body.orders)) {
-            throw new Error(`unexpected export response ${response.status}`);
-          }
-        });
+        async function measureReadHtml() {
+          return measureOperationWithWarmup(warmIterations, warmupIterations, async () => {
+            const response = await fetch(`${server.baseUrl}/orders`, { headers: headers(agent) });
+            const body = await response.text();
+            if (response.status !== 200 || !body.includes('<h1>Orders</h1>')) {
+              throw new Error(`unexpected order list response ${response.status}`);
+            }
+          });
+        }
+        async function measureExportJson() {
+          return measureOperationWithWarmup(warmIterations, warmupIterations, async () => {
+            const response = await fetch(`${server.baseUrl}/orders/export.json`, { headers: headers(agent) });
+            const body = await response.json();
+            if (response.status !== 200 || !Array.isArray(body.orders)) {
+              throw new Error(`unexpected export response ${response.status}`);
+            }
+          });
+        }
+        let readHtml;
+        let exportJson;
+        if (round % 2 === 0) {
+          readHtml = await measureReadHtml();
+          exportJson = await measureExportJson();
+        } else {
+          exportJson = await measureExportJson();
+          readHtml = await measureReadHtml();
+        }
         collected[label].readHtml.push(readHtml);
         collected[label].exportJson.push(exportJson);
       } finally {
@@ -428,21 +441,24 @@ async function createOrderRequest(server, agent, sequence) {
 
 async function measureTransactionalCreate(tempRoot, standardOrders) {
   const warmupIterations = ci ? 3 : 10;
-  const warmupServer = await startServer(provisionDatasetCopy(tempRoot, 'standard', standardOrders));
-  try {
-    const agent = await login(warmupServer.baseUrl, 'agent', 'agent-password');
-    let warmupSequence = 700000;
-    for (let index = 0; index < warmupIterations; index += 1) {
-      warmupSequence += 1;
-      await createOrderRequest(warmupServer, agent, warmupSequence);
-    }
-  } finally {
-    await stopServer(warmupServer);
-  }
-
   const server = await startServer(provisionDatasetCopy(tempRoot, 'standard', standardOrders));
   try {
     const agent = await login(server.baseUrl, 'agent', 'agent-password');
+    for (let index = 0; index < warmupIterations; index += 1) {
+      const exportRound = index % 2 === 1;
+      const response = await fetch(`${server.baseUrl}${exportRound ? '/orders/export.json' : '/orders'}`, { headers: headers(agent) });
+      if (exportRound) {
+        const body = await response.json();
+        if (response.status !== 200 || !Array.isArray(body.orders)) {
+          throw new Error(`unexpected warmup export response ${response.status}`);
+        }
+      } else {
+        const body = await response.text();
+        if (response.status !== 200 || !body.includes('<h1>Orders</h1>')) {
+          throw new Error(`unexpected warmup HTML response ${response.status}`);
+        }
+      }
+    }
     let sequence = 800000;
     const measured = await measureOperation(mutationIterations, async () => {
       sequence += 1;
@@ -453,7 +469,7 @@ async function measureTransactionalCreate(tempRoot, standardOrders) {
       initiallySeededAgentOrders: standardOrders,
       growthNote: 'each creation intentionally persists; samples therefore include the incremental growth of a small standard dataset, while read/export measurements use independent unmodified copies',
       warmupIterations,
-      warmupNote: 'warmup creations run in a discarded copy, so every timed creation measurement starts from the same seeded standard state',
+      warmupNote: 'the measured process is warmed with non-mutating reads on its initial standard dataset; creation requests are not prewarmed because every successful creation mutates that dataset',
       ...measured,
     };
   } finally {
@@ -514,6 +530,7 @@ async function measureWarm(tempRoot) {
   return {
     datasets: Object.fromEntries(Object.entries(datasets).map(([label, orderCount]) => [label, { seededAgentOrders: orderCount }])),
     representation,
+    representationProtocol: 'three rotated rounds; dataset order rotates each round and HTML/JSON measurement order alternates each round',
     transactionalCreate,
     concurrentRead,
     residentSetAfterWarmupMiB: concurrentRead.residentSetAfterWarmupMiB,
