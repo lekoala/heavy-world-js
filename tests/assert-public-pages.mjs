@@ -28,6 +28,7 @@ const required = [
   'docs/research/type-validation-economics.html',
   'docs/research/compiler-provisioning-tax.html',
   'docs/research/rendering-economics.html',
+  'docs/research/development-loop-economics.html',
 ];
 for (const path of required) {
   check(existsSync(join(root, path)), `${path} must exist`);
@@ -49,6 +50,11 @@ for (const expected of ['A case study of Typia, ttsc and TypeScript-Go', 'Why Ty
 const methodology = read('docs/methodology.md');
 for (const expected of ['Generalize the questions, particularize the evidence', 'Independence does not require anonymity']) {
   check(methodology.includes(expected), `methodology must include ${expected}`);
+}
+
+const developmentLoop = read('docs/research/development-loop-economics.html');
+for (const expected of ['A case study of evolving the same CSS analyzer in TypeScript/Bun and release Rust', '161.6 ms vs 451.9 ms', '623.3 ms', '5.3 ms vs 86.9 ms', '68.9 MiB vs 0.36 MiB', 'not general developer productivity', 'make bench-development-loop']) {
+  check(developmentLoop.includes(expected), `development loop page must include ${expected}`);
 }
 
 const rendering = read('docs/research/rendering-economics.html');

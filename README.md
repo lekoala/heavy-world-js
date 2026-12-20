@@ -95,6 +95,8 @@ DT3 then isolates implementation design with a same-algorithm CSS structural ana
 
 The DT3 factorial follow-up separates scanner representation from hash specialization across four TypeScript variants under Bun JIT and AOT. Its central result is methodological as well as performance-related: byte-oriented representation robustly reduces memory and is the clearest AOT representation effect, removing the hash-loop compiler warning has no stable cross-runtime wall-time win, and the structural hashing used to prove equivalence is itself a material share of the measured workload.
 
+Development Loop Economics then changes scale: instead of asking which implementation is faster once built, it measures small functional evolutions of equivalent TypeScript and Rust analyzers. Its central result is lifecycle-shaped: direct TypeScript has the lowest measured edit-check-test wall time, Rust has the lowest runtime and memory cost, and Bun AOT is a distribution lane whose compile cost dominates a one-edit validation loop.
+
 ### Decision Workload — native baseline infrastructure
 
 The decision workload establishes a small framework-independent order-management application as a common evidence support for dependency, architecture, development-loop, persistence and request-context experiments. The first implementation is a native Bun baseline using `Bun.serve`, `bun:sqlite`, manual validation, sessions, CSRF, HTML escaping and SQL transactions.
@@ -136,6 +138,8 @@ make bench-aot-oriented-ci  # CI-sized DT3 AOT-oriented design probe
 make bench-aot-oriented     # full DT3 AOT-oriented design probe
 make bench-aot-factorial-ci # CI-sized DT3 factorial follow-up probe
 make bench-aot-factorial    # full DT3 factorial follow-up probe
+make bench-development-loop-ci # CI-sized development loop probe
+make bench-development-loop    # full development loop probe
 make test-decision-workload  # behavioral decision-workload contract
 make bench-decision-workload-ci # CI-sized native decision-workload probe
 make bench-decision-workload   # full native decision-workload probe
@@ -145,4 +149,4 @@ Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifa
 
 ## Status
 
-The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See the current findings and validity perimeters for [AOT Runtime Shift](experiments/aot-runtime-shift/README.md), [Runtime Shift Transfer](experiments/runtime-shift-transfer/README.md), [Type & Validation Economics](experiments/type-validation-economics/README.md), [Compiler Provisioning Tax](experiments/compiler-provisioning-tax/README.md), [Rendering Economics](experiments/rendering-economics/README.md), [Developer Tooling Economics](experiments/developer-tooling-economics/README.md) and [Decision Workload](experiments/decision-workload/README.md).
+The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See the current findings and validity perimeters for [AOT Runtime Shift](experiments/aot-runtime-shift/README.md), [Runtime Shift Transfer](experiments/runtime-shift-transfer/README.md), [Type & Validation Economics](experiments/type-validation-economics/README.md), [Compiler Provisioning Tax](experiments/compiler-provisioning-tax/README.md), [Rendering Economics](experiments/rendering-economics/README.md), [Developer Tooling Economics](experiments/developer-tooling-economics/README.md), [Development Loop Economics](experiments/development-loop-economics/README.md) and [Decision Workload](experiments/decision-workload/README.md).

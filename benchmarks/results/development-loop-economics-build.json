@@ -1,0 +1,251 @@
+{
+  "experiment": "development-loop-economics",
+  "phase": "build",
+  "generatedAt": "2026-12-20T11:33:33.070Z",
+  "profile": "full",
+  "platform": {
+    "platform": "linux",
+    "release": "6.8.0-1060-aws",
+    "arch": "x64",
+    "cpuCount": 8,
+    "cpuModel": "Intel(R) Xeon(R) Processor"
+  },
+  "toolchains": {
+    "bun": "1.5.0",
+    "node": "v24.11.1",
+    "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)"
+  },
+  "scenarios": [
+    {
+      "id": "base",
+      "typeScript": "src/tooling-dt3/css-analyzer-factorial-d-byte-opt-hash.ts",
+      "rust": "src/tooling-dt3/css-analyzer-factorial.rs"
+    },
+    {
+      "id": "empty-rules",
+      "typeScript": "src/tooling-dle/css-analyzer-ts-empty-rules.ts",
+      "rust": "src/tooling-dle/css-analyzer-rust-empty-rules.rs"
+    },
+    {
+      "id": "important-whitespace",
+      "typeScript": "src/tooling-dle/css-analyzer-ts-important-whitespace.ts",
+      "rust": "src/tooling-dle/css-analyzer-rust-important-whitespace.rs"
+    },
+    {
+      "id": "text-output",
+      "typeScript": "src/tooling-dle/css-analyzer-ts-text-output.ts",
+      "rust": "src/tooling-dle/css-analyzer-rust-text-output.rs"
+    }
+  ],
+  "builds": [
+    {
+      "id": "measure-process-helper",
+      "command": [
+        "cc",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-o",
+        "artifacts-dle/measure-process",
+        "scripts/measure-process.c"
+      ],
+      "wallMs": 72.506859,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/measure-process",
+          "bytes": 16712
+        }
+      ]
+    },
+    {
+      "id": "base-bun-aot",
+      "scenario": "base",
+      "command": [
+        "bun",
+        "compile",
+        "src/tooling-dt3/css-analyzer-factorial-d-byte-opt-hash.ts",
+        "--outfile",
+        "artifacts-dle/css-analyzer-base-bun-aot"
+      ],
+      "wallMs": 358.216414,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "   [78ms]  bundle  1 module\n   [95ms]   check  435 lines\n  [173ms] compile  artifacts-dle/css-analyzer-base-bun-aot  72.2 MB\n         build id  7d6e58888f343e033d385d295d11fafe\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/css-analyzer-base-bun-aot",
+          "bytes": 72236496
+        }
+      ]
+    },
+    {
+      "id": "base-rust-release",
+      "scenario": "base",
+      "command": [
+        "rustc",
+        "-O",
+        "-C",
+        "strip=symbols",
+        "src/tooling-dt3/css-analyzer-factorial.rs",
+        "-o",
+        "artifacts-dle/css-analyzer-base-rust"
+      ],
+      "wallMs": 417.742508,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/css-analyzer-base-rust",
+          "bytes": 374848
+        }
+      ]
+    },
+    {
+      "id": "empty-rules-bun-aot",
+      "scenario": "empty-rules",
+      "command": [
+        "bun",
+        "compile",
+        "src/tooling-dle/css-analyzer-ts-empty-rules.ts",
+        "--outfile",
+        "artifacts-dle/css-analyzer-empty-rules-bun-aot"
+      ],
+      "wallMs": 391.8106079999999,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "   [85ms]  bundle  1 module\n  [101ms]   check  442 lines\n  [195ms] compile  artifacts-dle/css-analyzer-empty-rules-bun-aot  72.3 MB\n         build id  5a602e539f1b3ffe215346766eaf1f3e\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/css-analyzer-empty-rules-bun-aot",
+          "bytes": 72252880
+        }
+      ]
+    },
+    {
+      "id": "empty-rules-rust-release",
+      "scenario": "empty-rules",
+      "command": [
+        "rustc",
+        "-O",
+        "-C",
+        "strip=symbols",
+        "src/tooling-dle/css-analyzer-rust-empty-rules.rs",
+        "-o",
+        "artifacts-dle/css-analyzer-empty-rules-rust"
+      ],
+      "wallMs": 421.177727,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/css-analyzer-empty-rules-rust",
+          "bytes": 374960
+        }
+      ]
+    },
+    {
+      "id": "important-whitespace-bun-aot",
+      "scenario": "important-whitespace",
+      "command": [
+        "bun",
+        "compile",
+        "src/tooling-dle/css-analyzer-ts-important-whitespace.ts",
+        "--outfile",
+        "artifacts-dle/css-analyzer-important-whitespace-bun-aot"
+      ],
+      "wallMs": 336.3499099999999,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "   [77ms]  bundle  1 module\n   [86ms]   check  438 lines\n  [163ms] compile  artifacts-dle/css-analyzer-important-whitespace-bun-aot  72.2 MB\n         build id  faf82b87ec25d0d261e66466c0ce8f80\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/css-analyzer-important-whitespace-bun-aot",
+          "bytes": 72236496
+        }
+      ]
+    },
+    {
+      "id": "important-whitespace-rust-release",
+      "scenario": "important-whitespace",
+      "command": [
+        "rustc",
+        "-O",
+        "-C",
+        "strip=symbols",
+        "src/tooling-dle/css-analyzer-rust-important-whitespace.rs",
+        "-o",
+        "artifacts-dle/css-analyzer-important-whitespace-rust"
+      ],
+      "wallMs": 398.22218599999997,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/css-analyzer-important-whitespace-rust",
+          "bytes": 374896
+        }
+      ]
+    },
+    {
+      "id": "text-output-bun-aot",
+      "scenario": "text-output",
+      "command": [
+        "bun",
+        "compile",
+        "src/tooling-dle/css-analyzer-ts-text-output.ts",
+        "--outfile",
+        "artifacts-dle/css-analyzer-text-output-bun-aot"
+      ],
+      "wallMs": 350.7287590000001,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "   [72ms]  bundle  1 module\n   [89ms]   check  473 lines\n  [169ms] compile  artifacts-dle/css-analyzer-text-output-bun-aot  72.2 MB\n         build id  2caf5c8a5e1f437639f35a904b60d194\n",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/css-analyzer-text-output-bun-aot",
+          "bytes": 72236496
+        }
+      ]
+    },
+    {
+      "id": "text-output-rust-release",
+      "scenario": "text-output",
+      "command": [
+        "rustc",
+        "-O",
+        "-C",
+        "strip=symbols",
+        "src/tooling-dle/css-analyzer-rust-text-output.rs",
+        "-o",
+        "artifacts-dle/css-analyzer-text-output-rust"
+      ],
+      "wallMs": 509.0846409999999,
+      "exitCode": 0,
+      "signal": null,
+      "stdoutTail": "",
+      "stderrTail": "",
+      "outputs": [
+        {
+          "path": "artifacts-dle/css-analyzer-text-output-rust",
+          "bytes": 377496
+        }
+      ]
+    }
+  ],
+  "failures": []
+}
