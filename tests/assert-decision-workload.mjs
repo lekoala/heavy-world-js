@@ -6,6 +6,7 @@ if (artifactPath === undefined) {
   throw new Error('usage: node tests/assert-decision-workload.mjs <artifact>');
 }
 const artifact = JSON.parse(readFileSync(artifactPath, 'utf8'));
+const contract = JSON.parse(readFileSync('experiments/decision-workload/workload-contract.json', 'utf8'));
 const failures = [];
 
 function check(condition, message) {
@@ -14,7 +15,16 @@ function check(condition, message) {
   }
 }
 
-check(artifact.schemaVersion === 1, 'schemaVersion must be 1');
+check(contract.schemaVersion === 2, 'workload contract schema must be 2');
+check(contract.inputBoundary?.unknownFields?.includes('ignored'), 'contract must fix unknown-field behavior');
+check(contract.inputBoundary?.jsonNumbers?.includes('numeric strings'), 'contract must fix JSON numeric conversion behavior');
+check(contract.errorContract?.missingOrWrongCsrf?.includes('403'), 'contract must fix CSRF error behavior');
+check(contract.errorContract?.malformedJson?.includes('400'), 'contract must fix malformed JSON error behavior');
+check(contract.securityBoundary?.csrf?.includes('x-csrf-token header'), 'contract must fix the JSON CSRF transport');
+check(contract.securityBoundary?.sessions?.includes('no expiration'), 'contract must disclose session expiration limits');
+check(contract.persistenceContract?.comparisonHook?.includes('rollback'), 'contract must require a reusable rollback capability');
+check(contract.representationContract?.htmlList?.includes('100 orders'), 'contract must fix the bounded HTML representation');
+check(artifact.schemaVersion === 2, 'schemaVersion must be 2');
 check(artifact.artifact === 'decision-workload-native', 'artifact identity must be decision-workload-native');
 check(artifact.runtime?.bunVersion === '1.5.0', 'Bun runtime evidence must be pinned to 1.5.0');
 check(artifact.variant?.key === 'native', 'variant must be native');
@@ -24,28 +34,62 @@ check(artifact.structure?.routeInventory === 10, 'route inventory must expose th
 check(Array.isArray(artifact.structure?.externalRuntimeDependencies), 'external dependency inventory must be an array');
 check(artifact.structure?.externalRuntimeDependencies?.length === 0, 'native variant must not import external runtime dependencies');
 check(artifact.structure?.runtimeBuiltins?.includes('bun:sqlite'), 'native persistence must identify bun:sqlite as a runtime builtin');
-check(Array.isArray(artifact.structure?.concepts), 'concept inventory must be recorded');
-check(artifact.structure?.concepts?.length >= 10, 'concept inventory must cover cross-cutting infrastructure');
+check(typeof artifact.structure?.concepts === 'object' && artifact.structure?.concepts !== null, 'concept inventory must be recorded');
+check(artifact.structure?.concepts?.explicit?.length >= 10, 'concept inventory must cover cross-cutting infrastructure');
 for (const operation of ['createOrder', 'listOrdersHtml', 'transitionOrder', 'exportOrdersJson']) {
   const trace = artifact.structure?.requestTraceability?.[operation];
   check(Array.isArray(trace?.files), `${operation} trace files must be recorded`);
   check(trace?.fileCount === trace?.files?.length, `${operation} trace file count must match its files`);
   check(trace?.fileCount > 0 && trace?.fileCount <= 5, `${operation} trace should stay within the small baseline file set`);
 }
+check(Array.isArray(artifact.structure?.dependencyFootprint?.directPackages), 'dependency footprint must inventory direct packages');
+check(artifact.structure?.dependencyFootprint?.measurementNote?.includes('not a dependency-owned application-code line count'), 'dependency footprint must disclose installed-package semantics');
+check(artifact.structure?.dependencyFootprint?.measurementNote?.includes('peer, optional and type-only capabilities'), 'dependency footprint must disclose peer/optional/type-only limits');
+check(artifact.structure?.inventoryMode?.includes('declarative'), 'inventory mode must disclose declarative concept/trace metadata');
+check(artifact.structure?.codeOwnership?.applicationOwnedFiles === artifact.structure?.implementationFiles, 'application-owned file count must match implementation inventory');
+check(artifact.structure?.codeOwnership?.applicationOwnedTotalLines === artifact.structure?.totalLines, 'application-owned line count must match implementation inventory');
+check(artifact.structure?.codeOwnership?.dependencyOwnedRuntimeImportCount === artifact.structure?.externalRuntimeDependencies?.length, 'dependency-owned import count must match external dependency inventory');
+if ((artifact.structure?.externalRuntimeDependencies?.length ?? 1) === 0) {
+  check(artifact.structure?.codeOwnership?.dependencyOwnedCodeLines === 0, 'dependency-owned code lines must be zero only without external runtime imports');
+} else {
+  check(artifact.structure?.codeOwnership?.dependencyOwnedCodeLines === null, 'unmeasured dependency-owned code lines must be null rather than zero');
+}
 check(artifact.cold?.processStartToHealthMedianMs > 0, 'cold process startup timing must be positive');
 check(artifact.cold?.loginToFirstOrdersHtmlMedianMs > 0, 'first correct business feedback timing must be positive');
 check(artifact.cold?.loginMedianMs > 0, 'credential verification timing must be positive');
 check(artifact.cold?.firstOrdersHtmlAfterLoginMedianMs > 0, 'post-login first order rendering timing must be positive');
 check(artifact.cold?.iterations >= 5, 'cold measurements must be repeated');
-for (const key of ['readHtml', 'exportJson', 'transactionalCreate']) {
-  check(artifact.warm?.[key]?.medianMs > 0, `${key} median must be positive`);
-  check(artifact.warm?.[key]?.iterations >= 10, `${key} must be repeated`);
-  check(artifact.warm?.[key]?.maxMs >= artifact.warm?.[key]?.medianMs, `${key} max must be at least the median`);
+for (const key of ['readHtml', 'exportJson']) {
+  const measurement = artifact.warm?.representation?.standard?.[key];
+  check(measurement?.medianMs > 0, `${key} median must be positive`);
+  check(measurement?.iterationsPerRound >= 10, `${key} must repeat operations within each round`);
+  check(measurement?.maxRoundMedianMs >= measurement?.medianMs, `${key} slowest round median must be at least the median`);
 }
+check(artifact.warm?.transactionalCreate?.medianMs > 0, 'transactionalCreate median must be positive');
+check(artifact.warm?.transactionalCreate?.iterations >= 10, 'transactionalCreate must be repeated');
+check(artifact.warm?.transactionalCreate?.maxMs >= artifact.warm?.transactionalCreate?.medianMs, 'transactionalCreate max must be at least the median');
+for (const label of ['small', 'standard', 'large']) {
+  check(artifact.warm?.datasets?.[label]?.seededAgentOrders > 0, `${label} dataset must record a positive seeded order count`);
+  check(artifact.warm?.representation?.[label]?.seededAgentOrders === artifact.warm?.datasets?.[label]?.seededAgentOrders, `${label} representation measurement must use the declared dataset`);
+  check(artifact.warm?.representation?.[label]?.readHtml?.warmupIterations > 0, `${label} HTML reads must be explicitly warmed`);
+  check(artifact.warm?.representation?.[label]?.readHtml?.rounds >= 2, `${label} HTML reads must use repeated rounds`);
+  check(Array.isArray(artifact.warm?.representation?.[label]?.readHtml?.roundMediansMs), `${label} HTML reads must retain round medians`);
+  check(artifact.warm?.representation?.[label]?.exportJson?.warmupIterations > 0, `${label} JSON exports must be explicitly warmed`);
+  check(artifact.warm?.representation?.[label]?.exportJson?.rounds >= 2, `${label} JSON exports must use repeated rounds`);
+  check(Array.isArray(artifact.warm?.representation?.[label]?.exportJson?.roundMediansMs), `${label} JSON exports must retain round medians`);
+}
+check(artifact.warm?.datasets?.small?.seededAgentOrders < artifact.warm?.datasets?.standard?.seededAgentOrders, 'small dataset must be smaller than standard');
+check(artifact.warm?.datasets?.standard?.seededAgentOrders < artifact.warm?.datasets?.large?.seededAgentOrders, 'standard dataset must be smaller than large');
+check(artifact.warm?.transactionalCreate?.dataset === 'standard-copy', 'transactional creation must use the standard dataset copy');
+check(artifact.warm?.transactionalCreate?.growthNote?.includes('intentionally persists'), 'transactional creation must disclose dataset growth');
+check(artifact.warm?.transactionalCreate?.warmupNote?.includes('discarded copy'), 'transactional creation warmup must not mutate the measured initial state');
+check(artifact.warm?.concurrentRead?.warmupBatch === true, 'concurrent reads must use an explicit warmup batch');
+check(artifact.warm?.concurrentRead?.measuredBatches >= 3, 'concurrent reads must measure multiple batches');
+check(Array.isArray(artifact.warm?.concurrentRead?.batchTotalsMs), 'concurrent reads must retain raw batch timings');
 check(artifact.warm?.concurrentRead?.concurrency === 10, 'concurrent read must use ten workers');
 check(artifact.warm?.concurrentRead?.throughputRequestsPerSecond > 0, 'concurrent throughput must be positive');
 check(artifact.warm?.residentSetAfterWarmupMiB > 0, 'resident set after warmup must be recorded');
-check(artifact.warm?.measurementNote?.includes('not deployed-system capacity evidence'), 'warm measurements must carry their capacity limit');
+check(artifact.warm?.measurementNote?.includes('not deployed-system capacity evidence') || artifact.warm?.measurementNote?.includes('rather than deployed-system capacity evidence'), 'warm measurements must carry their capacity limit');
 
 if (failures.length > 0) {
   console.error(failures.map((failure) => `- ${failure}`).join('\n'));

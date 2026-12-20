@@ -43,7 +43,11 @@ class Client {
       body: new URLSearchParams({ username, password }),
     });
     assert.equal(response.status, 303);
-    this.cookie = (response.headers.get('set-cookie') ?? '').split(';')[0];
+    const setCookie = response.headers.get('set-cookie') ?? '';
+    assert.match(setCookie, /HttpOnly/);
+    assert.match(setCookie, /SameSite=Lax/);
+    assert.doesNotMatch(setCookie, /Secure/);
+    this.cookie = setCookie.split(';')[0];
     assert.match(this.cookie, /^dw_session=/);
     const form = await this.get('/orders/new');
     assert.equal(form.status, 200);
@@ -71,6 +75,14 @@ class Client {
 
   postForm(path, fields) {
     return this.request(path, { method: 'POST', body: new URLSearchParams(fields) });
+  }
+
+  postJson(path, value) {
+    return this.request(path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(value),
+    });
   }
 }
 
@@ -110,6 +122,13 @@ async function main() {
   const anonymous = await fetch(`${baseUrl}/orders`, { redirect: 'manual' });
   assert.equal(anonymous.status, 303);
   assert.equal(anonymous.headers.get('location'), '/login');
+
+  const forgedSession = await fetch(`${baseUrl}/orders`, {
+    redirect: 'manual',
+    headers: { cookie: 'dw_session=not-a-real-session' },
+  });
+  assert.equal(forgedSession.status, 303);
+  assert.equal(forgedSession.headers.get('location'), '/login');
 
   const failedLogin = await fetch(`${baseUrl}/login`, {
     method: 'POST',
@@ -166,6 +185,102 @@ async function main() {
   const adminExportResponse = await admin.get('/orders/export.json');
   const adminExport = await adminExportResponse.json();
   assert.deepEqual(adminExport.orders.map((order) => order.reference), ['ORD-000200', 'ORD-000101']);
+
+
+  const jsonBoundary = await agent.postJson('/orders', {
+    reference: '  ORD-000300  ',
+    customerName: '  Json Boundary  ',
+    customerEmail: '  json@example.com  ',
+    unknownTopLevel: 'must-not-be-retained',
+    items: [{ sku: '  SKU-000003  ', quantity: '2', unitPriceCents: 1200, unknownItemField: true }],
+  });
+  if (jsonBoundary.status !== 201) {
+    assert.fail(`json boundary creation failed with ${jsonBoundary.status}: ${await jsonBoundary.text()}`);
+  }
+  const jsonBoundaryBody = await jsonBoundary.json();
+  assert.equal(jsonBoundaryBody.order.reference, 'ORD-000300');
+  assert.equal(jsonBoundaryBody.order.customerName, 'Json Boundary');
+  assert.equal(jsonBoundaryBody.order.customerEmail, 'json@example.com');
+  assert.deepEqual(jsonBoundaryBody.order.items, [{ sku: 'SKU-000003', quantity: 2, unitPriceCents: 1200 }]);
+  assert.equal(Object.hasOwn(jsonBoundaryBody.order, 'unknownTopLevel'), false);
+  assert.equal(Object.hasOwn(jsonBoundaryBody.order.items[0], 'unknownItemField'), false);
+
+  const invalidJson = await agent.postJson('/orders', {
+    reference: 'ORD-000399',
+    customerName: 'Invalid Json',
+    customerEmail: 'invalid-json@example.com',
+    items: [{ sku: 'SKU-000001', quantity: 1.5, unitPriceCents: null }],
+  });
+  assert.equal(invalidJson.status, 422);
+  const invalidJsonBody = await invalidJson.json();
+  assert.ok(Array.isArray(invalidJsonBody.errors));
+  assert.ok(invalidJsonBody.errors.every((error) => typeof error === 'string'));
+
+  const malformedJson = await fetch(`${baseUrl}/orders`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { cookie: agent.cookie, 'content-type': 'application/json', 'x-csrf-token': agent.csrf },
+    body: '{"reference":',
+  });
+  assert.equal(malformedJson.status, 400);
+  const malformedJsonBody = await malformedJson.json();
+  assert.ok(Array.isArray(malformedJsonBody.errors));
+
+  const unsafeIntegerJson = await agent.postJson('/orders', {
+    reference: 'ORD-000398',
+    customerName: 'Unsafe Integer',
+    customerEmail: 'unsafe@example.com',
+    items: [{ sku: 'SKU-000001', quantity: '9007199254740993', unitPriceCents: 100 }],
+  });
+  assert.equal(unsafeIntegerJson.status, 422);
+
+  const booleanNumberJson = await agent.postJson('/orders', {
+    reference: 'ORD-000396',
+    customerName: 'Boolean Number',
+    customerEmail: 'boolean@example.com',
+    items: [{ sku: 'SKU-000001', quantity: true, unitPriceCents: 100 }],
+  });
+  assert.equal(booleanNumberJson.status, 422);
+
+  const jsonWithoutCsrf = await fetch(`${baseUrl}/orders`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { cookie: agent.cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      csrf: agent.csrf,
+      reference: 'ORD-000397',
+      customerName: 'No Csrf',
+      customerEmail: 'no-csrf@example.com',
+      items: [{ sku: 'SKU-000001', quantity: 1, unitPriceCents: 100 }],
+    }),
+  });
+  assert.equal(jsonWithoutCsrf.status, 403);
+  assert.match(jsonWithoutCsrf.headers.get('content-type') ?? '', /application\/json/);
+
+  const formBoundary = await agent.postForm('/orders', orderFields('  ORD-000301  ', {
+    customerName: '  Form Boundary  ',
+    customerEmail: '  form@example.com  ',
+    itemsText: '  SKU-000004  , 1, 499',
+    csrf: agent.csrf,
+    unknownFormField: 'must-not-be-retained',
+  }));
+  assert.equal(formBoundary.status, 303);
+  const boundaryExportResponse = await agent.get('/orders/export.json');
+  const boundaryExport = await boundaryExportResponse.json();
+  const boundaryOrder = boundaryExport.orders.find((order) => order.reference === 'ORD-000301');
+  assert.ok(boundaryOrder, 'trimmed form order should exist');
+  assert.equal(boundaryOrder.customerName, 'Form Boundary');
+  assert.equal(boundaryOrder.customerEmail, 'form@example.com');
+  assert.deepEqual(boundaryOrder.items, [{ sku: 'SKU-000004', quantity: 1, unitPriceCents: 499 }]);
+  assert.equal(Object.hasOwn(boundaryOrder, 'unknownFormField'), false);
+  assert.equal(boundaryExport.orders.some((order) => order.reference === 'ORD-000399'), false);
+  assert.equal(boundaryExport.orders.some((order) => order.reference === 'ORD-000398'), false);
+  assert.equal(boundaryExport.orders.some((order) => order.reference === 'ORD-000397'), false);
+  assert.equal(boundaryExport.orders.some((order) => order.reference === 'ORD-000396'), false);
+  assert.equal(boundaryExport.orders.some((order) => order.reference === 'bad-reference'), false);
+
+  const logoutWithoutCsrf = await agent.postForm('/logout', {});
+  assert.equal(logoutWithoutCsrf.status, 403);
 
   const submit = await agent.postForm(`${agentOrderPath}/transition`, { csrf: agent.csrf, action: 'submit' });
   assert.equal(submit.status, 303);

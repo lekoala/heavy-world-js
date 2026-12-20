@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -16,7 +16,8 @@ const artifactPath = process.argv.includes('--artifact')
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)];
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle];
 }
 
 function now() {
@@ -37,6 +38,69 @@ function walk(directory) {
   return files;
 }
 
+function packageName(specifier) {
+  const parts = specifier.split('/');
+  return specifier.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0];
+}
+
+function directoryStats(directory) {
+  let files = 0;
+  let logicalBytes = 0;
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      const nested = directoryStats(path);
+      files += nested.files;
+      logicalBytes += nested.logicalBytes;
+    } else if (entry.isFile()) {
+      files += 1;
+      logicalBytes += statSync(path).size;
+    }
+  }
+  return { files, logicalBytes };
+}
+
+function dependencyInventory(externalImports) {
+  const directPackages = [...new Set([...externalImports].map(packageName))].sort();
+  const packages = new Map();
+  const missingPackages = [];
+  function visit(name) {
+    if (packages.has(name) || missingPackages.includes(name)) {
+      return;
+    }
+    const directory = join(root, 'node_modules', name);
+    const packageJsonPath = join(directory, 'package.json');
+    if (!existsSync(packageJsonPath)) {
+      missingPackages.push(name);
+      return;
+    }
+    const metadata = JSON.parse(readFileSync(packageJsonPath, 'utf8'));
+    const stats = directoryStats(directory);
+    packages.set(name, {
+      version: metadata.version ?? null,
+      files: stats.files,
+      logicalBytes: stats.logicalBytes,
+    });
+    for (const dependency of Object.keys(metadata.dependencies ?? {}).sort()) {
+      visit(dependency);
+    }
+  }
+  for (const name of directPackages) {
+    visit(name);
+  }
+  const entries = [...packages.entries()].sort(([left], [right]) => left.localeCompare(right));
+  return {
+    directPackages,
+    transitivePackageCount: entries.filter(([name]) => !directPackages.includes(name)).length,
+    packageCount: entries.length,
+    missingPackages: missingPackages.sort(),
+    packages: Object.fromEntries(entries),
+    totalFiles: entries.reduce((total, [, entry]) => total + entry.files, 0),
+    totalLogicalBytes: entries.reduce((total, [, entry]) => total + entry.logicalBytes, 0),
+    measurementNote: 'production dependency closure inferred from declared package dependencies and installed package footprint; peer, optional and type-only capabilities are outside this closure; the footprint includes metadata, documentation and type artifacts, so it is not a dependency-owned application-code line count',
+  };
+}
+
 function structuralInventory() {
   const directory = join(root, 'src/decision-workload/native');
   const files = walk(directory).sort();
@@ -44,13 +108,19 @@ function structuralInventory() {
   let codeLines = 0;
   const internalImports = new Set();
   const externalImports = new Set();
+  const externalTypeImports = new Set();
   const runtimeBuiltins = new Set();
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     const lines = source.split(/\r?\n/);
     totalLines += lines.length;
     codeLines += lines.filter((line) => line.trim() && !line.trim().startsWith('//')).length;
-    for (const match of source.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+    const importSpecifiers = [
+      ...source.matchAll(/^import\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gm),
+      ...source.matchAll(/^import\s+(?!type\b)['"]([^'"]+)['"]/gm),
+      ...source.matchAll(/^export\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gm),
+    ];
+    for (const match of importSpecifiers) {
       const specifier = match[1];
       if (specifier.startsWith('.')) {
         internalImports.add(relative(directory, join(dirname(file), specifier)));
@@ -60,20 +130,45 @@ function structuralInventory() {
         externalImports.add(specifier);
       }
     }
+    const typeSpecifiers = [
+      ...source.matchAll(/^import\s+type\b[^;]*?from\s+['"]([^'"]+)['"]/gm),
+      ...source.matchAll(/^export\s+type\b[^;]*?from\s+['"]([^'"]+)['"]/gm),
+    ];
+    for (const match of typeSpecifiers) {
+      const specifier = match[1];
+      if (!specifier.startsWith('.') && !specifier.startsWith('bun:')) {
+        externalTypeImports.add(specifier);
+      }
+    }
   }
   return {
+    inventoryMode: 'static application-owned source inventory; concept and request-trace inventories are declarative baseline metadata, not automatic framework tracing',
     implementationFiles: files.length,
     totalLines,
     codeLines,
+    codeOwnership: {
+      applicationOwnedFiles: files.length,
+      applicationOwnedTotalLines: totalLines,
+      applicationOwnedCodeLines: codeLines,
+      dependencyOwnedRuntimeImportCount: externalImports.size,
+      dependencyOwnedCodeLines: externalImports.size === 0 ? 0 : null,
+      measurementNote: 'application-owned line counts do not include code moved into dependencies; zero is meaningful only when there are no external runtime imports, while null means not yet measured',
+    },
     internalImportCount: internalImports.size,
     runtimeBuiltins: [...runtimeBuiltins].sort(),
     externalRuntimeDependencies: [...externalImports].sort(),
+    externalTypeDependencies: [...externalTypeImports].sort(),
+    dependencyFootprint: dependencyInventory(externalImports),
     routeInventory: JSON.parse(readFileSync(join(root, 'experiments/decision-workload/workload-contract.json'), 'utf8')).routes.length,
-    concepts: conceptInventory(),
+    concepts: {
+      inventoryMode: 'declarative baseline metadata; not automatic framework tracing',
+      explicit: conceptInventory(),
+      hiddenFramework: [],
+      hiddenFrameworkNote: 'empty for the native baseline because no framework supplies application behavior by convention; future variants must declare rather than omit such concepts',
+    },
     requestTraceability: traceabilityInventory(),
   };
 }
-
 
 function conceptInventory() {
   return [
@@ -117,7 +212,10 @@ async function waitForServer(child) {
       }
     });
     child.once('error', reject);
-    child.once('exit', (code) => reject(new Error(`server exited with ${code}: ${output}`)));
+    child.once('exit', (code) => {
+      clearTimeout(timer);
+      reject(new Error(`server exited with ${code}: ${output}`));
+    });
   });
 }
 
@@ -186,8 +284,18 @@ async function measureOperation(iterations, operation) {
   };
 }
 
-function provisionDatabase(dbPath) {
-  execFileSync('bun', ['scripts/provision-decision-workload-db.ts', dbPath], { cwd: root, stdio: 'pipe' });
+function provisionDatabase(dbPath, orderCount = 0) {
+  execFileSync('bun', ['scripts/provision-decision-workload-db.ts', dbPath, String(orderCount)], { cwd: root, stdio: 'pipe' });
+}
+
+function provisionDatasetCopy(tempRoot, label, orderCount) {
+  const sourcePath = join(tempRoot, `dataset-${label}-source.sqlite`);
+  const copyPath = join(tempRoot, `dataset-${label}-${crypto.randomUUID()}.sqlite`);
+  if (!existsSync(sourcePath)) {
+    provisionDatabase(sourcePath, orderCount);
+  }
+  copyFileSync(sourcePath, copyPath);
+  return copyPath;
 }
 
 function bunVersion() {
@@ -233,87 +341,194 @@ async function measureColdStart(tempRoot) {
   };
 }
 
-async function measureWarm(server, tempRoot) {
-  const agent = await login(server.baseUrl, 'agent', 'agent-password');
-  let counter = 100000;
-  async function createOrder(index) {
-    counter += 1;
-    const reference = `ORD-${String(counter % 900000 + 100000)}`;
-    const response = await fetch(`${server.baseUrl}/orders`, {
-      method: 'POST',
-      redirect: 'manual',
-      headers: headers(agent, { 'content-type': 'application/json' }),
-      body: JSON.stringify({
-        csrf: agent.csrf,
-        reference,
-        customerName: `Customer ${index}`,
-        customerEmail: `customer${index}@example.com`,
-        items: [{ sku: 'SKU-000001', quantity: 2, unitPriceCents: 1299 }],
-      }),
-    });
-    if (response.status !== 201) {
-      throw new Error(`order creation failed with ${response.status}: ${await response.text()}`);
-    }
-    await response.json();
+function datasetDefinitions() {
+  return ci
+    ? { small: 3, standard: 20, large: 80 }
+    : { small: 5, standard: 50, large: 200 };
+}
+
+async function measureOperationWithWarmup(iterations, warmupIterations, operation) {
+  for (let index = 0; index < warmupIterations; index += 1) {
+    await operation(index);
   }
-  await createOrder(0);
+  const measured = await measureOperation(iterations, operation);
+  return { warmupIterations, ...measured };
+}
 
-  const readHtml = await measureOperation(warmIterations, async () => {
-    const response = await fetch(`${server.baseUrl}/orders`, { headers: headers(agent) });
-    const body = await response.text();
-    if (response.status !== 200 || !body.includes('<h1>Orders</h1>')) {
-      throw new Error(`unexpected order list response ${response.status}`);
-    }
-  });
-  const exportJson = await measureOperation(warmIterations, async () => {
-    const response = await fetch(`${server.baseUrl}/orders/export.json`, { headers: headers(agent) });
-    const body = await response.json();
-    if (response.status !== 200 || !Array.isArray(body.orders)) {
-      throw new Error(`unexpected export response ${response.status}`);
-    }
-  });
-  const transactionalCreate = await measureOperation(mutationIterations, createOrder);
+function summarizeRounds(rounds, warmupIterations) {
+  const roundMedians = rounds.map((round) => round.medianMs);
+  return {
+    warmupIterations,
+    iterationsPerRound: rounds[0]?.iterations ?? 0,
+    rounds: rounds.length,
+    roundMediansMs: roundMedians,
+    medianMs: median(roundMedians),
+    minRoundMedianMs: Math.min(...roundMedians),
+    maxRoundMedianMs: Math.max(...roundMedians),
+  };
+}
 
-  const concurrency = 10;
-  const perWorker = ci ? 5 : 20;
-  const started = now();
-  await Promise.all(Array.from({ length: concurrency }, async () => {
-    for (let index = 0; index < perWorker; index += 1) {
-      const response = await fetch(`${server.baseUrl}/orders`, { headers: headers(agent) });
-      await response.text();
-      if (response.status !== 200) {
-        throw new Error(`concurrent read failed with ${response.status}`);
+async function measureReadRepresentation(tempRoot, datasets) {
+  const warmupIterations = ci ? 3 : 10;
+  const rounds = 3;
+  const labels = Object.keys(datasets);
+  const collected = Object.fromEntries(labels.map((label) => [label, { readHtml: [], exportJson: [] }]));
+  for (let round = 0; round < rounds; round += 1) {
+    const roundLabels = [...labels.slice(round % labels.length), ...labels.slice(0, round % labels.length)];
+    for (const label of roundLabels) {
+      const server = await startServer(provisionDatasetCopy(tempRoot, label, datasets[label]));
+      try {
+        const agent = await login(server.baseUrl, 'agent', 'agent-password');
+        const readHtml = await measureOperationWithWarmup(warmIterations, warmupIterations, async () => {
+          const response = await fetch(`${server.baseUrl}/orders`, { headers: headers(agent) });
+          const body = await response.text();
+          if (response.status !== 200 || !body.includes('<h1>Orders</h1>')) {
+            throw new Error(`unexpected order list response ${response.status}`);
+          }
+        });
+        const exportJson = await measureOperationWithWarmup(warmIterations, warmupIterations, async () => {
+          const response = await fetch(`${server.baseUrl}/orders/export.json`, { headers: headers(agent) });
+          const body = await response.json();
+          if (response.status !== 200 || !Array.isArray(body.orders)) {
+            throw new Error(`unexpected export response ${response.status}`);
+          }
+        });
+        collected[label].readHtml.push(readHtml);
+        collected[label].exportJson.push(exportJson);
+      } finally {
+        await stopServer(server);
       }
     }
-  }));
-  const totalMs = now() - started;
-  return {
-    readHtml,
-    exportJson,
-    transactionalCreate,
-    concurrentRead: {
+  }
+  return Object.fromEntries(labels.map((label) => [label, {
+    seededAgentOrders: datasets[label],
+    readHtml: summarizeRounds(collected[label].readHtml, warmupIterations),
+    exportJson: summarizeRounds(collected[label].exportJson, warmupIterations),
+  }]));
+}
+
+async function createOrderRequest(server, agent, sequence) {
+  const reference = `ORD-${sequence}`;
+  const response = await fetch(`${server.baseUrl}/orders`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: headers(agent, { 'content-type': 'application/json' }),
+    body: JSON.stringify({
+      reference,
+      customerName: `Customer ${sequence}`,
+      customerEmail: `customer${sequence}@example.com`,
+      items: [{ sku: 'SKU-000001', quantity: 2, unitPriceCents: 1299 }],
+    }),
+  });
+  if (response.status !== 201) {
+    throw new Error(`order creation failed with ${response.status}: ${await response.text()}`);
+  }
+  await response.json();
+}
+
+async function measureTransactionalCreate(tempRoot, standardOrders) {
+  const warmupIterations = ci ? 3 : 10;
+  const warmupServer = await startServer(provisionDatasetCopy(tempRoot, 'standard', standardOrders));
+  try {
+    const agent = await login(warmupServer.baseUrl, 'agent', 'agent-password');
+    let warmupSequence = 700000;
+    for (let index = 0; index < warmupIterations; index += 1) {
+      warmupSequence += 1;
+      await createOrderRequest(warmupServer, agent, warmupSequence);
+    }
+  } finally {
+    await stopServer(warmupServer);
+  }
+
+  const server = await startServer(provisionDatasetCopy(tempRoot, 'standard', standardOrders));
+  try {
+    const agent = await login(server.baseUrl, 'agent', 'agent-password');
+    let sequence = 800000;
+    const measured = await measureOperation(mutationIterations, async () => {
+      sequence += 1;
+      await createOrderRequest(server, agent, sequence);
+    });
+    return {
+      dataset: 'standard-copy',
+      initiallySeededAgentOrders: standardOrders,
+      growthNote: 'each creation intentionally persists; samples therefore include the incremental growth of a small standard dataset, while read/export measurements use independent unmodified copies',
+      warmupIterations,
+      warmupNote: 'warmup creations run in a discarded copy, so every timed creation measurement starts from the same seeded standard state',
+      ...measured,
+    };
+  } finally {
+    await stopServer(server);
+  }
+}
+
+async function measureConcurrentRead(tempRoot, standardOrders) {
+  const server = await startServer(provisionDatasetCopy(tempRoot, 'standard', standardOrders));
+  try {
+    const agent = await login(server.baseUrl, 'agent', 'agent-password');
+    const concurrency = 10;
+    const perWorker = ci ? 5 : 20;
+    async function batch() {
+      const started = now();
+      await Promise.all(Array.from({ length: concurrency }, async () => {
+        for (let index = 0; index < perWorker; index += 1) {
+          const response = await fetch(`${server.baseUrl}/orders`, { headers: headers(agent) });
+          await response.text();
+          if (response.status !== 200) {
+            throw new Error(`concurrent read failed with ${response.status}`);
+          }
+        }
+      }));
+      return now() - started;
+    }
+    await batch();
+    const measuredBatches = ci ? 3 : 7;
+    const batchTotalsMs = [];
+    for (let index = 0; index < measuredBatches; index += 1) {
+      batchTotalsMs.push(await batch());
+    }
+    const medianTotalMs = median(batchTotalsMs);
+    const requestsPerBatch = concurrency * perWorker;
+    return {
+      dataset: 'standard-copy',
+      initiallySeededAgentOrders: standardOrders,
       concurrency,
-      totalRequests: concurrency * perWorker,
-      totalMs,
-      throughputRequestsPerSecond: (concurrency * perWorker * 1000) / totalMs,
-    },
-    residentSetAfterWarmupMiB: rssMiB(server.child.pid),
-    measurementNote: 'single-process local loopback measurements; comparative only, not deployed-system capacity evidence',
+      requestsPerBatch,
+      totalRequests: requestsPerBatch,
+      measuredBatches,
+      warmupBatch: true,
+      batchTotalsMs,
+      totalMs: medianTotalMs,
+      throughputRequestsPerSecond: (requestsPerBatch * 1000) / medianTotalMs,
+      residentSetAfterWarmupMiB: rssMiB(server.child.pid),
+    };
+  } finally {
+    await stopServer(server);
+  }
+}
+
+async function measureWarm(tempRoot) {
+  const datasets = datasetDefinitions();
+  const representation = await measureReadRepresentation(tempRoot, datasets);
+  const transactionalCreate = await measureTransactionalCreate(tempRoot, datasets.standard);
+  const concurrentRead = await measureConcurrentRead(tempRoot, datasets.standard);
+  return {
+    datasets: Object.fromEntries(Object.entries(datasets).map(([label, orderCount]) => [label, { seededAgentOrders: orderCount }])),
+    representation,
+    transactionalCreate,
+    concurrentRead,
+    residentSetAfterWarmupMiB: concurrentRead.residentSetAfterWarmupMiB,
+    measurementNote: 'single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples, and these are comparative rather than deployed-system capacity evidence',
   };
 }
 
 async function main() {
   const tempRoot = mkdtempSync(join(tmpdir(), 'decision-workload-probe-'));
-  let server;
   try {
     const structure = structuralInventory();
     const cold = await measureColdStart(tempRoot);
-    const warmDbPath = join(tempRoot, 'warm.sqlite');
-    provisionDatabase(warmDbPath);
-    server = await startServer(warmDbPath);
-    const warm = await measureWarm(server, tempRoot);
+    const warm = await measureWarm(tempRoot);
     const artifact = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       artifact: 'decision-workload-native',
       generatedAt: new Date().toISOString(),
       profile: ci ? 'ci' : 'full',
@@ -335,9 +550,6 @@ async function main() {
     writeFileSync(artifactPath, `${JSON.stringify(artifact, null, 2)}\n`);
     console.log(`wrote ${artifactPath}`);
   } finally {
-    if (server) {
-      await stopServer(server);
-    }
     rmSync(tempRoot, { recursive: true, force: true });
   }
 }
