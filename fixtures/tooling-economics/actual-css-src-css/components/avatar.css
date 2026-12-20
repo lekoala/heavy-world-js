@@ -1,0 +1,270 @@
+/*
+ * Avatars for initials, images, links, and buttons.
+ *
+ * Docs: docs/pages/components/avatar.md
+ *
+ * The visual box stays the same across semantic elements. Grouping and status
+ * dots (an empty .badge child) compose around the avatar without changing its
+ * meaning.
+ *
+ * Shared variants (.solid, .soft, .outline, .surface) apply through --ui-*,
+ * so an icon in a tinted disc is `.avatar.primary.soft`, not a new component.
+ *
+ * Public hooks:
+ * --avatar-size
+ * --avatar-radius
+ * --avatar-font-size
+ * --avatar-bg
+ * --avatar-stack-size
+ * --avatar-stack-font-size
+ * --avatar-stack-overlap
+ * --avatar-stack-ring
+ *
+ * Internal:
+ * --avatar-fg
+ * --avatar-border
+ * --avatar-status-translate-x
+ */
+/* Intent boundary — inherited intents and treatments do not tint this
+   component: an avatar inside a .card.soft or a .badge.solid keeps its own.
+   Local classes still win because :where() has zero specificity. */
+:where(.avatar) {
+  --intent: initial;
+  --intent-fg: initial;
+  --intent-soft-fg: initial;
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+}
+
+.avatar {
+  --avatar-size: var(--avatar-stack-size, 2.25rem);
+  --avatar-radius: var(--radius-full);
+  --avatar-font-size: var(--avatar-stack-font-size, var(--font-size-sm));
+  --avatar-bg: var(--ui-bg, var(--intent, var(--surface-subtle)));
+  --avatar-fg: var(--ui-fg, var(--intent-fg, var(--tone-fg, var(--text-muted))));
+  --avatar-border: var(--ui-border, transparent);
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--avatar-size);
+  block-size: var(--avatar-size);
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: var(--avatar-radius);
+  background: var(--avatar-bg);
+  /* why: the rim is an inset shadow, not a border: a border would shrink a
+     photo and frame it in the fill, while an image paints over this shadow,
+     so only an initials or icon avatar shows its .outline/.surface edge. */
+  box-shadow: inset 0 0 0 var(--border-width) var(--avatar-border);
+  color: var(--avatar-fg);
+  font: inherit;
+  font-size: var(--avatar-font-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: middle;
+  user-select: none;
+  transition:
+    box-shadow var(--duration),
+    opacity var(--duration),
+    transform var(--duration);
+}
+
+/* A soft avatar takes the badge and timeline-slot tint, not the shared opaque
+   .soft: it is a small mark like them, and the translucent fill keeps
+   separating on a subtle or raised surface. Inside .avatar-stack the tint is
+   layered over the opaque role, so a neighbour never shows through. Ink stays
+   the shared .soft one. */
+@supports (color: color-mix(in oklch, red, white)) {
+  /* The resting disc is the neutral badge tint, not --surface-subtle: an
+     opaque step of the surface scale vanished on a surface of that same step
+     (a soft card, a subtle region), where a tint still darkens what is under
+     it. Baseline above keeps --surface-subtle. */
+  .avatar {
+    --avatar-bg: var(
+      --ui-bg,
+      var(
+        --intent,
+        color-mix(in oklab, var(--neutral) calc(100% - var(--soft-bg-mix)), transparent)
+      )
+    );
+  }
+
+  .avatar.soft {
+    /* @sync soft-tint */
+    --ui-bg: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-bg-mix)),
+      transparent
+    );
+    --ui-border: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-border-mix, 100%)),
+      transparent
+    );
+    /* @sync soft-tint */
+  }
+}
+
+/* Forced colors wipe the background and the stack ring (box-shadow), so the
+   shape needs a real border to stay visible. */
+@media (forced-colors: active) {
+  .avatar {
+    border: var(--border-width) solid CanvasText;
+  }
+
+  :where(a.avatar, button.avatar)::after {
+    display: none;
+  }
+}
+
+/* The initials element (a span or an accessible <abbr title="…">) fills the box.
+   text-decoration: none neutralizes the UA dotted underline on <abbr title="…">
+   inside the circular avatar. */
+.avatar > :first-child:not(:where(img, picture, svg, .badge)) {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  text-decoration: none;
+}
+
+/* An icon reads at half the disc, the timeline slot's ratio, whatever the
+   initials size: an inline SVG directly, an icon font through its font size
+   (<i> is the icon-font convention; initials are a span or an abbr). */
+.avatar > svg {
+  inline-size: 50%;
+  block-size: 50%;
+}
+
+.avatar > i {
+  font-size: calc(var(--avatar-size) / 2);
+}
+
+.avatar > img,
+.avatar > picture {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.avatar > img,
+.avatar > picture > img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+button.avatar {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+:where(a.avatar, button.avatar)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--hover-overlay);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration);
+}
+
+:where(a.avatar, button.avatar):not(:where(:disabled, [aria-disabled="true"])):hover::after {
+  opacity: 1;
+}
+
+:where(a.avatar, button.avatar):not(:where(:disabled, [aria-disabled="true"])):active {
+  transform: translateY(1px);
+}
+
+button.avatar:disabled,
+a.avatar[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+}
+
+a.avatar[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+.avatar.sm {
+  --avatar-stack-size: 1.75rem;
+  --avatar-stack-font-size: var(--font-size-xs);
+}
+
+.avatar.lg {
+  --avatar-stack-size: 3rem;
+  --avatar-stack-font-size: var(--font-size-lg);
+}
+
+/* Status dot: an empty .badge positioned at the avatar's bottom-end corner.
+   The dot conveys no text — always pair it with an aria-label on the badge. */
+.avatar > .badge:empty {
+  --avatar-status-translate-x: 50%;
+
+  position: absolute;
+  inset-block-end: var(--indicator-offset);
+  inset-inline-end: var(--indicator-offset);
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--indicator-ring);
+  transform: translate(var(--avatar-status-translate-x), 50%);
+}
+
+/* The anchor is logical; the half-size shift is a physical translate. */
+.avatar:dir(rtl) > .badge:empty {
+  --avatar-status-translate-x: -50%;
+}
+
+/* Avatar stack — explicit class for overlapping avatar groups.
+   Does not rely on role="group" auto-detection.
+   why an eighth: two-letter initials span most of the disc, so a quarter
+   overlap (plus the ring) cut the second letter at every size. */
+.avatar-stack {
+  --avatar-stack-overlap: calc(var(--avatar-stack-size, 2.25rem) / -8);
+  --avatar-stack-ring: 2px;
+
+  display: inline-flex;
+  align-items: center;
+}
+
+.avatar-stack.sm {
+  --avatar-stack-size: 1.75rem;
+  --avatar-stack-font-size: var(--font-size-xs);
+}
+
+.avatar-stack.lg {
+  --avatar-stack-size: 3rem;
+  --avatar-stack-font-size: var(--font-size-lg);
+}
+
+/* Overlapping avatars hide their neighbour: a translucent fill (--surface-subtle
+   on a glass palette) would show the next avatar's edge through it, most of all
+   when hover raises one above the other. The fill is layered over the opaque
+   role; on an opaque fill the base never shows. */
+.avatar-stack > .avatar {
+  background-color: var(--surface-opaque);
+  background-image: linear-gradient(var(--avatar-bg), var(--avatar-bg));
+  box-shadow:
+    0 0 0 var(--avatar-stack-ring) var(--surface-opaque),
+    inset 0 0 0 var(--border-width) var(--avatar-border);
+}
+
+.avatar-stack > .avatar + .avatar {
+  margin-inline-start: var(--avatar-stack-overlap);
+}
+
+.avatar-stack > .avatar:is(:hover, :focus-visible) {
+  z-index: 1;
+}

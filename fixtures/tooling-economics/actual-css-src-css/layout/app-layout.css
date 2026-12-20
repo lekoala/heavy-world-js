@@ -1,0 +1,203 @@
+/*
+ * Specialized application shell recipe: one exact DOM structure uses a
+ * bottom navigation bar when narrow and a labelled side navigation when space
+ * permits. The main region owns scrolling, keeping both pieces of application
+ * chrome available without fixed offsets. This is not a generic page wrapper
+ * or a public-site layout; all three direct regions are part of the contract.
+ *
+ * Docs: docs/pages/layout/app-layout.md
+ *
+ * data-nav="rail" is the application's desktop preference for a captioned rail.
+ * It only changes the side presentation; the bottom bar ignores it. Setting,
+ * toggling and persisting it belong to the application.
+ *
+ * Public hooks:
+ * --app-nav-side-size
+ * --app-nav-rail-size
+ * --app-layout-bar-size
+ */
+.app-layout {
+  --app-nav-side-size: 12rem;
+  --app-nav-rail-size: 5.5rem;
+  --app-layout-bar-size: calc(var(--control-size) + var(--space-30) * 2);
+
+  display: grid;
+  grid-template:
+    "topbar" auto
+    "main" minmax(0, 1fr)
+    "nav" auto
+    / minmax(0, 1fr);
+  block-size: var(--viewport-block);
+  min-inline-size: 0;
+  overflow: hidden;
+}
+
+.app-layout > .topbar {
+  grid-area: topbar;
+  padding-block-start: calc(var(--space-30) + env(safe-area-inset-top));
+}
+
+.app-layout > .app-main {
+  grid-area: main;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.app-layout > .app-nav {
+  grid-area: nav;
+}
+
+/* The main grid area keeps the FAB clear of bottom navigation without making
+   either component copy the other's geometry. */
+.app-layout > .fab {
+  position: relative;
+  grid-area: main;
+  place-self: end;
+  inset: auto;
+  margin: var(--fab-offset);
+}
+
+@media (min-width: 48rem) {
+  .app-layout {
+    grid-template:
+      "nav topbar" auto
+      "nav main" minmax(0, 1fr)
+      / var(--app-nav-side-size) minmax(0, 1fr);
+  }
+
+  /* A column, not grid rows: the footer takes the free space above it with an
+     auto margin. Scrolls on its own when the destinations outgrow a short
+     viewport, so the footer follows the last link instead of covering it. */
+  /* Where the brand lives decides who owns the top-left corner. A nav header
+     claims it, and the nav runs the full height; without one the brand is in
+     the topbar, which then spans the navigation as a global bar. Areas only:
+     columns stay with the rules above and the rail's, which this selector
+     would outweigh. Without :has() the nav keeps the full height. */
+  .app-layout:not(:has(> .app-nav > header)) {
+    grid-template-areas:
+      "topbar topbar"
+      "nav main";
+  }
+
+  .app-layout > .app-nav {
+    position: sticky;
+    inset-block: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+    min-block-size: 0;
+    padding-block: max(var(--space-20), env(safe-area-inset-top))
+      max(var(--space-20), env(safe-area-inset-bottom));
+    padding-inline: var(--space-20);
+    overflow-y: auto;
+    border-block-start: 0;
+    border-inline-end: var(--border-width) solid var(--ui-border, var(--border));
+  }
+
+  /* An explicit tile min-size would otherwise let an overflowing column
+     shrink a two-line label below its content. */
+  .app-layout > .app-nav > * {
+    flex: none;
+  }
+
+  .app-layout > .app-nav > :is(header, footer) {
+    display: grid;
+    gap: var(--space-20);
+  }
+
+  /* The nav spans both rows, so its header cannot read the topbar's height.
+     Both share one band instead: the header's first row (the brand) centres
+     on the topbar's line, a primary action stacks below it, and the first
+     destination starts below the band, level with the main region. */
+  .app-layout > .topbar {
+    min-block-size: calc(var(--app-layout-bar-size) + env(safe-area-inset-top));
+  }
+
+  .app-layout > .app-nav > header {
+    grid-template-rows: var(--app-layout-bar-size);
+    align-items: center;
+    /* Starts at the nav's border edge, as the topbar does at the viewport's:
+       cancels the nav's top padding and re-adds the inset above the band. */
+    margin-block-start: calc(max(var(--space-20), env(safe-area-inset-top)) * -1);
+    padding-block-start: env(safe-area-inset-top);
+  }
+
+  .app-layout > .app-nav > footer {
+    margin-block-start: auto;
+  }
+
+  .app-layout > .app-nav > :is(a, button) {
+    grid-template-rows: auto;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    place-content: center start;
+    align-items: center;
+    justify-items: start;
+    gap: var(--space-30);
+    padding-inline: var(--space-30);
+    /* The xs caption suits a label under an icon in a cramped bar; beside the
+       icon it reads as a navigation link, at body size like .nav-link. */
+    font-size: inherit;
+    text-align: start;
+  }
+
+  /* A labelled row is the target itself: the state fills the whole row and
+     the icon drops its pill (app-nav.css), back to a plain glyph. */
+  .app-layout:not([data-nav="rail"]) > .app-nav > :is(a, button) {
+    background: var(--app-nav-fill, transparent);
+  }
+
+  .app-layout:not([data-nav="rail"]) > .app-nav > a[aria-current="page"] {
+    color: var(--app-nav-ink);
+  }
+
+  .app-layout:not([data-nav="rail"])
+    > .app-nav
+    > :is(a, button)
+    > :where(svg, img, [aria-hidden="true"]) {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .app-layout[data-nav="rail"] {
+    grid-template-columns: var(--app-nav-rail-size) minmax(0, 1fr);
+  }
+
+  /* The rail keeps a caption under each icon, the bottom bar's tile turned
+     upright: a visible label needs no tooltip and names the tile for everyone.
+     The track fits single-word xs captions ("Notifications" measured 76px),
+     with the nav's inline padding narrowed so the tile keeps that width; two
+     words wrap onto a second line. */
+  .app-layout[data-nav="rail"] > .app-nav {
+    padding-inline: var(--space-10);
+  }
+
+  .app-layout[data-nav="rail"] > .app-nav > :is(a, button) {
+    grid-template-rows: auto auto;
+    grid-template-columns: auto;
+    place-content: center;
+    justify-items: center;
+    gap: var(--space-10);
+    padding: var(--space-10) 0;
+    font-size: var(--font-size-xs);
+    text-align: center;
+  }
+
+  /* In the side layout the FAB owns the viewport's bottom safe-area inset. */
+  .app-layout > .fab {
+    margin-block-end: max(var(--fab-offset), env(safe-area-inset-bottom));
+  }
+}
+
+@media print {
+  .app-layout {
+    display: block;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .app-layout > .app-main {
+    overflow: visible;
+  }
+}

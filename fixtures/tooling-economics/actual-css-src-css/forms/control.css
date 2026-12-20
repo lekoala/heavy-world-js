@@ -1,0 +1,141 @@
+/*
+ * Text controls — input, textarea, select.
+ *
+ * Docs: docs/pages/forms/overview.md
+ *
+ * Neutral geometry and interaction states shared across all text-like
+ * controls. select shares this base recipe; its chevron/appearance layer
+ * lives in select.css. checkbox, radio, range, switch, and file have their
+ * own files.
+ *
+ * --control-* are the per-state control tokens, reserved for control geometry.
+ * State selectors only flip tokens; non-text controls do not consume them, so
+ * matching those selectors is a no-op. The .field wrapper uses --field-*
+ * (form.css).
+ *
+ * The lower-edge color and width mirror the button hooks (button.css).
+ * Text controls also take a lower-edge style so inline editors can mark
+ * the editable area with a dashed underline.
+ *
+ * --control-default-border is the inherited resting edge, the twin of
+ * --control-default-bg: theme.css sets both (the quiet --border, and
+ * --border-control under increased contrast), and a theme sets them on its
+ * root, where --control-border itself is owned by the state rules below.
+ * --border-control there is strong field identification; paired with the
+ * lower-edge hook it puts the 3:1 cue on the bottom alone. The fallback below
+ * is the strong edge, for a page that unsets the token.
+ * readonly and disabled reset the lower edge, so an inherited accent or 3:1
+ * underline never marks a field the user cannot edit.
+ *
+ * Public hooks:
+ * --control-border
+ * --control-bg
+ * --control-default-bg
+ * --control-default-border
+ * --control-fg
+ * --control-cursor
+ * --control-shadow
+ * --control-border-block-end-color
+ * --control-border-block-end-width
+ * --control-border-block-end-style
+ * --control-hover-border
+ * --control-hover-bg
+ */
+.input,
+.textarea,
+.select {
+  --control-border: var(--control-default-border, var(--border-control));
+  --control-bg: var(--control-default-bg, var(--surface));
+  --control-fg: var(--text);
+  --control-cursor: auto;
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  min-block-size: var(--control-size);
+  padding-inline: var(--control-pad-x);
+  border: var(--border-width) solid var(--form-invalid-border, var(--control-border));
+  border-block-end-color: var(
+    --form-invalid-border,
+    var(--control-border-block-end-color, var(--control-border))
+  );
+  border-block-end-width: var(--control-border-block-end-width, var(--border-width));
+  border-block-end-style: var(--control-border-block-end-style, solid);
+  border-radius: var(--radius);
+  background: var(--control-bg);
+  color: var(--control-fg);
+  /* why: an unset hook, so a theme can give every field a resting elevation
+     that focus keeps (see the focus rule); --shadow-inset recesses fields and
+     rails alike. The fallback is none, the same as the focus rule's: a
+     transparent 0 0 shadow here made focus transition between two values and
+     expose a phantom shadow mid-way. */
+  box-shadow: var(--control-shadow, var(--shadow-inset, none));
+  font-size: var(--control-font-size);
+  cursor: var(--control-cursor);
+  /* No outline reset here — the core :focus fallback must survive for browsers
+     without :focus-visible. Pointer focus is hidden by core's
+     :focus:not(:focus-visible); keyboard focus draws the inset outline below
+     (invalid fields take --form-invalid-border, the documented exception). */
+  transition:
+    border-color var(--duration),
+    box-shadow var(--duration),
+    background-color var(--duration),
+    color var(--duration);
+}
+
+.textarea {
+  min-block-size: 6rem;
+  padding-block: var(--space-20);
+  resize: vertical;
+}
+
+/* One hover for every field, so a select never answers differently from the
+   input beside it: the edge darkens, and the fill changes once a theme sets
+   --control-hover-bg (a theme that clears the hover edge, such as an
+   underline or a borderless well, needs one). A readonly field is not
+   editable, so it keeps its rest state. */
+.input:hover:not(:disabled, [readonly]),
+.textarea:hover:not(:disabled, [readonly]),
+.select:hover:not(:disabled) {
+  --control-border: var(--control-hover-border, var(--text-subtle));
+  --control-bg: var(--control-hover-bg, var(--control-default-bg, var(--surface)));
+}
+
+/* Field focus is an inset outline: offset = -width keeps every pixel inside
+   the control's border box (any smaller offset bleeds outward), so it covers
+   the border, never touches a .join neighbour or a scrollport edge, and needs
+   no group treatment. Width follows --focus-ring-width, including its
+   prefers-contrast step. Border = shape and validation, outline = focus.
+   The box-shadow reset drops any halo but keeps the field's own elevation:
+   a plain none erased --control-shadow on keyboard focus. */
+.input:focus-visible:not(:disabled),
+.textarea:focus-visible:not(:disabled),
+.select:focus-visible:not(:disabled) {
+  outline: var(--focus-ring-width) solid var(--form-invalid-border, var(--focus));
+  outline-offset: calc(var(--focus-ring-width) * -1);
+  box-shadow: var(--control-shadow, var(--shadow-inset, none));
+}
+
+.input[readonly],
+.textarea[readonly] {
+  --control-bg: var(--surface-subtle);
+  --control-border: var(--border);
+  --control-border-block-end-color: initial;
+  --control-border-block-end-style: initial;
+}
+
+.input:disabled,
+.textarea:disabled,
+.select:disabled {
+  --control-bg: var(--surface-subtle);
+  --control-fg: var(--state-disabled);
+  --control-border: var(--border);
+  --control-border-block-end-color: initial;
+  --control-border-block-end-style: initial;
+  --control-cursor: not-allowed;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-muted);
+}

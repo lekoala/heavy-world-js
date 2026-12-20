@@ -1,0 +1,328 @@
+/*
+ * Tabs — in-place panel switcher with real tab semantics.
+ *
+ * Docs: docs/pages/enhancements/tabs.md
+ *
+ * JavaScript owns roving tabindex, aria-selected, panel visibility,
+ * and arrow-key navigation. CSS owns the tab strip appearance and
+ * active indicator.
+ *
+ * aria-orientation is matched inside :where() so it keeps describing which
+ * arrow keys move between tabs without also carrying cascade weight: an
+ * author class can then adjust a vertical strip without restating the
+ * attribute to reach its specificity.
+ *
+ * A horizontal strip is one axis of navigation, so it never wraps: a second
+ * line no longer matches the Left/Right model and reads as a nested level.
+ * When the tabs do not fit, the strip scrolls without a scrollbar; focus
+ * scrolls the active tab into view.
+ *
+ * Public hooks:
+ * --tab-flex
+ * --tab-gap
+ * --tab-panel-bg
+ * --tab-panel-pad
+ * --tab-panel-shadow
+ *
+ * Internal:
+ * --tab-edge
+ * --tab-fade-dir (read inside @keyframes, so it resolves per element)
+ */
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity. */
+:where(.tab) {
+  --intent: initial;
+}
+
+.tabs {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--space-10);
+  margin: 0;
+  padding: 0;
+  /* Block overflow is hidden, not auto: overflow-x: auto alone computes the
+     block axis to auto, so a sub-pixel line box would add a vertical
+     scrollbar inside the strip. Nothing paints outside it: the focus outline
+     is inset and the indicator sits inside the tab. */
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  /* why: a visible bar sits on the indicator and the hairline and reads as a
+     second underline. The strip has its own scroll controls: selecting the
+     clipped tab, or focusing it, brings it into view with the next one
+     hinted by scroll-padding; arrow keys and swipes do the same. */
+  scrollbar-width: none;
+  /* Focus scrolls a tab in with room to spare, hinting at the next one; the
+     edge fade below spans the same inset, so a revealed tab stays clear of it. */
+  --tab-edge: var(--space-60);
+
+  scroll-padding-inline: var(--tab-edge);
+  border-block-end: var(--border-width) solid var(--border);
+  list-style: none;
+}
+
+/* The landmark around link tabs is not a scroll container, so as a flex or
+   grid item it would keep the strip's full width and push the page into
+   scrolling. Letting it shrink hands the overflow back to the strip.
+   Without :has() the landmark keeps its width; min-inline-size: 0 on the
+   wrapper is the fallback. */
+:where(nav:has(> .tabs)) {
+  min-inline-size: 0;
+}
+
+/* Items keep their size and the strip scrolls instead. Covers both
+   anatomies: .tab directly in a tablist, or <li> in a navigation list.
+   --tab-flex: 1 1 0 shares the width equally; an item still never shrinks
+   below its label (flex items keep min-content), so a strip that cannot fit
+   scrolls as before. */
+.tabs > * {
+  flex: var(--tab-flex, none);
+}
+
+.tabs:where([aria-orientation="vertical"]) {
+  display: grid;
+  overflow: visible;
+  align-content: start;
+  justify-items: stretch;
+  border-block-end: 0;
+  border-inline-end: var(--border-width) solid var(--border);
+}
+
+/* Edge fade: with no scrollbar, the strip fades the edges it can still scroll
+   toward. It runs on the strip's own inline timeline, which is inactive on a
+   strip that fits or a vertical rail, so those stay unmasked. Keep the
+   @supports: without scroll timelines the animation would end at once and pin
+   its last mask. It follows scroll, not time, so reduced motion keeps it. */
+@supports (animation-timeline: scroll()) {
+  .tabs {
+    --tab-fade-dir: to right;
+
+    animation: actual-tabs-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+
+  /* Gradient keywords are physical; :dir() follows the strip's own
+     direction, so an LTR island in an RTL page keeps its fade on the right. */
+  .tabs:dir(rtl) {
+    --tab-fade-dir: to left;
+  }
+}
+
+/* A strip that loads on a current link tab starts scrolled to it. Horizontal
+   only: the strip is then its nearest scroll container, while a vertical
+   rail would hand the target to the page. Engines without the property start
+   at the first tab, and the fade says there is more. */
+:where(.tabs:not([aria-orientation="vertical"]))
+  .tab:is([aria-current="page"], [aria-current="true"]) {
+  /* biome-ignore lint/correctness/noUnknownProperty: CSS Scroll Snap 2 property that Biome's list predates; an engine without it drops the declaration. */
+  scroll-initial-target: nearest;
+}
+
+/* Forced colors keep every label at full contrast. */
+@media (forced-colors: active) {
+  .tabs {
+    animation: none;
+  }
+}
+
+/* mask-image does not interpolate, so each mask holds until halfway to the
+   next keyframe: the start fade appears within the first pixels of scroll and
+   the end fade drops at the very end. */
+@keyframes actual-tabs-fade {
+  0% {
+    mask-image: linear-gradient(
+      var(--tab-fade-dir),
+      #000 calc(100% - var(--tab-edge)),
+      transparent
+    );
+  }
+
+  1%,
+  99% {
+    mask-image: linear-gradient(
+      var(--tab-fade-dir),
+      transparent,
+      #000 var(--tab-edge) calc(100% - var(--tab-edge)),
+      transparent
+    );
+  }
+
+  100% {
+    mask-image: linear-gradient(var(--tab-fade-dir), transparent, #000 var(--tab-edge));
+  }
+}
+
+.tab {
+  /* Positioning context for the selected indicator pseudo. */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  /* A tab wider than its label (--tab-flex) centers it; at natural width this
+     changes nothing, and a vertical rail resets it to the start below. */
+  justify-content: center;
+  gap: var(--tab-gap, 0.375em);
+  min-block-size: var(--control-size);
+  padding-inline: var(--space-30);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--control-font-size);
+  /* Selection must not change text metrics: a heavier active label would shift
+     the strip. The active state is carried by color and the indicator line. */
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  /* A label breaking inside a one-line strip is the same defect as the strip
+     wrapping. */
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* A vertical strip has no inline axis to protect: long labels wrap within the
+   rail instead of overflowing it. */
+.tabs:where([aria-orientation="vertical"]) .tab {
+  justify-content: flex-start;
+  padding-inline-end: var(--space-40);
+  white-space: normal;
+}
+
+.tab:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+}
+
+.tab:hover:not(:where(:disabled, [aria-disabled="true"])) {
+  color: var(--text);
+}
+
+/* The ring is square on the edge the tab is attached to, so it reads as part
+   of the strip rather than a floating chip. Color and width follow the
+   component ring contract (focus.css); only the geometry is tab-specific. */
+.tab:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+/* A vertical tab is attached along its inline end, not its block end, so the
+   horizontal geometry above would round the wrong pair of corners. Logical
+   corners keep it correct in RTL. */
+.tabs:where([aria-orientation="vertical"]) .tab:focus-visible {
+  border-start-start-radius: var(--radius-sm);
+  border-start-end-radius: 0;
+  border-end-start-radius: var(--radius-sm);
+  border-end-end-radius: 0;
+}
+
+/* A link tab is current on aria-current="page". "true" is for the one place
+   where no page token fits: a navigation flyout trigger whose panel holds the
+   current page. State selectors name their values, never the attribute's
+   presence, so "false" (what React and Vue serialize for a false binding)
+   stays inert. */
+.tab[aria-selected="true"],
+.tab:is([aria-current="page"], [aria-current="true"]) {
+  color: var(--intent, var(--state-selected-text, var(--state-selected)));
+}
+
+/* The selected indicator lives on a positioned pseudo so that only the active
+   tab owns an underline: a transparent border on every tab would surface in
+   forced colors and erase the distinction. currentColor follows the palette the
+   UA forces, so no forced-colors block is needed. */
+.tab[aria-selected="true"]::after,
+.tab:is([aria-current="page"], [aria-current="true"])::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-block-end: 2px solid currentColor;
+}
+
+.tabs:where([aria-orientation="vertical"]) .tab[aria-selected="true"]::after,
+.tabs:where([aria-orientation="vertical"])
+  .tab:is([aria-current="page"], [aria-current="true"])::after {
+  inset-block: 0;
+  inset-inline: auto 0;
+  border-block-end: 0;
+  border-inline-end: 2px solid currentColor;
+}
+
+/* A shared width (--tab-flex) lands on the <li> of a link tab; the tab fills
+   it, so the indicator and the hit area span the whole share. */
+.tabs > li > .tab {
+  inline-size: 100%;
+}
+
+/* Attached horizontal tabs share a surface with their panels. The strip
+   draws the panel's top edge inside its scrollport: no overlapping layers
+   or outside ink that overflow clipping could cut off. Direct children
+   keep an ordinary or nested tablist inside a panel independent. */
+.tabs-attached {
+  --tab-panel-bg: var(--surface-raised);
+  --tab-panel-pad: var(--space-40);
+  --tab-panel-shadow: none;
+
+  display: grid;
+  gap: 0;
+  min-inline-size: 0;
+}
+
+.tabs-attached > .tabs {
+  gap: 0;
+  border: 0;
+  background:
+    linear-gradient(var(--border), var(--border)) bottom / 100% var(--border-width) no-repeat;
+}
+
+.tabs-attached > .tabs > .tab {
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.tabs-attached > .tabs > .tab + .tab {
+  margin-inline-start: calc(-1 * var(--border-width));
+}
+
+.tabs-attached > .tabs > .tab[aria-selected="true"] {
+  background: var(--tab-panel-bg);
+  color: var(--text);
+}
+
+.tabs-attached > .tabs > .tab[aria-selected="true"]::after {
+  /* Keep all four border colors equal: differently colored bottom borders
+     meet the sides diagonally. Erase only the inner bottom edge so the
+     vertical strokes reach the panel with square ends. */
+  inset-block-end: calc(-1 * var(--border-width));
+  block-size: var(--border-width);
+  border: 0;
+  background: var(--tab-panel-bg);
+}
+
+.tabs-attached > .tab-panel {
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--tab-panel-pad);
+  border: var(--border-width) solid var(--border);
+  border-block-start: 0;
+  background: var(--tab-panel-bg);
+  box-shadow: var(--tab-panel-shadow);
+}
+
+/* Forced colors remove gradients and shadows. A real strip edge and the
+   user's selection colors preserve both the frame and the selected state. */
+@media (forced-colors: active) {
+  .tabs-attached > .tabs {
+    border-block-end: var(--border-width) solid CanvasText;
+  }
+
+  .tabs-attached > .tabs > .tab[aria-selected="true"] {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .tabs-attached > .tabs > .tab[aria-selected="true"]::after {
+    content: none;
+  }
+}

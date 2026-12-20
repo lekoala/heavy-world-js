@@ -1,0 +1,112 @@
+/*
+ * Close button — the shared X that removes or closes the thing it sits in.
+ *
+ * Docs: docs/pages/components/close.md
+ *
+ * .close is always the X, painted from the --icon-close mask: an empty
+ * <button class="close" aria-label="…"> needs no icon font and no text glyph.
+ * The mechanism stays with the container (command="request-close",
+ * method="dialog", command="--dismiss", application logic); the class only
+ * names the visual action.
+ *
+ * The containers that host one (alert, badge) tune it from their own files by
+ * declaring the size hooks and their geometry; this file owns the control
+ * and the dialog-surface corner, shared by .modal and .drawer.
+ *
+ * Public hooks:
+ * --close-size
+ * --close-icon-size
+ * --close-bg
+ * --close-color
+ * --close-hover-color
+ * --close-hover-overlay
+ */
+.close {
+  /* Routes the hover/active wash, as --btn-hover-overlay does for .btn. */
+  --close-hover-overlay: var(--hover-overlay);
+
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--close-size, var(--control-size));
+  block-size: var(--close-size, var(--control-size));
+  padding: 0;
+  border: 0;
+  /* A button shape: the hover wash takes the theme's button corners (a pill
+     theme gets a disc), not the field radius. */
+  border-radius: var(--btn-radius, var(--radius));
+  background: var(--close-bg, transparent);
+  color: inherit;
+  cursor: pointer;
+}
+
+/* The ghost-button wash: tinted by the ink, so it shows on any fill and
+   follows the hover color. The neutral overlay is the fallback. */
+@supports (color: color-mix(in oklch, red, white)) {
+  .close {
+    --close-hover-overlay: color-mix(in oklch, currentColor 10%, transparent);
+  }
+}
+
+.close::before {
+  content: "";
+  inline-size: var(--close-icon-size, 1rem);
+  block-size: var(--close-icon-size, 1rem);
+  background: currentColor;
+  -webkit-mask: var(--icon-close) center / contain no-repeat;
+  mask: var(--icon-close) center / contain no-repeat;
+}
+
+/* An inset overlay, not a background: it tints whatever fill the context gave
+   the control (--close-bg) instead of replacing it. */
+@media (hover: hover) {
+  .close:hover {
+    box-shadow: inset 0 0 0 999px var(--close-hover-overlay);
+  }
+}
+
+.close:active {
+  box-shadow: inset 0 0 0 999px var(--close-hover-overlay);
+}
+
+.close:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus);
+  outline-offset: var(--focus-outline-offset);
+}
+
+/* Dialog corner — out of the content flow, anchored to the positioned dialog
+   surface rather than to the header or a scroll container inside it. Matched
+   on the documented positions (the dialog, its form, its header, or a form
+   inside that header) so a .close inside content — an alert in the body —
+   keeps its own place. No resting fill: a box beside the title outweighs it;
+   hover brings the wash. The headers reset their title margins so a title
+   centers on the close (modal.css, drawer.css). */
+:where(dialog):is(.modal, .drawer) > .close,
+:where(dialog):is(.modal, .drawer) > :is(form, header) > .close,
+:where(dialog):is(.modal, .drawer) > :is(form, header) > :is(form, header) > .close {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--space-20);
+  inset-inline-end: var(--space-20);
+  color: var(--close-color, var(--text-muted));
+}
+
+@media (hover: hover) {
+  :where(dialog):is(.modal, .drawer) > .close:hover,
+  :where(dialog):is(.modal, .drawer) > :is(form, header) > .close:hover,
+  :where(dialog):is(.modal, .drawer) > :is(form, header) > :is(form, header) > .close:hover {
+    color: var(--close-hover-color, var(--text));
+  }
+}
+
+@media (forced-colors: active) {
+  /* The X is a mask fill: without this the system remaps the background to
+    Canvas and the glyph disappears. Kept on the pseudo so the host keeps its
+    native color and focus adaptation. The fill is the system color, not
+    currentColor: an unadjusted pseudo inherits the authored ink, so a white
+    .solid ink painted a white X on Canvas. */
+  .close::before {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}

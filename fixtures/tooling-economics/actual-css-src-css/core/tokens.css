@@ -1,0 +1,301 @@
+:root {
+  /*
+   * Global framework tokens.
+   *
+   * Public: properties in the named groups below are public API (typography,
+   * spacing, shape, motion, focus, controls, viewport, z-index, icons) unless
+   * a group is explicitly marked Internal or Derived.
+   *
+   * Derived: "Theme-derived aliases" and "State tokens" reference intent and
+   * surface tokens and follow the theme; do not hard-code values into them.
+   *
+   * Every token declared here is listed in tokens.json except these, which
+   * components consume but authors do not set:
+   *
+   * Internal:
+   * --indicator-offset
+   * --indicator-ring
+   * --disabled-opacity
+   *
+   * Component-local hooks and internal state relays live with their
+   * components. See docs/pages/foundations/tokens.md for the public/internal
+   * token contract.
+   */
+
+  /* Typography */
+  /* The platform's own faces, never a download: a framework cannot assume a
+     locally installed family, and naming one renders the same page differently
+     on two machines of the same OS. The docs site loads a webfont instead. */
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-width: 100%;
+  --line-height: 1.5;
+  --line-height-tight: 1.25;
+  --line-height-relaxed: 1.6;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Typography scale */
+  --font-size-xs: 0.8125rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+
+  /* Spacing — official steps are named in tens so the scale stays open.
+     Actual CSS will never define a --space-* that is not a multiple of 10:
+     the intermediate names (--space-15, --space-45…) are reserved for
+     applications, and no future framework step can collide with them. */
+  --gap: 0.75rem;
+  --density-space: var(--space-40);
+  --space-10: 0.25rem;
+  --space-20: 0.5rem;
+  --space-30: 0.75rem;
+  --space-40: 1rem;
+  --space-50: 1.5rem;
+  --space-60: 2rem;
+
+  /* Shape */
+  --border-width: 1px;
+  --radius-full: 9999px;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.04);
+  --shadow-popout: 0 0.25rem 0.75rem rgb(0 0 0 / 0.15);
+  /* Control-scale relief, unset so the default theme stays flat: a theme sets
+     them on its root. --shadow-control lifts the part that moves on a rail
+     (selected segment, switch knob, range thumb), where --shadow's blur reads
+     as a smudge; --shadow-inset recesses fields and rails. Both enter shadow
+     lists, so a theme flattens them with 0 0 #0000, never none. */
+  --shadow-control: initial;
+  --shadow-inset: initial;
+  /* Finish, unset so the default theme stays matte: a background-image every
+     solid fill (button, checked choice and switch, progress value, solid
+     badge) layers over its color. Keep it a translucent neutral veil. */
+  --finish: initial;
+
+  /* Motion — see reset.css for the prefers-reduced-motion hard reset.
+     --duration scales component transitions (hover/focus); the dedicated
+     animation rates below tune one-shot open/close and decorative loops.
+     Generic state/interaction motion uses the CSS default `ease` directly
+     (registered nowhere). --ease-enter/--ease-exit express the character of
+     one-shot presence changes, owned by the open/closed state rules that
+     separate them (status-bar, drawer, modal). The pair follows the standard
+     M3 rhythm; the more aggressive emphasized-decelerate entrance is
+     deliberately not offered because it only pays off on 250–400ms motions,
+     beyond this vocabulary. Toggles that share one transition list at
+     --duration-fast (flyout, tooltip) and pure-opacity backdrops stay on
+     `ease`: at 100ms the curve has almost no resolving time, and a scrim is
+     not traveling anywhere. Animation policy: reset.css is the global safety
+     net; every meaningful @keyframes is explicitly gated behind
+     prefers-reduced-motion: no-preference; ordinary transitions rely on the
+     reset alone. */
+  --duration: 150ms;
+  --duration-fast: 100ms;
+  --duration-slow: 200ms;
+  --duration-spin: 0.75s;
+  --duration-shimmer: 2s;
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Focus geometry is shared by the generic line and component rings.
+     focus.css composes the line on its target; the optional color and whole-
+     outline hooks stay unset so local theme tokens reach their fallbacks. */
+  --focus-outline-offset: 2px;
+  --focus-ring-width: 2px;
+
+  /* Status dot positioning — used by .avatar > .badge:empty. The offset is
+     the circle-aware inset (1 - 1/√2) / 2 ≈ 14.65%; the ring surrounds the
+     dot with the parent surface color. */
+  --indicator-offset: 14.65%;
+
+  /* Shared backdrop — consumed by modal, drawer, and mobile flyout sheets. */
+  --backdrop-color: rgb(0 0 0);
+  --backdrop-opacity: 0.45;
+  --backdrop-fill: rgb(0 0 0 / var(--backdrop-opacity));
+
+  /* Bar thickness shared by .progress and .meter — two conceptual variants of
+     the same geometry. Public: set it on the element or on an application
+     class rather than reaching for a size variant. */
+  --bar-height: 0.65rem;
+  /* Their corner, track and value alike. The value is drawn on vendor
+     pseudo-elements a theme cannot reach in one rule, so this is the way to
+     square a bar. */
+  --bar-radius: var(--radius-full);
+
+  /* Controls — inputs and buttons share --control-size so heights always match.
+     .compact/.spacious (variants.css) switch geometry (--control-size,
+     --control-pad-x) without changing --control-font-size. Local .sm/.lg
+     component sizes switch all three.
+
+     Inline choices (checkbox, radio, switch) are typographic, not field-sized:
+     they sit on a line of text, so they follow --control-font-size through
+     --choice-control-size instead of --control-size. Being an em value in
+     :root is deliberate — an unregistered custom property resolves its units
+     at the element that consumes it, so one declaration tracks whatever font
+     size the choice actually renders at.
+
+     --control-pad-x is the opposite kind of token: a resolved geometry length,
+     not an em ratio. Every part of one control must see the same horizontal
+     distance, so it is stated in lengths rather than an em whose value would
+     change on a descendant with its own font size (the input-icon glyph, made
+     larger by --input-icon-size).
+
+     Like --control-size, it is a scale plus a selection: themes set the
+     -sm/-md/-lg steps, and :root, .sm/.lg and .compact/.spacious (variants.css)
+     pick one. A theme that wrote --control-pad-x itself would be overwritten
+     by every size and density boundary — a theme's 12px became a wider 13px
+     inside .compact. The selection is rebound at each boundary because a
+     var() inside a custom property resolves where it is declared.
+
+     The boundaries also write --control-step-sm/-md/-lg: which step is
+     selected, as 0/1 weights that mean the same under every theme. A theme
+     that sets its own steps rebuilds the selection from them in its own block
+     (docs: Tokens · Controls), so a nested island of it reads its steps without
+     resetting the density it sits in. Never rebind on every [data-theme]: a
+     palette-only island then became a geometry boundary that an inherited
+     --control-size or --control-pad-x no longer crossed. */
+  --control-size-sm: 2rem;
+  --control-size-md: 2.375rem;
+  --control-size-lg: 2.75rem;
+  --control-size: var(--control-size-md);
+  --control-pad-x-sm: var(--font-size-xs);
+  --control-pad-x-md: var(--font-size-md);
+  --control-pad-x-lg: var(--font-size-lg);
+  --control-pad-x: var(--control-pad-x-md);
+  --control-step-sm: 0;
+  --control-step-md: 1;
+  --control-step-lg: 0;
+  --control-font-size: var(--font-size-md);
+  /* A button label sits one step of the type scale below the field text
+     (13/14/16px against 14/16/18px). Selected wherever --control-font-size
+     is, so a button inside .join.sm or .field.sm follows the size it sits in;
+     density (.compact/.spacious) leaves it alone like the field text. Not a
+     ratio: 0.875 put a .sm label at 12.25px. */
+  --btn-font-size: var(--font-size-sm);
+  --choice-control-size: 1.125em;
+  --disabled-opacity: 0.65;
+}
+
+/* Theme-derived aliases. These reference intent/surface tokens, so they must
+   be re-declared on every theme boundary: a custom property resolves its
+   var() references at computed-value time on the element that declares it,
+   so an alias declared only on :root is inherited as an already-resolved
+   value and would not follow a [data-theme] island's overridden tokens.
+   Themes that want a distinct alias override it explicitly afterwards. */
+:root,
+[data-theme] {
+  /* State tokens — semantic colors for selected/pressed/current and disabled.
+     Components consume these instead of hard-wiring --primary/--text-subtle
+     so forced-colors can override them in one place. --state-selected is a
+     selected fill or accent, --state-selected-fg the ink on that fill.
+     --state-selected-text is selected ink on a regular surface (current nav
+     link, selected tab, current step number). It is reset to the
+     guaranteed-invalid value on every theme boundary, so a consumer reads its
+     local --state-selected through the fallback var(--state-selected-text,
+     var(--state-selected)): a theme that resolves it to var(--link) bakes that
+     reference where it is declared, so a nested island that does not set it
+     inherits an already-resolved value the local fallback can never reach. A
+     theme sets it when one color cannot be both a fill under its -fg and text
+     on the page, typically in a dark scheme. */
+  --state-selected: var(--primary);
+  --state-selected-fg: var(--primary-fg);
+  --state-selected-text: initial;
+  --state-disabled: var(--text-subtle);
+
+  /* Status dot ring — cuts the dot out of what it overlaps. */
+  --indicator-ring: var(--surface-opaque);
+}
+
+:root {
+  /* Variant tuning — themes may adjust generated soft surfaces without
+     replacing the component rules. --soft-bg-mix is the share of surface in a
+     soft fill: an opaque mix on the shared .soft, an opacity (100% minus it)
+     on the translucent badge, alert and soft-button tint. --soft-hover-alpha
+     is the extra intent share on hover. --soft-border-mix has no default: it
+     is a fallback-only hook whose absence lets each recipe keep its own rim
+     (a tinted rim on .soft, none on the tint), and a theme that sets it gives
+     both a rim of that weight. */
+  --soft-bg-mix: 92%;
+  --soft-hover-alpha: 6%;
+  /* Soft foreground: the share of raw intent in soft text. 100% keeps the
+     pure intent color; lower values rebate it toward --text, which vivid or
+     light intent palettes need to stay legible on their own soft surface.
+     The default palette ships per-role --*-soft-fg hooks calibrated against
+     the hovered soft fill instead (theme.css); this mix is the fallback a
+     theme without hooks falls back to. */
+  --soft-fg-mix: 100%;
+  /* Control edge: the share of ink in --border-control (theme.css). Raise it
+     when a tinted or translucent surface pulls the edge under 3:1. */
+  --border-control-mix: 45%;
+
+  /* Shared icon assets. Override these URLs when a strict CSP disallows data:.
+     --icon-check is every checked state's mark (checkbox, choice card, chip,
+     menu, picker), drawn as a mask in the ink of its context: replace it to
+     restyle them all. Its 3-unit stroke draws 2px at 1em. */
+  --icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238a8594' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  --icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3C/svg%3E");
+  --icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='12' y1='5' x2='12' y2='19'/%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3C/svg%3E");
+
+  /* Viewport size tokens — fallback vh/vw with dvh/vi enhancement.
+     Consumed by full-viewport components (app-shell, drawer, modal, flyout).
+     Custom properties keep the fallback explicit while allowing modern units
+     to enhance the same public tokens. */
+  --viewport-block: 100vh;
+  --viewport-inline: 100vw;
+
+  /* Z-index scale — orders document-layer components only. Native top-layer
+     elements, dialogs and popovers alike, do not participate in this ordering:
+     they always paint above the document, and their order among themselves is
+     their top-layer promotion order. No z-index value here can reach them.
+     Actual CSS reserves multiples of 10 for framework layers; applications may
+     use intermediate values for local layering. */
+  --z-sticky: 10;
+  --z-menu: 20;
+  --z-status: 60;
+}
+
+@media (forced-colors: active) {
+  :root,
+  [data-theme] {
+    --state-disabled: GrayText;
+    --disabled-opacity: 1;
+  }
+}
+
+@supports (block-size: 100dvh) {
+  :root {
+    --viewport-block: 100dvh;
+  }
+}
+
+@supports (inline-size: 100vi) {
+  :root {
+    --viewport-inline: 100vi;
+  }
+}
+
+@supports (color: color-mix(in oklch, red, white)) {
+  :root,
+  [data-theme] {
+    /* Shadows derive from --shadow-color (theme.css) — re-declared on every
+       theme boundary so islands follow their own shadow-color. */
+    --shadow:
+      0 1px 3px color-mix(in oklch, var(--shadow-color) 5%, transparent),
+      0 4px 12px color-mix(in oklch, var(--shadow-color) 4%, transparent);
+    --shadow-popout: 0 0.25rem 0.75rem color-mix(in oklch, var(--shadow-color) 15%, transparent);
+  }
+
+  /* Theme-derived like the shadows above, so it is declared on the same
+     boundaries: an alias resolved only on :root is inherited already composed,
+     and a [data-theme] island overriding --backdrop-color or
+     --backdrop-opacity would not change the scrim of a dialog inside it. */
+  :root,
+  [data-theme] {
+    --backdrop-fill: color-mix(
+      in oklch,
+      var(--backdrop-color) calc(var(--backdrop-opacity) * 100%),
+      transparent
+    );
+  }
+}

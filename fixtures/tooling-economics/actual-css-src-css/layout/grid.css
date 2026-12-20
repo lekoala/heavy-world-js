@@ -1,0 +1,138 @@
+/*
+ * Responsive equal-width grids.
+ *
+ * Docs: docs/pages/layout/grid.md
+ *
+ * .grid is space-driven: it fits as many tracks as --grid-min allows.
+ * .grid-N is count-driven: it declares a structural density of N and collapses
+ * through natural divisors of N.
+ *
+ * Public hooks:
+ * --grid-min
+ * --grid-columns
+ *
+ * Internal:
+ * --grid-count
+ *
+ * Child contract: each direct child is a grid item placed in the tracks the
+ * recipe generates.
+ *
+ * Choosing between these and the other layout primitives:
+ * docs/pages/layout/grid.md. Why divisors, why a *named* container, and how
+ * the thresholds were arrived at: docs/design-notes/grid.md.
+ */
+
+/* Instance boundary: a nested grid never takes its parent's track template.
+   Zero specificity, so a class or inline style on the grid itself wins. */
+:where(.grid) {
+  --grid-columns: initial;
+  --grid-min: initial;
+}
+
+/* --grid-columns replaces the intrinsic auto-fit template: once set, the grid
+   no longer collapses on its own and the author owns narrow-container
+   collapse. */
+.grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: var(
+      --grid-columns,
+      repeat(auto-fit, minmax(min(100%, var(--grid-min, 16rem)), 1fr))
+    );
+}
+
+/* Baseline: auto-fill bounded at N, so a preset is responsive and
+   overflow-safe with no wrapper at all. auto-fill rather than auto-fit keeps
+   item width stable when a partial final page holds fewer items than the
+   grid's capacity.
+
+   --grid-min is deliberately NOT read here: @container thresholds cannot
+   resolve a custom property, so a hook honored in the baseline would fall
+   silent the moment a query container is added. */
+:where(.grid-2, .grid-3, .grid-4, .grid-6) {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(
+          100%,
+          max(16rem, calc((100% - (var(--grid-count) - 1) * var(--gap)) / var(--grid-count)))
+        ),
+        1fr
+      )
+    );
+}
+
+.grid-2 {
+  --grid-count: 2;
+}
+.grid-3 {
+  --grid-count: 3;
+}
+.grid-4 {
+  --grid-count: 4;
+}
+.grid-6 {
+  --grid-count: 6;
+}
+
+/* Grid items keep an automatic min-content floor that can overflow a
+   minmax(0, 1fr) track. Layout primitives remove it so their overflow-safe
+   track sizing holds; .min-inline-size-0 is for the ones that do not. */
+:where(.grid, .grid-2, .grid-3, .grid-4, .grid-6) > * {
+  min-inline-size: 0;
+}
+
+/* Balanced subdivision, keyed on an ancestor container *named*
+ * actual-container — never an anonymous one, so a region that sets
+ * container-type: inline-size for an unrelated reason cannot change a grid.
+ *
+ *   .grid-2   2 -> 1
+ *   .grid-3   3 -> 1
+ *   .grid-4   4 -> 2 -> 1
+ *   .grid-6   6 -> 3 -> 2 -> 1
+ *
+ * Every state is a divisor of N. Do not complete these chains with the
+ * missing integers and do not replace them with an unbounded auto-fit: both
+ * bring back uneven splits such as 5 + 1.
+ *
+ * The container must be an ANCESTOR. An element cannot query its own size
+ * without inline-size containment, which destroys its intrinsic inline
+ * contribution and collapses it inside .cluster, .topbar, floats and any
+ * shrink-to-fit box.
+ *
+ * With no such ancestor none of these resolve and the baseline above stays.
+ * min-width: 0 is the lowest step: it pins the grid to one column before any
+ * larger threshold fires, which a bare grid would otherwise show as a 2 + 1
+ * orphan between 28 and 48rem.
+ *
+ * Ascending min-width only: the last matching step wins by cascade order.
+ */
+@container actual-container (min-width: 0px) {
+  :where(.grid-2, .grid-3, .grid-4, .grid-6) {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container actual-container (min-width: 28rem) {
+  :where(.grid-2, .grid-4, .grid-6) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container actual-container (min-width: 48rem) {
+  :where(.grid-3, .grid-6) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container actual-container (min-width: 64rem) {
+  :where(.grid-4) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  :where(.grid-6) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,140 @@
+/*
+ * Fixed floating action placement and a native-details speed dial.
+ * Button owns the trigger's size, shape, and intent; FAB owns placement and
+ * the speed dial's structural open/close markers (--icon-plus / --icon-close).
+ *
+ * Docs: docs/pages/components/fab.md
+ *
+ * Public hooks:
+ * --fab-offset
+ * --fab-gap
+ * --fab-icon-size
+ */
+.fab {
+  --fab-offset: var(--space-40);
+  --fab-gap: var(--space-20);
+  --fab-icon-size: 1.5rem;
+
+  position: fixed;
+  z-index: var(--z-menu);
+  inset-block-end: max(var(--fab-offset), env(safe-area-inset-bottom));
+  inset-inline-end: var(--fab-offset);
+}
+
+.fab > summary {
+  /* Centers the toggle markers: the summary is the markers' positioned
+     context, not just the app-button class. */
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fab > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The speed dial trigger is an icon-only toggle. FAB owns both structural
+   markers: masked pseudo-elements swap the shared plus (closed) and close
+   (open) glyphs at the same size, so the two states never drift apart. */
+.fab > summary::before,
+.fab > summary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: var(--fab-icon-size);
+  block-size: var(--fab-icon-size);
+  background: currentColor;
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity var(--duration),
+    transform var(--duration);
+}
+
+.fab > summary::before {
+  -webkit-mask: var(--icon-plus) center / contain no-repeat;
+  mask: var(--icon-plus) center / contain no-repeat;
+  opacity: 1;
+  transform: none;
+}
+
+.fab > summary::after {
+  -webkit-mask: var(--icon-close) center / contain no-repeat;
+  mask: var(--icon-close) center / contain no-repeat;
+}
+
+.fab-actions {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + var(--fab-gap));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--fab-gap);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(var(--space-10));
+  transition:
+    opacity var(--duration),
+    transform var(--duration),
+    visibility 0s linear var(--duration);
+}
+
+/* One action is one compact row. Keeping this relationship inside FAB avoids
+   wrapping and prevents labels from becoming visually associated with the
+   preceding or following button. */
+.fab-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--fab-gap);
+  inline-size: max-content;
+  max-inline-size: calc(var(--viewport-inline) - var(--fab-offset) - var(--fab-offset));
+}
+
+.fab-label {
+  flex: 0 1 auto;
+  overflow: hidden;
+  max-inline-size: 16rem;
+  padding: var(--space-10) var(--space-20);
+  border-radius: var(--radius);
+  border: var(--border-width) solid transparent;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fab[open] > .fab-actions {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+.fab[open] > summary::before {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.fab[open] > summary::after {
+  opacity: 1;
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  /* Both toggle markers are currentColor mask fills: without this the system
+    remaps the backgrounds to Canvas and the glyphs disappear. Kept on the
+    pseudos so the host keeps its native color and focus adaptation. */
+  .fab > summary::before,
+  .fab > summary::after {
+    forced-color-adjust: none;
+  }
+}

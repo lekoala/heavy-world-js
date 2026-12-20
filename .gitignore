@@ -16,3 +16,6 @@ dist-validation/
 artifacts-validation/
 generated-validation/
 benchmarks/results/ci-decision-workload-native.json
+artifacts-tooling/
+benchmarks/results/ci-tooling-economics.json
+benchmarks/results/ci-tooling-economics-build.json

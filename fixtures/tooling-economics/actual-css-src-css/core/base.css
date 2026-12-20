@@ -1,0 +1,121 @@
+/*
+ * Base element styles for native HTML semantics.
+ *
+ * Sits between reset (browser defaults) and prose (rich content scope).
+ * These styles apply everywhere — cards, dialogs, heroes — not only in prose.
+ *
+ * Public hooks:
+ * --link
+ * --hr-space
+ * --font-width (the document's font-stretch; a theme typography choice)
+ */
+
+body {
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-stretch: var(--font-width);
+  line-height: var(--line-height);
+}
+
+/* Bare links inherit their ink by default, so nothing changes unless a theme
+   opts in by setting --link. Because this is an element selector, any component
+   rule that colors its own anchors still wins. */
+a {
+  color: var(--surface-link, var(--link, inherit));
+  text-underline-offset: 0.18em;
+}
+
+/* :active stands in for the native tap highlight the reset removes. */
+a:is(:hover, :active) {
+  text-decoration-thickness: 0.12em;
+}
+
+/* Bare text links get back the tap flash the reset removes: a text link has
+   no pressed state of its own. Tinted from the link ink so it reads on any
+   surface. Zero specificity so a component styling classless anchors (an
+   .app-nav tile) can opt out with transparent. */
+:where(a[href]:not([class])) {
+  -webkit-tap-highlight-color: color-mix(in oklab, currentColor 18%, transparent);
+}
+
+/* Global heading chrome: color (--heading or inherit), a tight line-height,
+   and progressive text-wrap. No font-size or font-weight is set globally —
+   components and .prose own the per-context scale. */
+:where(h1, h2, h3, h4, h5, h6) {
+  color: var(--heading, inherit);
+  line-height: var(--line-height-tight);
+  text-wrap: balance;
+}
+
+/* Compact heading groups. Structural only: display, gap, internal margin reset.
+   No font-size, color, or weight is applied here. */
+hgroup {
+  display: grid;
+  gap: var(--hgroup-gap);
+}
+
+hgroup > * {
+  margin-block: 0;
+}
+
+/* Section break.
+
+   margin-inline: 0 overrides the UA's `margin: 0.5em auto`. In block flow the
+   auto margins resolve to zero and nothing changes, but as a flex or grid item
+   an inline auto margin replaces the stretch — an <hr> in a .stack computed to
+   width 0 and vanished. .stack deliberately leaves the inline axis free, so
+   the reset belongs here.
+
+   --hr-space tunes the block rhythm on the instance: a rule closing a page
+   section and a rule separating two rows in a panel are the same element at
+   very different scales. It applies to an hr in document flow; inside .stack
+   or .prose the parent owns the spacing between siblings and wins. */
+hr {
+  border: 0;
+  border-block-start: var(--border-width) var(--ui-border-style, solid) var(--border);
+  margin-block: var(--hr-space, var(--space-60));
+  margin-inline: 0;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
+
+/* Overflow containment only. One unbreakable line — a URL, a minified token, a
+   wide ASCII table — otherwise widens the whole page, and an author cannot see
+   it coming from the markup. Background, padding and radius stay out: those
+   belong to .prose or to an application code-block component. */
+pre {
+  overflow-x: auto;
+}
+
+small {
+  font-size: 0.875em;
+}
+
+/* A semantic highlight. The UA's yellow ignores the theme and clashes with a
+   dark palette, so the pair comes from the theme instead. `.mark-sweep` reuses
+   the same pair for its animated background. Forced colors keep the system
+   Mark pair, the one place the glyph/background relationship is guaranteed. */
+mark {
+  background: var(--mark-bg);
+  color: var(--mark-fg);
+}
+
+@media (forced-colors: active) {
+  mark {
+    background: Mark;
+    color: MarkText;
+  }
+}
+
+::selection {
+  background: var(--selection-bg, var(--primary));
+  color: var(--selection-fg, var(--primary-fg));
+  /* SVG text paints with fill, including labels with an explicit fill. */
+  fill: currentColor;
+}

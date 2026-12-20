@@ -1,0 +1,95 @@
+/*
+ * Customizable select — appearance: base-select picker enhancement.
+ *
+ * Docs: docs/pages/forms/overview.md
+ *
+ * Progressive enhancement on top of the native .select baseline in select.css.
+ * Wrapped in @supports and gated on fine pointer devices so it never blocks a
+ * layout. Add .native to a specific select to opt out.
+ *
+ * No layout or interaction contract may depend on appearance: base-select.
+ * Arbitrary menu and popover behavior belongs elsewhere.
+ *
+ * Internal:
+ * --control-bg
+ */
+/* This enhancement is excluded from forced-colors, where the native/shared
+   outline remains the focus fallback. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) and (hover: hover) and (
+    pointer: fine
+  ) {
+  @supports (appearance: base-select) {
+    .select:not([multiple], .native, [size]:not([size="1"])) {
+      appearance: base-select;
+      align-items: center;
+
+      &::picker(select) {
+        appearance: base-select;
+        max-block-size: min(24rem, calc(var(--viewport-block) * 0.7));
+        margin-block: var(--space-20);
+        padding: 0;
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius);
+        background-color: var(--surface-raised);
+        color: inherit;
+        box-shadow: var(--shadow-popout);
+      }
+
+      /* Same inset outline as a focused field (control.css). */
+      &:open {
+        --control-bg: var(--surface-raised);
+        outline: var(--focus-ring-width) solid var(--form-invalid-border, var(--focus));
+        outline-offset: calc(var(--focus-ring-width) * -1);
+        box-shadow: var(--control-shadow, var(--shadow-inset, none));
+      }
+
+      &::picker-icon {
+        display: none;
+      }
+
+      & option {
+        position: relative;
+        padding-block: var(--space-20);
+        padding-inline: var(--space-30);
+        white-space: normal;
+        transition-property: color, background-color;
+        transition-duration: var(--duration);
+
+        &:not(:disabled):hover {
+          background-color: var(--surface-subtle);
+          color: var(--text);
+          cursor: pointer;
+        }
+
+        &:not(:disabled):focus-visible {
+          background-color: var(--primary);
+          color: var(--primary-fg);
+          outline: 0;
+        }
+
+        &:active {
+          background-color: var(--surface-subtle);
+          color: var(--text);
+        }
+
+        &::checkmark {
+          content: "";
+          display: block;
+          inline-size: 1rem;
+          block-size: 1rem;
+          background-color: currentColor;
+          -webkit-mask: var(--icon-check) center / contain no-repeat;
+          mask: var(--icon-check) center / contain no-repeat;
+        }
+      }
+
+      & optgroup {
+        padding-block-start: 0.5em;
+
+        & option:first-child {
+          margin-block-start: 0.5em;
+        }
+      }
+    }
+  }
+}

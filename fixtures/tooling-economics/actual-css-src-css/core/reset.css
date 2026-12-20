@@ -1,0 +1,62 @@
+/* Mild reset: useful defaults without classless magic. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* The native tap highlight is a rectangle that ignores border-radius and
+     custom surfaces; components use their own interaction states where
+     relevant. Inherited, so one declaration covers every element; base.css
+     restores a tinted flash on bare text links. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
+}
+
+/* The UA hides a closed dialog from its own origin, so any author display
+   wins over it, even at zero specificity: `<dialog class="card">` stayed on
+   screen after its method="dialog" form closed it. Not !important, unlike
+   [hidden]: an important declaration outranks transitions, and the modal's
+   exit fade transitions display. A dialog that needs another closed display
+   says so with a more specific selector. */
+dialog:not([open]) {
+  display: none;
+}
+
+:where(img, svg, video) {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

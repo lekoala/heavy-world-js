@@ -1,0 +1,68 @@
+/*
+ * Form actions — the role of a .cluster action row that closes a form.
+ *
+ * Docs: docs/pages/forms/form-actions.md
+ *
+ * Markup: `<div class="cluster form-actions">`. The cluster owns the row
+ * (flex, wrap, gap); this role owns the form-specific alignment policy and the
+ * opt-in sticky variant. The distance to the fields above belongs to the
+ * parent layout (.stack on the form), never to a margin here: a margin would
+ * add to a stack's gap. The sticky variant docks to the viewport bottom with a
+ * translucent blur where supported; at rest it stays visually neutral so it
+ * does not double as a separator.
+ *
+ * Public hooks:
+ * --form-actions-align
+ * --form-actions-justify
+ *
+ * Internal:
+ * --form-actions-sticky-block-offset (owned by .form-actions.sticky)
+ * --form-actions-sticky-inline-offset (owned by .form-actions.sticky)
+ * --form-actions-sticky-padding (owned by .form-actions.sticky)
+ */
+
+/* The role relays its policy into the row's cluster hooks. Cluster hooks stop
+   at every nested .cluster, so the relay cannot leak, and this class beats the
+   cluster's zero-specificity reset in any import order. */
+.form-actions {
+  --cluster-align: var(--form-actions-align, center);
+  --cluster-justify: var(--form-actions-justify, flex-start);
+}
+
+/* Opt-in sticky variant. When the bar is not stuck (at rest) the translucent
+   surface and backdrop-blur are visually neutral. Content scrolling behind
+   the bar reveals the blur as a natural separator instead of relying on a
+   shadow. */
+.form-actions.sticky {
+  position: sticky;
+  inset-block-end: var(--form-actions-sticky-block-offset, 0px);
+  z-index: var(--z-sticky);
+  isolation: isolate;
+
+  margin-inline: calc(var(--form-actions-sticky-inline-offset, 0px) * -1);
+  padding: var(--form-actions-sticky-padding, var(--space-30));
+
+  border-block-start: var(--border-width) solid var(--border);
+  background: var(--surface);
+  -webkit-backdrop-filter: blur(1rem);
+  backdrop-filter: blur(1rem);
+}
+
+/* The translucent surface needs @supports, not a double declaration: the
+   value contains var(), so a browser without color-mix() cannot reject it at
+   parse time — it wins the cascade, then fails at computed-value time and
+   the background disappears instead of falling back to the opaque line. */
+@supports (background: color-mix(in oklch, red 50%, transparent)) {
+  .form-actions.sticky {
+    background: color-mix(in oklch, var(--surface) 88%, transparent);
+  }
+}
+
+/* Same reduce override as .topbar (src/css/layout/topbar.css). */
+@media (prefers-reduced-transparency: reduce) {
+  .form-actions.sticky {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

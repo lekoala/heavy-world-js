@@ -1,0 +1,195 @@
+/*
+ * Range slider — custom-styled so the focus ring always targets the
+ * user-manipulated surface (the thumb) rather than the CSS box.
+ *
+ * Docs: docs/pages/forms/range.md
+ *
+ * appearance: none gives us full control over track and thumb; without it,
+ * pseudo-element rules for ::-webkit-slider-thumb and ::-moz-range-thumb
+ * are not reliably applied across browsers.
+ *
+ * Public hooks:
+ * --range-thumb-size (the thumb's block size, and the control's)
+ * --range-thumb-inline-size
+ * --range-thumb-radius
+ * --range-track-height
+ * --range-thumb-bg
+ * --range-track-bg
+ * --range-fill-bg
+ *
+ * Runtime-written (by actual-css/js/range, never set by hand):
+ * --range-progress
+ */
+
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity. */
+:where(.range) {
+  --intent: initial;
+}
+
+.range {
+  --range-thumb-size: 1.125rem;
+  /* The thumb's shape, on vendor pseudo-elements a theme cannot reach in one
+     rule. The focus ring is a box-shadow, so it follows both.
+     --range-thumb-radius is fallback-only (read on the thumbs below), so a
+     theme or region sets it for every slider inside. */
+  --range-thumb-inline-size: var(--range-thumb-size);
+  --range-track-height: 0.625rem;
+  --range-thumb-bg: var(--intent, var(--primary));
+  --range-track-bg: var(--border);
+  --range-fill-bg: var(--intent, var(--primary));
+  /* Fill share, written by actual-css/js/range. 0% with no runtime means a
+     plain track — the control stays fully usable without JavaScript. */
+  --range-progress: 0%;
+  /* Logical fill direction: the gradient below cannot use flow-relative
+     keywords, so RTL flips the angle through this hook instead. */
+  --range-fill-from: to right;
+
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 100%;
+  block-size: var(--range-thumb-size);
+  background: transparent;
+  cursor: pointer;
+}
+
+.range:dir(rtl) {
+  --range-fill-from: to left;
+}
+
+/* A rail, recessed with the fields when a theme sets --shadow-inset. */
+.range::-webkit-slider-runnable-track {
+  block-size: var(--range-track-height);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    var(--range-fill-from),
+    var(--range-fill-bg) var(--range-progress),
+    var(--range-track-bg) var(--range-progress)
+  );
+  box-shadow: var(--shadow-inset, none);
+}
+
+.range::-moz-range-track {
+  block-size: var(--range-track-height);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    var(--range-fill-from),
+    var(--range-fill-bg) var(--range-progress),
+    var(--range-track-bg) var(--range-progress)
+  );
+  box-shadow: var(--shadow-inset, none);
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: var(--range-thumb-inline-size);
+  block-size: var(--range-thumb-size);
+  border-radius: var(--range-thumb-radius, var(--radius-full));
+  border: 0;
+  background: var(--range-thumb-bg);
+  margin-block-start: calc((var(--range-track-height) - var(--range-thumb-size)) / 2);
+  cursor: inherit;
+  /* Permanent surface separator: the fill defaults to the thumb color, so
+     without this the thumb would melt into the filled part of the track.
+     Focus-visible keeps this ring and adds the --focus ring outside it. A
+     theme's --shadow-control comes last, under both rings. */
+  box-shadow:
+    0 0 0 2px var(--surface-opaque),
+    var(--shadow-control, 0 0 #0000);
+  transition: box-shadow var(--duration);
+}
+
+.range::-moz-range-thumb {
+  inline-size: var(--range-thumb-inline-size);
+  block-size: var(--range-thumb-size);
+  border-radius: var(--range-thumb-radius, var(--radius-full));
+  border: 0;
+  background: var(--range-thumb-bg);
+  cursor: inherit;
+  box-shadow:
+    0 0 0 2px var(--surface-opaque),
+    var(--shadow-control, 0 0 #0000);
+  transition: box-shadow var(--duration);
+}
+
+.range:focus-visible {
+  outline: 2px solid transparent;
+}
+
+/*
+ * A thumb pseudo-element takes no reliable outline, so its ring is a solid
+ * --focus shadow (the transparent outline above covers forced colors). The
+ * surface-coloured separator keeps the ring visually distinct from the
+ * coloured thumb — unlike a full-size input where the same gap would
+ * read as an unwanted void. It doubles as the resting separator between
+ * the thumb and the same-coloured fill.
+ */
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--surface-opaque),
+    0 0 0 calc(2px + var(--focus-ring-width)) var(--focus),
+    var(--shadow-control, 0 0 #0000);
+}
+
+.range:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--surface-opaque),
+    0 0 0 calc(2px + var(--focus-ring-width)) var(--focus),
+    var(--shadow-control, 0 0 #0000);
+}
+
+.range:disabled {
+  --range-thumb-bg: var(--state-disabled);
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+}
+/* Forced colors: the track must stay a visible line against the page (Canvas
+   would merge with it) and the thumb needs a real boundary to remain
+   distinguishable from the track. The fill keeps its two-tone split with
+   system colors so the value stays readable. Disabled keeps GrayText via
+   :disabled. Focus stays on the transparent outline of :focus-visible. Track
+   and thumb fills are written on the properties, not only the hooks: an
+   application hook override at the same specificity loads after this file
+   and would win the variable, leaving a Canvas-remapped fill.
+   The split lives in a background-image, which forced-color-adjust: auto
+   drops — so the tracks opt out locally. The colors stay system keywords,
+   keeping native contrast adaptation; only the host keeps adjusting. Opting
+   out also keeps a theme's --shadow-inset, which the forced palette would
+   drop everywhere else, hence the reset. */
+@media (forced-colors: active) {
+  .range {
+    --range-track-bg: CanvasText;
+    --range-thumb-bg: ButtonFace;
+    --range-fill-bg: Highlight;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    forced-color-adjust: none;
+    background: linear-gradient(
+      var(--range-fill-from),
+      Highlight var(--range-progress),
+      CanvasText var(--range-progress)
+    );
+    box-shadow: none;
+  }
+
+  .range::-moz-range-track {
+    forced-color-adjust: none;
+    background: linear-gradient(
+      var(--range-fill-from),
+      Highlight var(--range-progress),
+      CanvasText var(--range-progress)
+    );
+    box-shadow: none;
+  }
+  .range::-webkit-slider-thumb {
+    background: ButtonFace;
+    border: var(--border-width) solid ButtonText;
+  }
+
+  .range::-moz-range-thumb {
+    background: ButtonFace;
+    border: var(--border-width) solid ButtonText;
+  }
+}

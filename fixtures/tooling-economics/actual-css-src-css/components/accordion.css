@@ -1,0 +1,171 @@
+/*
+ * Accordion disclosures built on native details and summary.
+ *
+ * Docs: docs/pages/components/accordion.md
+ *
+ * Keeps the clickable summary affordance aligned and usable without JavaScript
+ * or demo styles. Decorative palettes and custom markers belong outside the
+ * base component.
+ *
+ * Container treatments (structural chrome, not skins):
+ * - default — the common raised shell;
+ * - .flush — the shell removed, only the item separators remain, so the group
+ *   can sit directly inside an existing surface (card, drawer, page section);
+ * - .separated — each item becomes its own card.
+ *
+ * Public hooks:
+ * --accordion-radius
+ * --accordion-pad
+ * --accordion-marker-color
+ * --accordion-marker-size
+ * --accordion-marker-icon
+ * --accordion-marker-open-rotate
+ */
+.accordion {
+  --accordion-radius: var(--radius);
+  --accordion-pad: var(--space-40);
+  --accordion-marker-color: var(--text-muted);
+  --accordion-marker-size: 1rem;
+  --accordion-marker-icon: var(--icon-chevron);
+  --accordion-marker-open-rotate: 180deg;
+
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--accordion-radius);
+  background: var(--surface-raised);
+}
+
+.accordion > details + details {
+  border-block-start: var(--border-width) solid var(--border);
+}
+
+.accordion summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-30);
+  cursor: pointer;
+  list-style: none;
+  padding: var(--accordion-pad);
+  color: var(--text);
+  font-weight: var(--font-weight-medium);
+}
+
+.accordion summary:hover::after {
+  /* The whole row is one focus target; reinforcing only the end marker keeps
+     the affordance on the disclosure control instead of making the whole
+     label read as a link. */
+  --accordion-marker-color: currentColor;
+}
+
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The marker is the chevron itself: the box is filled with
+   --accordion-marker-color and then clipped to the glyph by the mask. Anything
+   painted on this pseudo-element — a background, a ring, a shadow — is clipped
+   with it, so a decorated marker (a chevron in a pill) needs a real element;
+   see the accordion docs for the opt-out. */
+.accordion summary::after {
+  content: "";
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  inline-size: var(--accordion-marker-size);
+  block-size: var(--accordion-marker-size);
+  background-color: var(--accordion-marker-color);
+  -webkit-mask: var(--accordion-marker-icon) center / contain no-repeat;
+  mask: var(--accordion-marker-icon) center / contain no-repeat;
+  transition: transform var(--duration);
+}
+
+.accordion details[open] summary::after {
+  transform: rotate(var(--accordion-marker-open-rotate));
+}
+
+/* The panel, not the item, owns the inset here — .separated paints a card on
+   <details> but leaves it unpadded — so the panel is what a .bleed child
+   escapes (components/bleed.css). */
+.accordion details > summary + * {
+  --surface-pad: var(--accordion-pad);
+
+  padding-block: 0 var(--accordion-pad);
+  padding-inline: var(--accordion-pad);
+  color: var(--text-muted);
+  margin-block: 0;
+}
+
+.accordion details[open] > summary + * {
+  padding-block-start: var(--space-10);
+}
+
+/* Also cancels the lift of a first .bleed child (bleed.css, lower
+   specificity): the panel's top edge is the summary, not the item edge, so a
+   bleed reaches only the sides and the bottom. */
+.accordion details > summary + * > :first-child {
+  margin-block-start: 0;
+}
+
+/* Flush — the shell is dropped and only the shared item separators remain.
+   Zero inline padding puts the group edge to edge inside the surface that
+   already frames it, so no override is repeated per embedding. */
+.accordion.flush {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.accordion.flush summary,
+.accordion.flush details > summary + * {
+  padding-inline: 0;
+}
+
+/* Flush already sits at the embedding surface's edge, so there is no inline
+   inset left for a .bleed child to cancel. */
+.accordion.flush details > summary + * {
+  --surface-pad: 0px;
+}
+
+/* A list panel keeps its marker gutter in every treatment. The .flush
+   selector is required, not redundant: .flush zeroes the panel's inline
+   padding at higher specificity, which would push the bullets out of the
+   panel. */
+.accordion details > summary + :is(ul, ol),
+.accordion.flush details > summary + :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: 2rem;
+}
+
+/* Separated — each item owns a full card. The item's own border beats the
+   shared details + details separator on specificity alone, so nothing needs
+   undoing for the second item onwards. */
+.accordion.separated {
+  display: grid;
+  gap: var(--space-20);
+  border: 0;
+  background: transparent;
+}
+
+.accordion.separated > details {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--accordion-radius);
+  background: var(--surface-raised);
+}
+
+/* A last .bleed child inherits its bottom corners from the panel, but the
+   rounded box is the item (.separated) or the group (last item) — relay the
+   radius to the panel. Explicit rather than inherit: in browsers with
+   ::details-content the panel's flat-tree parent is that slot, not
+   <details>. */
+.accordion.separated > details > summary + *,
+.accordion:not(.flush) > details:last-child > summary + * {
+  border-end-start-radius: var(--accordion-radius);
+  border-end-end-radius: var(--accordion-radius);
+}
+
+@media (forced-colors: active) {
+  /* Written on the property, not the hook: an application hook override at
+    the same specificity loads after this file and would win the variable,
+    leaving a Canvas-remapped fill. The property keeps CanvasText. */
+  .accordion summary::after {
+    background-color: CanvasText;
+  }
+}

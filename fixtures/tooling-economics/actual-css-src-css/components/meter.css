@@ -1,0 +1,112 @@
+/*
+ * Meter — native and segmented gauges for known-range values.
+ *
+ * Docs: docs/pages/components/meter.md
+ *
+ * Maps the three standard meter zones (optimum / suboptimum / even-less-good)
+ * to the shared success / warning / danger intent colors.
+ *
+ * Thickness is a dimension, not a density step: the bar always spans its
+ * container and only gets thinner or thicker, so --bar-height is the API and
+ * .sm/.lg are deliberately not supported.
+ *
+ * Public hooks:
+ * --meter-track
+ * --meter-value
+ * --bar-height
+ * --bar-radius
+ */
+
+.meter {
+  --meter-track: var(--surface-subtle);
+
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: var(--bar-height);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--bar-radius);
+  background: var(--meter-track);
+  /* A rail, recessed with the fields when a theme sets --shadow-inset. */
+  box-shadow: var(--shadow-inset, none);
+}
+
+/* A non-native meter is a weighted flex container. The element type keeps the
+   native <meter> API and the composed segmented API distinct without another
+   public variant class. */
+.meter:not(meter) {
+  --intent: initial;
+
+  display: flex;
+}
+
+.meter:not(meter) > * {
+  flex: var(--meter-value, 1) 1 0;
+  min-inline-size: 0;
+  background: var(--intent);
+}
+
+.meter:not(meter) > * + * {
+  border-inline-start: var(--border-width) solid var(--surface-opaque);
+}
+
+.meter::-webkit-meter-bar {
+  -webkit-appearance: none;
+  block-size: var(--bar-height);
+  border: 0;
+  border-radius: var(--bar-radius);
+  background: var(--meter-track);
+  /* Paints over the host's inset shadow, so it carries it too. */
+  box-shadow: var(--shadow-inset, none);
+}
+
+.meter::-webkit-meter-optimum-value {
+  block-size: var(--bar-height);
+  border-radius: var(--bar-radius);
+  background: var(--success);
+}
+
+.meter::-webkit-meter-suboptimum-value {
+  block-size: var(--bar-height);
+  border-radius: var(--bar-radius);
+  background: var(--warning);
+}
+
+.meter::-webkit-meter-even-less-good-value {
+  block-size: var(--bar-height);
+  border-radius: var(--bar-radius);
+  background: var(--danger);
+}
+
+.meter::-moz-meter-bar {
+  block-size: var(--bar-height);
+  border-radius: var(--bar-radius);
+}
+
+/* The background shorthand clears Gecko's native gradient. Keep state
+   specificity inside :where() so Highlight can still override the fill. */
+.meter:where(:-moz-meter-optimum)::-moz-meter-bar {
+  background: var(--success);
+}
+
+.meter:where(:-moz-meter-sub-optimum)::-moz-meter-bar {
+  background: var(--warning);
+}
+
+.meter:where(:-moz-meter-sub-sub-optimum)::-moz-meter-bar {
+  background: var(--danger);
+}
+
+@media (forced-colors: active) {
+  .meter::-webkit-meter-optimum-value,
+  .meter::-webkit-meter-suboptimum-value,
+  .meter::-webkit-meter-even-less-good-value {
+    background: Highlight;
+  }
+
+  .meter::-moz-meter-bar {
+    background: Highlight;
+  }
+}

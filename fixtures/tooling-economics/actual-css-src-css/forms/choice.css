@@ -1,0 +1,262 @@
+/*
+ * Checkbox and radio controls.
+ *
+ * Docs: docs/pages/forms/overview.md
+ *
+ * Native inputs keep their behavior while sharing custom geometry, checked,
+ * focus, and disabled states across semantic forms and classed aliases. This
+ * file also owns the .choice label layout (input + label text) so the whole
+ * concept lives in one file.
+ *
+ * Switches (input[role="switch"]) are excluded so switch.css owns their
+ * geometry and states. switch.css is imported after this file.
+ *
+ * Public hooks:
+ * --choice-control-nudge
+ * --choice-border
+ * --choice-bg
+ * --choice-mark
+ * --check-radius
+ *
+ * --choice-control-size (tokens.css) is the shared typographic size for every
+ * inline choice; switch.css derives its track from it so a checkbox and a
+ * switch on the same line stay proportionate.
+ */
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity. */
+:where(.choice, .check, .radio) {
+  --intent: initial;
+  --intent-fg: initial;
+}
+
+/* A classed .choice is the component surface. Let its direct input consume a
+   local intent without reopening inherited page-level intents. */
+:where(.choice) > :where(input[type="checkbox"]:not([role="switch"]), input[type="radio"]) {
+  --intent: inherit;
+  --intent-fg: inherit;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-20);
+  color: var(--text);
+  font-size: var(--control-font-size);
+  cursor: pointer;
+}
+
+/* Optical alignment: the control reads level with the first line's cap height,
+   not with the top of its line box. Every inline choice runs the same formula
+   over its own block size, so a checkbox and a taller switch stay level with
+   each other under any line-height or --choice-control-size — something a
+   per-control constant cannot do.
+
+   Three tiers, each the best the engine can express:
+
+   - `cap` unit: exact, and the only font-independent answer. Where the cap
+     center sits inside a line box depends on the font's ascent/descent/cap
+     ratios, so no constant can serve both Segoe UI and Roboto — the same rule
+     was a pixel high on Windows and two pixels low on Android. Baseline
+     alignment puts the control's border-box bottom on the text baseline, and
+     one inset drops it by half the difference between its own height and the
+     cap height. Both classed controls synthesize that baseline from their
+     border box because their mark and knob are out of flow.
+   - `lh` only: center the control on the line box, which is within a pixel of
+     the cap center for the usual UI faces.
+   - neither: the constants that formula yields at the default 1.5
+     line-height, 0.1875em for a checkbox and 0.125em for the switch track.
+
+   --choice-control-nudge adds to whichever tier applies, rather than replacing
+   it: the derived value is exact now, so a design has a correction to make,
+   not a formula to restate — and one number cannot stand in for three
+   different references anyway. It stays fallback-only rather than declared
+   here, so an override placed anywhere up the tree — :root included — reaches
+   the control instead of losing to a component-level declaration. */
+.choice > :is(input[type="checkbox"]:not([role="switch"]), input[type="radio"]) {
+  flex: 0 0 auto;
+  margin-block-start: calc(0.1875em + var(--choice-control-nudge, 0px));
+}
+
+.choice > .switch {
+  flex: 0 0 auto;
+  margin-block-start: calc(0.125em + var(--choice-control-nudge, 0px));
+}
+
+@supports (margin-block-start: 1lh) {
+  .choice > :is(input[type="checkbox"]:not([role="switch"]), input[type="radio"]) {
+    margin-block-start: calc(
+      (1lh - var(--choice-control-size)) /
+      2 +
+      var(--choice-control-nudge, 0px)
+    );
+  }
+
+  .choice > .switch {
+    margin-block-start: calc(
+      (1lh - var(--switch-block-size)) /
+      2 +
+      var(--choice-control-nudge, 0px)
+    );
+  }
+}
+
+@supports (margin-block-start: 1cap) {
+  .choice {
+    align-items: baseline;
+  }
+
+  /* Baseline alignment owns the block position now; the tier above would only
+     grow the row. An unclassed native input keeps the UA's own baseline, which
+     is already tuned for text — the formula below describes the framework's
+     geometry and would not fit it. */
+  .choice > :is(input[type="checkbox"], input[type="radio"]) {
+    margin-block-start: 0;
+  }
+
+  /* inset-block-start rides the `position: relative` these controls already
+     carry for their mark and knob. */
+  .choice > :is(.check, .radio) {
+    inset-block-start: calc(
+      (var(--choice-control-size) - 1cap) /
+      2 +
+      var(--choice-control-nudge, 0px)
+    );
+  }
+
+  .choice > .switch {
+    inset-block-start: calc(
+      (var(--switch-block-size) - 1cap) /
+      2 +
+      var(--choice-control-nudge, 0px)
+    );
+  }
+}
+
+.choice > span > .field-help {
+  display: block;
+}
+
+/* Progressive enhancement: dim the whole row when one of its controls is
+   disabled. Without :has() the native disabled control keeps its own state
+   styling — the row-level dim is lost but the field stays clearly disabled. */
+.choice:has(> :disabled) {
+  color: var(--state-disabled);
+  cursor: not-allowed;
+}
+
+/* Control geometry. --choice-* are the per-state tokens. */
+.check,
+.radio {
+  --choice-border: var(--border-control);
+  --choice-bg: var(--surface);
+  --choice-mark: var(--primary-fg);
+
+  position: relative;
+  vertical-align: middle;
+  display: inline-grid;
+  place-content: center;
+  inline-size: var(--choice-control-size);
+  block-size: var(--choice-control-size);
+  margin: 0;
+  border: var(--border-width) solid var(--form-invalid-border, var(--choice-border));
+  background: var(--choice-bg);
+  color: var(--choice-mark);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+/* Fallback-only, so a theme or container sets it for every checkbox inside.
+   The radio keeps its circle: one or many reads in the shape. */
+.check {
+  border-radius: var(--check-radius, var(--radius-sm));
+}
+
+.radio {
+  border-radius: var(--radius-full);
+}
+
+.check::before,
+.radio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transform: scale(0);
+  transition: transform var(--duration);
+}
+
+/* The check is --icon-check, the mark every checked state shares (cards,
+   chips, menus, the picker), at 1em: a 24-unit icon with a 3-unit stroke
+   draws 2px at 16px. Replace the token to restyle every check at once. */
+.check::before {
+  inline-size: 1em;
+  block-size: 1em;
+  background: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+.radio::before {
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  border-radius: var(--radius-full);
+  background: currentColor;
+}
+
+/* Checked is a solid fill, so it takes the theme finish like a solid button. */
+.check:is(:checked, :indeterminate),
+.radio:checked {
+  --choice-border: var(--intent, var(--state-selected));
+  --choice-bg: var(--intent, var(--state-selected));
+  --choice-mark: var(--intent-fg, var(--state-selected-fg));
+
+  background-image: var(--finish, none);
+}
+
+/* The dash stays drawn: the same layer without the mask, flattened to a bar
+   the check's stroke weight. */
+.check:indeterminate::before {
+  -webkit-mask: none;
+  mask: none;
+  inline-size: 0.6em;
+  block-size: 2px;
+}
+
+.check:is(:checked, :indeterminate)::before,
+.radio:checked::before {
+  transform: scale(1);
+}
+
+/* Progressive: without :not() selector lists, the normal unchecked border
+   remains visible and the control stays usable. */
+.check:hover:not(:checked, :indeterminate, :disabled),
+.radio:hover:not(:checked, :indeterminate, :disabled) {
+  --choice-border: var(--text-subtle);
+}
+
+.check:focus-visible,
+.radio:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.check:disabled,
+.radio:disabled {
+  --choice-bg: var(--surface-subtle);
+  --choice-border: var(--border);
+  --choice-mark: var(--state-disabled);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Forced colors stay under UA control on the input host, which keeps platform
+   contrast and focus. The marks are currentColor fills (the check a mask, the
+   dash and dot plain), which the system remaps to Canvas, erasing the state:
+   they opt out on the pseudo only, and inherit the host's forced ink. */
+@media (forced-colors: active) {
+  .check::before,
+  .radio::before {
+    forced-color-adjust: none;
+  }
+}

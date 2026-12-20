@@ -1,0 +1,113 @@
+/*
+ * Table — structured tabular data.
+ *
+ * Docs: docs/pages/components/table.md
+ *
+ * .table-wrap provides the scroll container and outer chrome; .table owns row
+ * and cell rules. Tokens are sourced from the shared scale.
+ *
+ * Responsive strategy is horizontal overflow: the wrap scrolls, the table
+ * keeps its columns. Restructuring rows into cards would destroy the
+ * column scanability tables exist for, and needs data-label duplication
+ * because CSS cannot join a cell to its header — that representation choice
+ * belongs to the application, not the framework.
+ *
+ * Public hooks:
+ * --table-min
+ * --table-cell-pad (a single length: the edge columns compare it to the radius)
+ * --table-radius (on .table-wrap; the edge columns pad at least this much)
+ *
+ * Theme hooks (unset by default, read with a fallback, so a theme sets them
+ * once on its root and third-party grid bridges can read the same choice):
+ * --table-header-bg
+ * --table-header-fg
+ */
+.table-wrap {
+  /* Containing block for anything absolutely positioned inside the table —
+     `.sr-only` on a column header above all. Without it that box resolves
+     against the initial containing block, so it keeps the static position of a
+     cell that may be a thousand pixels along the scrolled row, escapes this
+     scroller, and extends the *document's* scrollable width. The page then
+     scrolls sideways on a phone with nothing painted out there. */
+  position: relative;
+
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow-x: auto;
+  --table-radius: var(--radius-lg);
+
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--table-radius);
+  background: var(--surface-raised);
+}
+
+.table {
+  --table-min: 100%;
+  --table-cell-pad: var(--space-30);
+
+  inline-size: max(var(--table-min), 100%);
+  border-collapse: collapse;
+  background: transparent;
+  color: var(--text);
+  font-size: var(--font-size-md);
+}
+
+.table caption {
+  padding: var(--table-cell-pad);
+  color: var(--text-muted);
+  text-align: var(--text-align, start);
+}
+
+.table th,
+.table td {
+  padding: var(--table-cell-pad);
+  border-block-end: var(--border-width) solid var(--border);
+  text-align: var(--text-align, start);
+  vertical-align: baseline;
+}
+
+/* The edge columns clear the wrap's corner: with an inline padding under the
+   radius, the first letter of a header or caption sits inside the curve. The
+   whole column takes it so the body stays aligned with its header. A row under
+   a rowspan cell starts in the second column and takes it too. */
+.table caption {
+  padding-inline: max(var(--table-cell-pad), var(--table-radius, 0px));
+}
+
+.table :is(th, td):first-child {
+  padding-inline-start: max(var(--table-cell-pad), var(--table-radius, 0px));
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: max(var(--table-cell-pad), var(--table-radius, 0px));
+}
+
+.table th {
+  color: var(--text-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+.table thead th {
+  color: var(--table-header-fg, var(--text-muted));
+  vertical-align: bottom;
+}
+
+.table thead {
+  background: var(--table-header-bg, var(--surface-subtle));
+}
+
+.table tbody tr:hover {
+  background-color: var(--hover-overlay);
+}
+
+.table > tr:last-child > *,
+.table > :last-child > tr:last-child > * {
+  border-block-end: 0;
+}
+
+/* Same compact vocabulary as .card.compact: one hook change, no selector
+   duplication. Density is padding only — typography never changes. */
+.table.compact {
+  --table-cell-pad: var(--space-20);
+}

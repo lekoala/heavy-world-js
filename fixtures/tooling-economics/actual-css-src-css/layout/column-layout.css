@@ -1,0 +1,61 @@
+/*
+ * Explicit 12-column composition canvas.
+ *
+ * Docs: docs/pages/layout/column-layout.md
+ *
+ * Neither space-driven like .grid nor count-driven like .grid-N: this is a
+ * coordinate system. Each direct child places itself with two numbers,
+ * --column-start and --column-span, and the author owns narrow-container
+ * recomposition. There is deliberately no automatic collapse — no threshold,
+ * no hidden .container-query behavior, no breakpoint variants. A single
+ * framework threshold cannot be right for arbitrary per-region compositions,
+ * and a hidden default would have to be undone rather than extended.
+ *
+ * See docs/design-notes/column-layout.md.
+ *
+ * Selection — reach for this only when placement is part of the design:
+ *   independent repeated items      -> .grid
+ *   a known peer density            -> .grid-N
+ *   peers switching together        -> .switcher
+ *   content + secondary region      -> .sidebar-layout
+ *   media + flexible content        -> .media
+ *   exact custom track templates    -> --grid-columns on .grid
+ *
+ * Unlike .grid-N, the track template does not read --gap, so the gap
+ * utilities are exact here at every width.
+ *
+ * Public hooks:
+ * --column-start (the start line, 1-12; unset = auto-placed)
+ * --column-span (the width in canvas units, 1-12; unset = to the canvas end)
+ */
+.column-layout {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+/* One rule covers the four placements:
+ *   neither          auto-placed, spanning the whole canvas
+ *   span only        auto-placed over N units, so 8 + 4 flows onto one row
+ *   start only       from line S to the canvas end (span 13 - S)
+ *   start and span   explicit; keep S + N - 1 <= 12
+ *
+ * The start stays `auto` unless set: a definite start on every child would
+ * take all of them out of auto-placement, and an 8 + 4 pair would stack.
+ *
+ * The reset makes the two hooks inputs of this grid item rather than an
+ * inherited context: a nested .column-layout keeps the coordinates it was
+ * given for its own placement, and its children start from nothing. Zero
+ * specificity, so any author rule on the child wins.
+ *
+ * min-inline-size: 0 keeps the item box inside its track so the canvas never
+ * grows past its container. It does not stop content from painting outside a
+ * narrow track — that distinction is the primitive's contract, not a bug. */
+:where(.column-layout) > * {
+  --column-start: initial;
+  --column-span: initial;
+
+  grid-column-start: var(--column-start, auto);
+  grid-column-end: span var(--column-span, calc(13 - var(--column-start, 1)));
+  min-inline-size: 0;
+}

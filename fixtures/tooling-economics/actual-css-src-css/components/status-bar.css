@@ -1,0 +1,92 @@
+/*
+ * Status bar — singleton floating status area.
+ *
+ * Docs: docs/pages/enhancements/status-bar.md
+ *
+ * One element in the HTML, empty by default. .is-open is the visual state, set
+ * by status.js like any other surface: it lands after the message is written
+ * and lifts before the bar is cleared, so the bar leaves in the exact state it
+ * was shown in — same text, same width, same intent color — instead of snapping
+ * to a neutral empty pill mid-exit. Emptying the text is the *end* of the exit,
+ * not its trigger.
+ *
+ * Consumes intent like badge or alert. No need for status-bar-specific modifier
+ * classes — .danger / .success / .warning / .neutral from intents.css drive
+ * the coloring via --intent / --intent-fg. status.js applies these as plain
+ * classes on the target; it does not know their names or that they exist.
+ *
+ * CSS API:            .status-bar
+ * JS target contract:  [data-status][role="status"]
+ * Normally combined, but they describe separate concerns.
+ *
+ * Internal:
+ * --status-bg
+ * --status-fg
+ * --status-viewport-offset (written by status.js while the bar is open: the
+ *   keyboard band plus any docked .form-actions.sticky bar)
+ */
+
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity. */
+:where(.status-bar) {
+  --intent: initial;
+  --intent-fg: initial;
+}
+
+.status-bar {
+  --status-bg: var(--intent, var(--surface-solid));
+  --status-fg: var(--intent-fg, var(--surface-solid-fg));
+
+  position: fixed;
+  /* Fixed positioning tracks the layout viewport, which the mobile software
+     keyboard covers, and a docked .form-actions.sticky bar shares its bottom
+     edge. status.js writes both occluded bands into the offset. */
+  inset-block-end: calc(var(--space-40) + var(--status-viewport-offset, 0px));
+  inset-inline: var(--space-40);
+  z-index: var(--z-status);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-20);
+
+  inline-size: fit-content;
+  max-inline-size: min(calc(var(--viewport-inline) - var(--space-60)), 32rem);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+
+  padding-block: var(--space-20);
+  padding-inline: var(--space-30);
+
+  border-radius: var(--radius-full);
+  background: var(--status-bg);
+  color: var(--status-fg);
+  box-shadow: var(--shadow-popout);
+
+  /* Closed by default. Opacity, not visibility or display: the bar has to stay
+     in the accessibility tree to work as a live region. */
+  opacity: 0;
+  translate: 0 var(--space-30);
+  pointer-events: none;
+
+  /* Exit is shorter than entry so dismissed feedback gets out of the way.
+     background stays a shorthand so --status-bg still accepts gradients;
+     solid colors expose an interpolable computed background-color. The
+     intent color follows the state/interaction `ease`, not the presence
+     curves. */
+  transition:
+    opacity var(--duration-fast) var(--ease-exit),
+    translate var(--duration) var(--ease-exit),
+    background-color var(--duration) ease;
+}
+
+.status-bar.is-open {
+  opacity: 1;
+  translate: 0 0;
+  /* Entry takes a little longer and decelerates, making the message legible
+     before its motion settles. */
+  transition:
+    opacity var(--duration) var(--ease-enter),
+    translate var(--duration-slow) var(--ease-enter),
+    background-color var(--duration) ease;
+}

@@ -1,0 +1,46 @@
+/*
+ * Layout — composition primitives. Readable cascade order: container-query
+ * first (a local opt-in, unrelated to the primitives), then the primitives.
+ *
+ * Selection:
+ * .stack          vertical flow
+ * .cluster        wrapping inline group
+ * .center         centered content column
+ * .frame          fixed-ratio media frame
+ * .app-shell      full-height application shell
+ * .sidebar-shell  persistent side region + main, each scrolling; drawer below 64rem
+ * .app-layout     topbar + scrolling main + bottom/side app navigation
+ * .media          fixed media + flexible content
+ * .switcher       peer regions: all horizontal or all stacked
+ * .sidebar-layout main content + secondary aside
+ * .grid           responsive collection; item width is the contract
+ *  .grid-N         structural density of N; balanced inside a container named
+ *                  actual-container (in grid.css)
+ * .column-layout  explicit 12-column region composition; the author owns
+ *                 narrow-container recomposition
+ * .scroller       theme-aware scrollbar density and colour
+ * .scroll-snap    snap rails
+ * .scroll-target  anchor scroll offset for sticky headers
+ * .topbar         sticky app-shell top bar
+ * .measure        readable content measure cap
+ *
+ * Prefer these compositions over viewport breakpoint utilities.
+ */
+@import "./container-query.css";
+@import "./stack.css";
+@import "./cluster.css";
+@import "./center.css";
+@import "./frame.css";
+@import "./app-shell.css";
+@import "./sidebar-shell.css";
+@import "./app-layout.css";
+@import "./media.css";
+@import "./switcher.css";
+@import "./sidebar-layout.css";
+@import "./grid.css";
+@import "./column-layout.css";
+@import "./scroller.css";
+@import "./scroll-snap.css";
+@import "./scroll-target.css";
+@import "./topbar.css";
+@import "./measure.css";

@@ -1,0 +1,64 @@
+/*
+ * Input Icon — decorative icon inside a relative wrapper, leading or trailing.
+ *
+ * Docs: docs/pages/patterns/icon-input.md
+ *
+ * Icon-library agnostic: detects position by DOM order. First child that is
+ * not .input = leading icon; icon after .input = trailing. The icon follows
+ * local typography; density contexts shrink the control geometry around it
+ * without changing the pictogram.
+ *
+ * Public hooks:
+ * --input-icon-size
+ */
+.input-icon {
+  --input-icon-size: 1.25em;
+
+  display: block;
+  position: relative;
+  font-size: var(--control-font-size);
+}
+
+/* Icon — shared by leading and trailing */
+.input-icon > :where(:not(.input)) {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  font-size: var(--input-icon-size);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Leading: icon is the first child */
+.input-icon > :first-child:where(:not(.input)) {
+  inset-inline-start: var(--control-pad-x);
+}
+
+/* Trailing: an icon follows the input, with or without a leading icon. */
+.input-icon > .input ~ :where(:not(.input)) {
+  inset-inline-end: var(--control-pad-x);
+}
+
+/* font-size only sizes text-metric icons (webfont <i>, <span>). An inline
+   <svg> with just a viewBox ignores it, so give it explicit dimensions. */
+.input-icon > svg:where(:not(.input)) {
+  /* The shared rule already maps --input-icon-size onto font-size. One em is
+     therefore the requested optical size; reusing the em-valued hook here
+     would apply its factor a second time. */
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+/* Leading: input gets start padding to clear the icon. The text sits half a
+   pad from the icon: a full pad, the same as the icon's inset from the edge,
+   read as two separate items rather than an icon labelling its field. */
+.input-icon > :first-child:where(:not(.input)) ~ .input {
+  padding-inline-start: calc(var(--control-pad-x) * 1.5 + var(--input-icon-size));
+}
+
+/* Trailing: the input has a following sibling → end padding. Not tied to the
+   input being first child, so a leading icon does not disable the trailing
+   icon's reserved space. */
+.input-icon > .input:where(:not(:last-child)) {
+  padding-inline-end: calc(var(--control-pad-x) * 1.5 + var(--input-icon-size));
+}

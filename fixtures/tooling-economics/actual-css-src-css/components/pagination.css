@@ -1,0 +1,61 @@
+/*
+ * Pagination — page navigation for paginated lists.
+ *
+ * Docs: docs/pages/components/pagination.md
+ *
+ * Render .btn.ghost elements inside a .pagination list. The active page is
+ * marked with aria-current="page"; .btn owns the active state styling, so the
+ * current page is the only filled item.
+ *
+ * Truncated ranges are plain text (`.muted`, `aria-hidden="true"`), not .btn
+ * — they are decorative, not actionable. They still get the same box sizing
+ * as .btn below so the row stays visually aligned.
+ *
+ * The row wraps when it does not fit: every page stays visible and
+ * clickable. A strip that scrolled hid pages behind a scrollbar that clicking
+ * cannot move, since a click changes the page. Keeping the rendered range
+ * compact is the application's job.
+ */
+.pagination {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* why: the truncation ellipsis is text, not a .btn; it takes the button
+     label size so it reads at the page numbers' size. */
+  font-size: var(--btn-font-size);
+
+  /* Arrows, page numbers, and truncation ellipses share one geometric
+     system: equal digit widths keep the row from re-flowing as numbers grow
+     (98 → 99 → 100). */
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination .btn {
+  /* Every item gets the same min footprint; wider content (100, 1000,
+     text labels) grows past it naturally. The default 1em control padding
+     would let an icon-only arrow exceed the numbered items' footprint, so
+     the horizontal padding tightens here and the min size does the work. */
+  --btn-pad-x: var(--space-20);
+
+  min-inline-size: var(--control-size);
+}
+
+/* An icon in a pagination control is an arrow (previous, next, first, last),
+   so it mirrors with the row in RTL; the author's chevron-left stays the
+   "previous" glyph in both directions. The .btn is a flex container, so the
+   inline icon is blockified and takes a transform. */
+.pagination:dir(rtl) .btn > :is(i, svg) {
+  transform: scaleX(-1);
+}
+
+.pagination > li > [aria-hidden="true"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--control-size);
+}

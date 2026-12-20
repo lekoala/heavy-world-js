@@ -22,7 +22,9 @@
     "docs:check": "make check-public-pages",
     "test:decision-workload": "make test-decision-workload",
     "bench:decision-workload": "make bench-decision-workload",
-    "bench:decision-workload:ci": "make bench-decision-workload-ci"
+    "bench:decision-workload:ci": "make bench-decision-workload-ci",
+    "bench:tooling": "make bench-tooling",
+    "bench:tooling:ci": "make bench-tooling-ci"
   },
   "engines": {
     "node": ">=24",
@@ -39,8 +41,11 @@
   },
   "devDependencies": {
     "@ark/aot": "3.0.6",
+    "@biomejs/biome": "2.6.11",
     "@types/bun": "1.5.0",
     "@types/node": "24.19.5",
+    "stylelint": "17.16.0",
+    "stylelint-order": "9.0.0",
     "ttsc": "0.38.5",
     "typescript": "7.0.2"
   }
