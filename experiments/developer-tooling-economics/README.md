@@ -36,24 +36,24 @@ Values are medians of the committed full-artifact repetitions: 11 for `version`,
 
 | implementation | wall ms | total CPU ms | max RSS |
 |---|---:|---:|---:|
-| Node Stylelint | 190.8 | 285.7 | 88.8 MiB |
-| Bun JIT Stylelint | 94.1 | 128.2 | 53.9 MiB |
+| Node Stylelint | 188.6 | 291.0 | 87.9 MiB |
+| Bun JIT Stylelint | 92.9 | 120.2 | 54.0 MiB |
 | Bun bytecode Stylelint | not functional | — | — |
-| Bun AOT Stylelint | 16.6 | 16.4 | 38.4 MiB |
-| Biome native | 6.6 | 6.3 | 15.1 MiB |
+| Bun AOT Stylelint | 16.8 | 16.5 | 38.1 MiB |
+| Biome native | 6.1 | 6.1 | 15.1 MiB |
 
-The bytecode executable does not reach functional admission even for `--version`: it terminates with `SyntaxError: import.meta is only valid inside modules` in the bundled entrypoint. A second admission probe using `--format=esm` and embedding the Stylelint `package.json` as an asset gets past that module-format error, but then fails while reading package metadata through `/package.json`. Neither bytecode artifact reaches a lint measurement. The bytecode build itself succeeds and produces a 157.5 MiB executable in 197.1 ms, but size and build success do not imply a working tool.
+The bytecode executable does not reach functional admission even for `--version`: it terminates with `SyntaxError: import.meta is only valid inside modules` in the bundled entrypoint. A second admission probe using `--format=esm` and embedding the Stylelint `package.json` as an asset gets past that module-format error, but then fails while reading package metadata through `/package.json`. Neither bytecode artifact reaches a lint measurement. The direct bytecode command exits 0 while itself reporting `error: Failed to generate bytecode for ./stylelint-bytecode`; it produces a 157.5 MiB executable in 219.2 ms, but size and process exit status do not imply either successful bytecode generation or a working tool.
 
 ### Interactive feedback: one small CSS file
 
 | implementation | wall ms | total CPU ms | max RSS |
 |---|---:|---:|---:|
-| Node Stylelint | 273.3 | 410.6 | 102.1 MiB |
-| Bun JIT Stylelint | 155.9 | 198.6 | 62.6 MiB |
-| Bun AOT Stylelint | 24.6 | 24.8 | 43.6 MiB |
-| Biome native | 14.0 | 17.6 | 34.5 MiB |
+| Node Stylelint | 275.8 | 407.5 | 97.4 MiB |
+| Bun JIT Stylelint | 158.2 | 199.8 | 62.4 MiB |
+| Bun AOT Stylelint | 24.9 | 25.2 | 43.6 MiB |
+| Biome native | 14.3 | 17.3 | 34.4 MiB |
 
-This is the strongest runtime-substitution result. Moving the same unmodified Stylelint CLI from Node to Bun JIT reduces median latency from 273.3 to 155.9 ms; Bun AOT reduces it to 24.6 ms. The remaining difference with Biome is 10.6 ms median wall time in this cell, not an order of magnitude.
+This is the strongest runtime-substitution result. Moving the same unmodified Stylelint CLI from Node to Bun JIT reduces median latency from 275.8 to 158.2 ms; Bun AOT reduces it to 24.9 ms. The remaining difference with Biome is 10.6 ms median wall time in this cell, not an order of magnitude.
 
 That does not mean TypeScript AOT generally equals Rust. It means that for a very small lint invocation, startup and module-loading work dominate sufficiently that removing them changes the practical comparison.
 
@@ -61,23 +61,23 @@ That does not mean TypeScript AOT generally equals Rust. It means that for a ver
 
 | implementation | project100 wall ms | project100 total CPU ms | project1000 wall ms | project1000 total CPU ms |
 |---|---:|---:|---:|---:|
-| Node Stylelint | 692.4 | 1,169.1 | 2,484.0 | 4,016.4 |
-| Bun JIT Stylelint | 510.0 | 974.9 | 2,250.1 | 3,982.1 |
-| Bun AOT Stylelint | 300.5 | 324.2 | 1,989.7 | 2,284.6 |
-| Biome native | 28.6 | 89.4 | 125.6 | 649.6 |
+| Node Stylelint | 706.6 | 1,230.0 | 2,464.6 | 3,938.8 |
+| Bun JIT Stylelint | 520.2 | 1,007.9 | 2,209.2 | 3,903.6 |
+| Bun AOT Stylelint | 293.1 | 315.7 | 1,940.2 | 2,230.1 |
+| Biome native | 29.3 | 92.6 | 112.8 | 582.1 |
 
-At project scale the native tool remains far ahead in wall latency: roughly 10.5× faster than AOT Stylelint at 100 files and 15.8× at 1000 files in this run. Bun AOT still improves Stylelint substantially over Node and Bun JIT, but it does not close the architectural gap.
+At project scale the native tool remains far ahead in wall latency: roughly 10.0× faster than AOT Stylelint at 100 files and 17.2× at 1000 files in this run. Bun AOT still improves Stylelint substantially over Node and Bun JIT, but it does not close the architectural gap.
 
-CPU time narrows the gap less than wall time might suggest. Biome uses parallelism efficiently across files: at 1000 files it consumes 649.6 ms CPU while finishing in 125.6 ms wall. Stylelint's CPU consumption exceeds its wall time partly because runtime compilation, GC and other background work are counted; these are real costs of the CLI even when not all are lint algorithm work.
+CPU time narrows the gap less than wall time might suggest. Biome uses parallelism efficiently across files: at 1000 files it consumes 582.1 ms CPU while finishing in 112.8 ms wall. Stylelint's CPU consumption exceeds its wall time partly because runtime compilation, GC and other background work are counted; these are real costs of the CLI even when not all are lint algorithm work.
 
 ### One large file
 
 | implementation | wall ms | total CPU ms | max RSS | diagnostics |
 |---|---:|---:|---:|---:|
-| Node Stylelint | 696.2 | 1,236.1 | 216.0 MiB | 192 |
-| Bun JIT Stylelint | 535.3 | 1,105.0 | 172.8 MiB | 192 |
-| Bun AOT Stylelint | 317.2 | 341.3 | 95.9 MiB | 192 |
-| Biome native | 350.1 | 352.1 | 149.6 MiB | 190 |
+| Node Stylelint | 682.1 | 1,207.8 | 214.4 MiB | 192 |
+| Bun JIT Stylelint | 515.7 | 1,064.4 | 174.4 MiB | 192 |
+| Bun AOT Stylelint | 303.8 | 323.8 | 95.9 MiB | 192 |
+| Biome native | 351.8 | 354.3 | 149.9 MiB | 190 |
 
 The single-file shape reverses the intuitive scaling story: Biome's project-level parallelism cannot help in the same way, and its median is in the same range as AOT Stylelint. This is not evidence that AOT Stylelint is “faster than Rust”; diagnostics are not identical and the implementations use different parsers and rule internals. It is evidence that input shape and internal architecture can matter as much as implementation language once startup is removed.
 
@@ -87,9 +87,9 @@ Common and plugin configurations are measured in pairs within each repetition, a
 
 | implementation | common rules, small file wall ms | plugin config, small file wall ms | median paired difference |
 |---|---:|---:|---:|
-| Node Stylelint | 278.2 | 316.0 | +23.5 |
-| Bun JIT Stylelint | 168.8 | 181.0 | +2.2 |
-| Bun AOT Stylelint | 24.6 | 114.1 | +88.1 |
+| Node Stylelint | 262.0 | 286.8 | +20.4 |
+| Bun JIT Stylelint | 154.3 | 163.2 | +12.6 |
+| Bun AOT Stylelint | 23.4 | 102.8 | +78.9 |
 
 The AOT executable was intentionally compiled with `--aot-allow-code-from-disk` so that external code can load. It does load `stylelint-order` when the repository `node_modules` tree is resolvable, but the plugin path is much more expensive than the compiled built-in-rule path. This is consistent with dynamically loaded code not receiving the same static compilation benefit, though this probe does not isolate interpreter/JIT policy inside the AOT runtime.
 
@@ -101,10 +101,10 @@ The rewrite operation is explicitly not semantically equivalent. In the selected
 
 | implementation | wall ms | diagnostics after rewrite pass |
 |---|---:|---:|
-| Node Stylelint | 765.0 | 49 |
-| Bun JIT Stylelint | 572.2 | 49 |
-| Bun AOT Stylelint | 312.2 | 49 |
-| Biome native | 35.2 | 56 |
+| Node Stylelint | 687.7 | 49 |
+| Bun JIT Stylelint | 519.4 | 49 |
+| Bun AOT Stylelint | 303.6 | 49 |
+| Biome native | 30.6 | 56 |
 
 Biome's lower number must not be read as faster equivalent autofixing: it performs no corresponding property-removal fix in this configuration. The result mainly shows that autofix economics must compare actual transformation coverage before comparing speed.
 
@@ -124,7 +124,7 @@ Biome's largest advantage appears when many files can be scanned and processed i
 
 ### Extensibility changes the economics of AOT
 
-Allowing code from disk preserves a form of extensibility, but the plugin path costs +88.1 ms median on a small file in this artifact and is not distribution-complete without `node_modules`. “Compile the CLI” and “compile the plugin ecosystem” are different problems.
+Allowing code from disk preserves a form of extensibility, but the plugin path costs +78.9 ms median on a small file in this artifact and is not distribution-complete without `node_modules`. “Compile the CLI” and “compile the plugin ecosystem” are different problems.
 
 ## Validity perimeter and limits
 

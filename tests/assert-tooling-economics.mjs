@@ -27,6 +27,8 @@ for (const build of artifact.build.builds) {
   assert.equal(build.exitCode, 0, `${build.id} build must succeed`);
   assert.ok(build.outputs[0].bytes > 0, `${build.id} output must exist`);
 }
+const directBytecodeBuild = artifact.build.builds.find((build) => build.id === 'stylelint-bytecode');
+assert.match(directBytecodeBuild.stderrTail, /Failed to generate bytecode/, 'the direct bytecode build evidence must expose Bun partial-generation diagnostic');
 
 const version = artifact.operations.version;
 for (const cell of expectedCells.filter((cell) => cell !== 'bun-bytecode-stylelint')) {
@@ -73,6 +75,20 @@ for (const operationId of ['small-file', 'project100', 'project1000', 'large-fil
   }
   assert.equal(new Set(canonical.values()).size, 1, `${operationId} Stylelint runtime modes must produce the same canonical lint diagnostics`);
 }
+
+const autofix = artifact.operations['autofix-project100'];
+const autofixCanonical = new Map();
+const autofixTrees = new Map();
+for (const cell of ['node-stylelint', 'bun-jit-stylelint', 'bun-aot-stylelint-allow-disk-code']) {
+  const hashes = autofix.cells[cell].summary.canonicalOutputHashes;
+  assert.equal(hashes.length, 1, `autofix/${cell} canonical diagnostics must be stable across repetitions`);
+  autofixCanonical.set(cell, hashes[0]);
+  const treeHashes = [...new Set(autofix.cells[cell].samples.map((sample) => sample.outputTree?.sha256))];
+  assert.equal(treeHashes.length, 1, `autofix/${cell} rewritten tree must be stable across repetitions`);
+  autofixTrees.set(cell, treeHashes[0]);
+}
+assert.equal(new Set(autofixCanonical.values()).size, 1, 'autofix Stylelint runtime modes must produce the same canonical residual diagnostics');
+assert.equal(new Set(autofixTrees.values()).size, 1, 'autofix Stylelint runtime modes must produce the same rewritten tree');
 
 const project100 = artifact.operations.project100;
 assert.equal(project100.cells['node-stylelint'].summary.diagnosticCounts.median, 58);
