@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, platform as osPlatform, release as osRelease, arch as osArch, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -137,9 +137,7 @@ if (!existsSync(smallFile)) {
   throw new Error(`missing small-file input: ${smallFile}`);
 }
 
-const inputRoot = join(tmpdir(), `heavy-world-tooling-${process.pid}`);
-rmSync(inputRoot, { recursive: true, force: true });
-mkdirSync(inputRoot, { recursive: true });
+const inputRoot = mkdtempSync(join(tmpdir(), 'heavy-world-tooling-input-'));
 
 function copyProject(files, destination, copies = 1) {
   mkdirSync(destination, { recursive: true });
@@ -154,6 +152,7 @@ function copyProject(files, destination, copies = 1) {
 
 copyProject(project100Files, join(inputRoot, 'project100'));
 copyProject(project100Files, join(inputRoot, 'project1000'), 10);
+mkdirSync(join(inputRoot, 'measure-output'), { recursive: true });
 
 const importOnlyPattern = /^\s*@import[^;]*;\s*$/gm;
 let removedImportCount = 0;
@@ -212,8 +211,8 @@ function biomeLintCommand(input, extraArgs = []) {
 
 let measureCounter = 0;
 function measureProcess(command, cwd = root) {
-  const stdoutFile = join(tmpdir(), `heavy-world-tooling-stdout-${process.pid}-${measureCounter}.txt`);
-  const stderrFile = join(tmpdir(), `heavy-world-tooling-stderr-${process.pid}-${measureCounter}.txt`);
+  const stdoutFile = join(inputRoot, 'measure-output', `stdout-${measureCounter}.txt`);
+  const stderrFile = join(inputRoot, 'measure-output', `stderr-${measureCounter}.txt`);
   measureCounter += 1;
   const result = spawnSync(measureHelper, [stdoutFile, stderrFile, '--', ...command], {
     cwd,
@@ -244,7 +243,7 @@ function measureProcess(command, cwd = root) {
   } finally {
     for (const file of [stdoutFile, stderrFile]) {
       try {
-        unlinkSync(file);
+        rmSync(file, { force: true });
       } catch {
         // Measurement output is diagnostic only.
       }

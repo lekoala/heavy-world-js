@@ -10,6 +10,10 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifndef O_NOFOLLOW
+#define O_NOFOLLOW 0
+#endif
+
 static double monotonic_seconds(void) {
     struct timespec ts;
     if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) {
@@ -25,12 +29,12 @@ int main(int argc, char **argv) {
         return 2;
     }
 
-    int stdout_fd = open(argv[1], O_CREAT | O_TRUNC | O_WRONLY, 0600);
+    int stdout_fd = open(argv[1], O_CREAT | O_EXCL | O_WRONLY | O_NOFOLLOW, 0600);
     if (stdout_fd < 0) {
         fprintf(stderr, "open stdout file: %s\n", strerror(errno));
         return 2;
     }
-    int stderr_fd = open(argv[2], O_CREAT | O_TRUNC | O_WRONLY, 0600);
+    int stderr_fd = open(argv[2], O_CREAT | O_EXCL | O_WRONLY | O_NOFOLLOW, 0600);
     if (stderr_fd < 0) {
         fprintf(stderr, "open stderr file: %s\n", strerror(errno));
         close(stdout_fd);
