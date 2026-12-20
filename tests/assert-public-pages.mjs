@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const failures = [];
+
+function check(condition, message) {
+  if (!condition) {
+    failures.push(message);
+  }
+}
+
+function read(path) {
+  return readFileSync(join(root, path), 'utf8');
+}
+
+const required = [
+  'docs/index.html',
+  'docs/_layouts/default.html',
+  'docs/overview.md',
+  'docs/methodology.md',
+  'docs/findings.md',
+  'docs/assets/site.css',
+  'docs/research/aot-runtime-shift.html',
+  'docs/research/runtime-shift-transfer.html',
+  'docs/research/type-validation-economics.html',
+  'docs/research/compiler-provisioning-tax.html',
+  'docs/research/rendering-economics.html',
+];
+for (const path of required) {
+  check(existsSync(join(root, path)), `${path} must exist`);
+}
+
+const index = read('docs/index.html');
+for (const expected of ['26.6 → 11.4 ms', '15.49 → 0.057 ms', '42.48 → 0.14 µs', 'Level 1 — Isolation', 'Level 2 — Transfer', 'Level 3 — Application', 'No framework advocacy']) {
+  check(index.includes(expected), `index must include ${expected}`);
+}
+check(!index.includes('0.09–0.18 µs'), 'index must not publish preliminary rendering numbers');
+check(!index.includes('Compiler provisioning — intermediate state vs executable'), 'index must keep the large compiler comparison on its research page');
+check(!index.includes('2.68 GiB → 31.9 MiB'), 'index must not make compiler provisioning the hero evidence');
+
+const compiler = read('docs/research/compiler-provisioning-tax.html');
+for (const expected of ['148.8 s', '2.68 GiB', '31.9 MiB', '86×', 'local admission feasibility only', 'supply-chain-safe distribution design']) {
+  check(compiler.includes(expected), `compiler page must include ${expected}`);
+}
+
+const rendering = read('docs/research/rendering-economics.html');
+for (const expected of ['Level 1 · Feasibility', '10.57–10.83×', '0.09–0.17 µs', 'not HTTP time-to-first-byte', 'make bench-rendering']) {
+  check(rendering.includes(expected), `rendering page must include ${expected}`);
+}
+
+function sourceExistsForHtmlLink(baseFile, href) {
+  if (href.startsWith('http') || href.startsWith('#') || href.startsWith('mailto:')) {
+    return true;
+  }
+  const clean = href.split('#')[0].split('?')[0];
+  if (clean === '') {
+    return true;
+  }
+  const target = resolve(dirname(join(root, baseFile)), clean);
+  if (existsSync(target)) {
+    return true;
+  }
+  if (target.endsWith('.html') && existsSync(target.replace(/\.html$/, '.md'))) {
+    return true;
+  }
+  return false;
+}
+
+for (const path of required.filter((entry) => entry.endsWith('.html') && !entry.startsWith('docs/_layouts/'))) {
+  const html = read(path);
+  for (const match of html.matchAll(/href="([^"]+)"/g)) {
+    check(sourceExistsForHtmlLink(path, match[1]), `${path} has broken local link ${match[1]}`);
+  }
+  for (const match of html.matchAll(/src="([^"]+)"/g)) {
+    check(sourceExistsForHtmlLink(path, match[1]), `${path} has broken local source ${match[1]}`);
+  }
+}
+
+if (failures.length > 0) {
+  console.error(failures.map((failure) => `- ${failure}`).join('\n'));
+  process.exit(1);
+}
+console.log('public pages structural assertions passed');

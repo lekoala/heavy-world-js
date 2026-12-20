@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AOT Runtime Shift — Heavy World JS</title>
+<meta name="description" content="Where does execution work move when Bun compiles the application ahead of time?">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main>
+<section class="research-hero">
+<div class="topbar">
+    <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      <a href="../overview.html">Overview</a>
+      <a href="../methodology.html">Methodology</a>
+      <a href="../findings.html">Findings</a>
+      <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
+    </nav>
+  </div>
+<span class="status measured">Level 1 · Feasibility</span>
+<h1>AOT Runtime Shift</h1>
+<p>Where does execution work move when Bun compiles the application ahead of time?</p>
+</section>
+
+<section>
+<h2>Research question</h2>
+<p>Where does execution work move when Bun compiles the application ahead of time?</p>
+</section>
+
+<section>
+<h2>Hypothesis</h2>
+<p>Moving application code into a Bun-compiled executable shifts part of module loading and preparation away from process startup, without necessarily improving steady-state execution.</p>
+</section>
+
+<section>
+<h2>Experimental design</h2>
+<p>Run the same typed, dynamic and normalized workloads through a shared bundle in Node.js, Bun JIT and a Bun-compiled executable; measure cold CLI and HTTP startup separately from warm throughput.</p>
+</section>
+
+<section>
+<h2>Correctness contract</h2>
+<p>Canonical stdout or HTTP response bytes must be byte-identical across cells before timings are compared; dynamic and normalized controls prevent treating one favorable workload as universal.</p>
+</section>
+
+<section>
+<h2>Evidence</h2>
+<div class="evidence-grid">
+<div class="evidence"><strong>59.8 ms</strong><span>Node bundle cold first response, median</span></div>
+<div class="evidence"><strong>26.6 ms</strong><span>Bun JIT cold first response, median</span></div>
+<div class="evidence"><strong>11.4 ms</strong><span>Bun AOT cold first response, median</span></div>
+</div>
+<p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+
+
+<section>
+<h2>Findings</h2>
+<ul><li>AOT compilation really moves work out of process startup in the small isolated workload.</li><li>Warm throughput is a separate question; startup improvement does not prove steady-state superiority.</li><li>The normalized-copy direction does not pay for itself in the measured single-pass aggregation shape.</li></ul>
+</section>
+
+<section>
+<h2>Validity perimeter</h2>
+<ul><li>Small synthetic CLI and HTTP workloads on one Linux x86_64 machine.</li><li>Node.js v24.11.1 and Bun 1.5.0 with a shared bundle and canonical-output controls.</li><li>No framework server, real application module graph, Bun.serve comparison or production deployment shape.</li></ul>
+</section>
+
+<section>
+<h2>Counterexamples and negative controls</h2>
+<ul><li>Dynamic and normalized workload shapes do not share the same cost ranking as the typed workload.</li><li>The compiled artifact is large relative to the tiny source workload, so startup savings must be weighed against build and distribution costs.</li></ul>
+</section>
+
+<section>
+<h2>Reproduction</h2>
+<p><code>make bench-aot</code></p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/aot-runtime-shift/README.md">Experiment report ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/aot-probe.json">Raw artifact ↗</a> · <a href="../index.html">All research pages</a></p>
+</section>
+
+<section>
+<h2>Next questions</h2>
+<ul><li>Separate direct TypeScript execution, bundling and AOT compilation in native HTTP execution.</li><li>Measure repeated downstream consumption before claiming amortization of normalization work.</li></ul>
+</section>
+</main>
+</body>
+</html>

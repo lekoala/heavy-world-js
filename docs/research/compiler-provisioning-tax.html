@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compiler Provisioning Tax — Heavy World JS</title>
+<meta name="description" content="What does it cost to manufacture the transformer before it can generate application validators?">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main>
+<section class="research-hero">
+<div class="topbar">
+    <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      <a href="../overview.html">Overview</a>
+      <a href="../methodology.html">Methodology</a>
+      <a href="../findings.html">Findings</a>
+      <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
+    </nav>
+  </div>
+<span class="status measured">Level 1 · Probe</span>
+<h1>Compiler Provisioning Tax</h1>
+<p>What does it cost to manufacture the transformer before it can generate application validators?</p>
+</section>
+
+<section>
+<h2>Research question</h2>
+<p>What does it cost to manufacture the transformer before it can generate application validators?</p>
+</section>
+
+<section>
+<h2>Hypothesis</h2>
+<p>Most of the measured multi-gibibyte cache is intermediate compiler construction state rather than a recurring validator artifact, so cache admission may replace repeated local compiler builds.</p>
+</section>
+
+<section>
+<h2>Experimental design</h2>
+<p>Create isolated package, module and build caches for a truly cold provisioning observation, then transplant exactly keyed plugin artifacts into fresh projects and measure first/subsequent validator generation.</p>
+</section>
+
+<section>
+<h2>Correctness contract</h2>
+<p>The plugin cache key and generated validator must be identical, no Go build cache may be repopulated, and the empty-cache offline Bun negative control must fail rather than silently using the host cache.</p>
+</section>
+
+<section>
+<h2>Evidence</h2>
+<div class="evidence-grid">
+<div class="evidence"><strong>148.8 s</strong><span>single-shot cold provisioning end-to-end</span></div>
+<div class="evidence"><strong>2.68 GiB</strong><span>intermediate Go build cache, logical bytes</span></div>
+<div class="evidence"><strong>31.9 MiB</strong><span>reusable transformer executable, logical bytes</span></div>
+</div>
+<p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+<section>
+<h2>Intermediate state vs executable</h2>
+<div class="big-visual">
+<p class="muted">Single cold observation, in logical bytes.</p>
+<div class="compare">
+  <div>Intermediate Go cache<strong>2.68 GiB</strong></div>
+  <div>Transformer executable<strong>31.9 MiB</strong></div>
+</div>
+<div class="sizebar" role="img" aria-label="The intermediate cache is about 86 times larger than the executable"><div class="executable"></div></div>
+<div class="legend"><span><i class="cache"></i>Intermediate cache</span><span><i class="exe"></i>Executable</span></div>
+<div class="ratio">86×</div>
+<p>The intermediate cache represents about 86 times the size of the produced executable.</p>
+<p class="muted">A size comparison, not a measure of recoverable disk space and not a conclusion about Typia's runtime performance.</p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/compiler-provisioning-tax/README.md">Inspect the experiment report ↗</a></p>
+</div>
+</section>
+
+<section>
+<h2>Findings</h2>
+<ul><li>The multi-gibibyte cost is primarily construction residue/acceleration state, not a required runtime artifact.</li><li>A correctly keyed plugin executable can be admitted in fresh project clones without repopulating the Go build cache in the measured environment.</li><li>The architectural question becomes distribution, versioning and trust rather than repeated local compilation.</li><li>The bundled Go SDK contributes 150.7 MiB of logical dependency payload even though no system Go installation is required.</li></ul>
+</section>
+
+<section>
+<h2>Validity perimeter</h2>
+<ul><li>One Linux x86_64 machine, Typia 15.5.0, ttsc 0.38.5, TypeScript 7.0.2 and Bun 1.5.0.</li><li>The cold measurement is single-shot and network-dependent; logical bytes are not compressed network-transfer bytes.</li><li>Cache transplantation demonstrates local admission feasibility only.</li></ul>
+</section>
+
+<section>
+<h2>Counterexamples and negative controls</h2>
+<ul><li>Plugin reuse does not remove first-use loader/cache work; first compile invocations still cost seconds in the small project.</li><li>A bare copied executable is not a supply-chain-safe distribution design.</li><li>Cross-platform, forward-compatible and officially supported artifact distribution remain unproven.</li></ul>
+</section>
+
+<section>
+<h2>Reproduction</h2>
+<p><code>make bench-compiler-provisioning</code></p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/compiler-provisioning-tax/README.md">Experiment report ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/compiler-provisioning-tax.json">Raw artifact ↗</a> · <a href="../index.html">All research pages</a></p>
+</section>
+
+<section>
+<h2>Next questions</h2>
+<ul><li>Investigate versioned, authenticated distribution of transformer artifacts.</li><li>Measure incremental regeneration in larger application graphs and multi-file projects.</li></ul>
+</section>
+</main>
+</body>
+</html>

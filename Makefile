@@ -1,4 +1,4 @@
-.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering ci clean
+.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering docs check-public-pages ci clean
 
 check:
 	bun check --no-script src
@@ -19,6 +19,8 @@ check:
 	node --check tests/assert-compiler-provisioning-tax.mjs
 	node --check bin/rendering-economics-probe.mjs
 	node --check tests/assert-rendering-economics.mjs
+	node --check scripts/build-public-pages.mjs
+	node --check tests/assert-public-pages.mjs
 
 build: build-aot build-transfer build-validation
 
@@ -80,7 +82,14 @@ bench-type-validation-t1:
 	bun src/type-validation/t1-probe.ts --output benchmarks/results/type-validation-t1.json
 	node tests/assert-type-validation-t1.mjs benchmarks/results/type-validation-t1.json
 
-ci: check bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci
+docs:
+	node scripts/build-public-pages.mjs
+
+check-public-pages:
+	node scripts/build-public-pages.mjs --check
+	node tests/assert-public-pages.mjs
+
+ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci
 
 clean:
 	rm -rf dist artifacts dist-transfer artifacts-transfer dist-validation artifacts-validation generated-validation

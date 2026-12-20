@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runtime Shift Transfer — Heavy World JS</title>
+<meta name="description" content="Does the startup effect survive equivalent native Bun, Hono and Elysia applications?">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main>
+<section class="research-hero">
+<div class="topbar">
+    <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      <a href="../overview.html">Overview</a>
+      <a href="../methodology.html">Methodology</a>
+      <a href="../findings.html">Findings</a>
+      <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
+    </nav>
+  </div>
+<span class="status transfer">Level 2 · Transfer</span>
+<h1>Runtime Shift Transfer</h1>
+<p>Does the startup effect survive equivalent native Bun, Hono and Elysia applications?</p>
+</section>
+
+<section>
+<h2>Research question</h2>
+<p>Does the startup effect survive equivalent native Bun, Hono and Elysia applications?</p>
+</section>
+
+<section>
+<h2>Hypothesis</h2>
+<p>The startup movement survives representative framework boundaries, while framework-specific initialization and warm execution may weaken or reverse the effect.</p>
+</section>
+
+<section>
+<h2>Experimental design</h2>
+<p>Implement the same intentionally small HTTP contract in native Bun, Hono and Elysia, then compare direct TypeScript, bundled and AOT execution under pinned dependency versions.</p>
+</section>
+
+<section>
+<h2>Correctness contract</h2>
+<p>Equivalent route responses must be byte-identical and non-200 responses rejected; framework-specific features and additional optimizations remain outside the compared contract.</p>
+</section>
+
+<section>
+<h2>Evidence</h2>
+<div class="evidence-grid">
+<div class="evidence"><strong>5.8 ms</strong><span>Native Bun AOT cold first response</span></div>
+<div class="evidence"><strong>8.4 ms</strong><span>Hono AOT cold first response</span></div>
+<div class="evidence"><strong>10.3 ms</strong><span>Elysia AOT cold first response</span></div>
+</div>
+<p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+
+
+<section>
+<h2>Findings</h2>
+<ul><li>The startup transfer survives framework boundaries in the measured equivalent contract.</li><li>Warm throughput does not have a universal AOT winner across the measured endpoints and frameworks.</li><li>The evidence does not justify a new router or framework abstraction; existing frameworks can already be adequate.</li></ul>
+</section>
+
+<section>
+<h2>Validity perimeter</h2>
+<ul><li>Two intentionally small endpoints with equivalent behavior under native Bun, Hono and Elysia.</li><li>Bun direct TypeScript, bundle and AOT build modes are compared; Node framework adapters are outside the perimeter.</li><li>No real application dependency graph, rendering workload, database or deployment packaging.</li></ul>
+</section>
+
+<section>
+<h2>Counterexamples and negative controls</h2>
+<ul><li>Direct TypeScript execution can be competitive at startup for some framework shapes even before bundling.</li><li>Warm empty-endpoint and summary-endpoint measurements answer different cost questions and must not be merged into one winner.</li></ul>
+</section>
+
+<section>
+<h2>Reproduction</h2>
+<p><code>make bench-transfer</code></p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/runtime-shift-transfer/README.md">Experiment report ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/transfer-probe.json">Raw artifact ↗</a> · <a href="../index.html">All research pages</a></p>
+</section>
+
+<section>
+<h2>Next questions</h2>
+<ul><li>Real application transfer with compose-panel as one candidate rather than a privileged target.</li><li>More explicit separation of framework initialization, route compilation and application module loading.</li></ul>
+</section>
+</main>
+</body>
+</html>
