@@ -584,7 +584,7 @@ files.set('docs/research/developer-tooling-economics.html', researchPage({
     'Runtime substitution is real for startup-dominated CLI invocations: unmodified Stylelint becomes much cheaper under Bun AOT.',
     'The native parallel Biome implementation remains far ahead at project scale, so startup removal does not close the architectural gap.',
     'Direct bytecode packaging is a negative admission result for the unmodified Stylelint CLI, not a slower working middle mode.',
-    'In the same-algorithm DT3 analyzer, compiler-guided TypeScript helps most under JIT and lowers AOT memory, but does not consistently improve AOT wall latency.',
+    'In the same-algorithm DT3 analyzer, compiler-guided TypeScript lowers CPU or memory in several workload/runtime combinations, but does not produce a stable wall-time victory.',
     'Optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size, while staying within a small enough range to be a plausible engineering trade-off for some tools.',
   ],
   perimeter: [

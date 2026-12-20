@@ -91,7 +91,7 @@ The tooling probe compares the unmodified Stylelint CLI under Node.js, Bun JIT, 
 
 Its central result is workload-shaped: Bun AOT removes most of the small-invocation startup cost and approaches interactive native-tool latency, but the native parallel implementation remains far ahead on project-scale workloads. The direct bytecode artifact is a negative admission result rather than a slower working cell, and external plugin loading changes both the performance and distribution boundary of the AOT executable.
 
-DT3 then isolates implementation design with a same-algorithm CSS structural analyzer in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust. Exact-output equality is contractualized before timing. The result is mixed: compiler-guided TypeScript helps most under JIT and reduces AOT memory, but does not consistently improve AOT wall latency; optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size without becoming an order-of-magnitude comparison.
+DT3 then isolates implementation design with a same-algorithm CSS structural analyzer in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust. Exact-output equality is contractualized before timing. The result is mixed: compiler-guided TypeScript reduces CPU or memory in several combinations but does not produce a stable wall-time victory; optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size without becoming an order-of-magnitude comparison.
 
 ### Decision Workload — native baseline infrastructure
 

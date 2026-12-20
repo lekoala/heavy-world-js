@@ -61,7 +61,7 @@
 <div class="evidence"><strong>275.8 ms → 24.9 ms</strong><span>unmodified Stylelint small-file median: Node → Bun AOT</span></div>
 <div class="evidence"><strong>14.3 ms</strong><span>Biome native small-file median reference</span></div>
 <div class="evidence"><strong>1940.2 ms vs 112.8 ms</strong><span>AOT Stylelint vs Biome at 1000 files</span></div>
-<div class="evidence"><strong>44.9 ms vs 25.9 ms</strong><span>same-algorithm optimized Bun AOT vs Rust, corpus-x4</span></div>
+<div class="evidence"><strong>40.0 ms vs 25.7 ms</strong><span>same-algorithm optimized Bun AOT vs Rust, corpus-x4</span></div>
 </div>
 <p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
 </section>
@@ -69,7 +69,7 @@
 
 <section>
 <h2>Findings</h2>
-<ul><li>Runtime substitution is real for startup-dominated CLI invocations: unmodified Stylelint becomes much cheaper under Bun AOT.</li><li>The native parallel Biome implementation remains far ahead at project scale, so startup removal does not close the architectural gap.</li><li>Direct bytecode packaging is a negative admission result for the unmodified Stylelint CLI, not a slower working middle mode.</li><li>In the same-algorithm DT3 analyzer, compiler-guided TypeScript helps most under JIT and lowers AOT memory, but does not consistently improve AOT wall latency.</li><li>Optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size, while staying within a small enough range to be a plausible engineering trade-off for some tools.</li></ul>
+<ul><li>Runtime substitution is real for startup-dominated CLI invocations: unmodified Stylelint becomes much cheaper under Bun AOT.</li><li>The native parallel Biome implementation remains far ahead at project scale, so startup removal does not close the architectural gap.</li><li>Direct bytecode packaging is a negative admission result for the unmodified Stylelint CLI, not a slower working middle mode.</li><li>In the same-algorithm DT3 analyzer, compiler-guided TypeScript lowers CPU or memory in several workload/runtime combinations, but does not produce a stable wall-time victory.</li><li>Optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size, while staying within a small enough range to be a plausible engineering trade-off for some tools.</li></ul>
 </section>
 
 <section>
