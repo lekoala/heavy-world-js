@@ -1,18 +1,115 @@
-# Findings index
+# Findings
 
-This index is intentionally short. It links only consolidated public results and their validity perimeters; it is not yet a complete cross-experiment synthesis.
+This page consolidates what the existing experiments support. It is a synthesis layer, not a replacement for the research pages, detailed reports or committed artifacts.
+
+**Reading rule:** these are cross-cutting observations inside explicit validity perimeters, not universal laws. A negative result can be mature; a large number can remain exploratory.
+
+## Costs move across lifecycle phases
+
+**Observation.** Runtime savings can introduce preparation, provisioning and distribution costs. Moving work earlier is useful only when the moved work is amortized by enough reuse.
+
+**Evidence.**
+
+- In the isolated runtime probe, Bun JIT to Bun AOT cold first response improves from 26.6 ms to 11.4 ms.
+- In the validation lifecycle probe, ArkType first valid validation moves from 15.49 ms in the runtime-compiled bundle cell to 0.057 ms in the precompiled-validator Bun AOT cell.
+- In Development Loop Economics, rebuilding Bun AOT as part of every edit produces a 623.3 ms median combined loop, the slowest measured lane.
+
+**Interpretation.** The question is not whether AOT or precompilation is “fast”. It is where the work is performed and how often that preparation repeats.
+
+**Validity and uncertainty.** These are small controlled workloads and warm/single-machine development loops. No universal break-even point, production deployment amortization or application-scale claim is established.
+
+**Evidence pages:** [AOT Runtime Shift](research/aot-runtime-shift.html), [Type & Validation Economics](research/type-validation-economics.html), [Development Loop Economics](research/development-loop-economics.html).
+
+## Representation matters
+
+**Observation.** Data representation can influence memory more strongly than compiler-guided local rewrites.
+
+**Evidence.** In the DT3 factorial follow-up, byte-oriented representation has a median max-RSS effect 4.5 MiB lower at corpus-x4 under Bun AOT, lower in 18/18 repetitions. The optimized hash does not have a stable cross-runtime wall-time win. Rendering measurements also show that input shape and escaping work can dominate composition syntax.
+
+**Interpretation.** Before rewriting logic around compiler diagnostics, measure whether the representation itself is the cost driver.
+
+**Validity and uncertainty.** The strongest result comes from one dependency-free CSS analyzer and corpus. It is robust memory evidence inside that design, not a general claim that byte-oriented representations are always faster.
+
+**Evidence pages:** [Developer Tooling Economics](research/developer-tooling-economics.html), [Rendering Economics](research/rendering-economics.html).
+
+## Guarantees are not free
+
+**Observation.** Runtime validation, output-equivalence checking and escaping guarantees are part of the workload. They cannot be treated as zero-cost annotations.
+
+**Evidence.**
+
+- Structural hashing introduced only to verify DT3 output equivalence accounts for 20–40% of measured Bun wall time in the factorial diagnostic.
+- TypeScript annotations alone are an unsafe runtime control, while validation libraries differ in object identity, copying and mutation behavior even when acceptance verdicts are close.
+- In rendering, the insecure trusted control is not semantically equivalent when input requires escaping; its cost cannot be compared as the same guarantee.
+
+**Interpretation.** A performance number is incomplete unless the guarantee being purchased is explicit.
+
+**Validity and uncertainty.** Different guarantees are not interchangeable. The evidence does not rank validators or renderers as products; it separates semantic and lifecycle costs in the measured contracts.
+
+**Evidence pages:** [Type & Validation Economics](research/type-validation-economics.html), [Developer Tooling Economics](research/developer-tooling-economics.html), [Rendering Economics](research/rendering-economics.html).
+
+## Distribution is part of the design
+
+**Observation.** A tool that is fast to execute may still be expensive to provision, compile, install or distribute.
+
+**Evidence.**
+
+- The cold Typia/`ttsc` probe records 2.68 GiB of intermediate Go compilation cache versus a 31.9 MiB reusable transformer executable.
+- In Development Loop Economics, the self-contained Bun AOT analyzer executable is 68.9 MiB versus 0.36 MiB for the Rust executable; the tiny TypeScript source is not self-contained because it requires a runtime.
+- External plugin loading can work for Bun AOT only when code remains available on disk, so it does not by itself provide self-contained extensible distribution.
+
+**Interpretation.** Artifact size, provisioning residue, runtime prerequisites and trust boundaries are architectural costs, not packaging footnotes.
+
+**Validity and uncertainty.** Sizes are logical bytes on Linux x86_64 with pinned toolchains. The provisioning result is a single-shot feasibility observation, and supply-chain-safe artifact distribution remains unresolved.
+
+**Evidence pages:** [Compiler Provisioning Tax](research/compiler-provisioning-tax.html), [Developer Tooling Economics](research/developer-tooling-economics.html), [Development Loop Economics](research/development-loop-economics.html).
+
+## Development and production have different optima
+
+**Observation.** The lane with the fastest feedback loop is not necessarily the lane with the fastest production execution.
+
+**Evidence.** In the small analyzer evolution probe, the TypeScript JIT combined edit-check-test median is 161.6 ms versus 451.9 ms for Rust. For the runtime-only contract, Rust is 5.3 ms versus 86.9 ms for direct TypeScript JIT. Bun AOT improves startup relative to JIT but is expensive when recompiled after every edit.
+
+**Interpretation.** Runtime choice, development-loop choice and distribution format are separable architectural decisions.
+
+**Validity and uncertainty.** This is feasibility evidence for one warm, dependency-free, single-file analyzer. It does not measure human productivity, watch mode, incremental compilation, cargo dependency graphs or larger applications.
+
+**Evidence page:** [Development Loop Economics](research/development-loop-economics.html).
+
+## Compiler guidance is not a performance budget
+
+**Observation.** Compiler diagnostics can reveal specialization opportunities without proving that removing the diagnostic improves measured performance.
+
+**Evidence.** The DT3 factorial follow-up separates compiler-guided hash specialization from byte representation. The optimized hash has no stable cross-runtime wall-time win; the robust effect is memory improvement from byte representation.
+
+**Interpretation.** Compiler explanations are evidence about visible optimization opportunities, not budgets or causal proof. Measurements must remain the arbiter.
+
+**Validity and uncertainty.** This is controlled negative evidence for Bun 1.5, one analyzer and the measured inputs. It does not mean compiler diagnostics are useless in general.
+
+**Evidence page:** [Developer Tooling Economics](research/developer-tooling-economics.html).
+
+## Research programme maturity
+
+| Programme | Current maturity | What is supported now | Main missing transfer |
+|---|---|---|---|
+| [AOT Runtime Shift](research/aot-runtime-shift.html) | Controlled evidence · isolation | Bun AOT moves work out of startup in small controlled workloads. | Real application module graphs and deployment shapes. |
+| [Runtime Shift Transfer](research/runtime-shift-transfer.html) | Transfer evidence · framework boundary | The startup effect survives small equivalent native Bun, Hono and Elysia endpoints. | Framework-specific features, real dependencies and application work. |
+| [Type & Validation Economics](research/type-validation-economics.html) | Controlled evidence · contract lifecycle | TypeScript types are not runtime guarantees; validation lifecycle placement and semantic guarantees matter. | Larger schemas, real payload graphs and downstream consumption. |
+| [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) | Feasibility | Cold Typia/`ttsc` provisioning and local cache admission are measurable and costly. | Repeatable cold distribution, trust, portability and official support. |
+| [Rendering Economics](research/rendering-economics.html) | Controlled evidence · isolated mechanics | Escaping, composition, materialization and first-chunk lifecycle are separable costs. | HTTP sockets, backpressure, framework renderers and real templates. |
+| [Developer Tooling Economics](research/developer-tooling-economics.html) | Controlled evidence | Runtime substitution, representation and native architecture are distinct tooling cost variables. | Plugin ecosystems, larger real tools and distribution channels. |
+| [Development Loop Economics](research/development-loop-economics.html) | Feasibility | Development-loop and execution optima can diverge for equivalent analyzer evolutions. | Incremental/watch loops, dependency ecosystems and human factors. |
+| Dependency & Architecture Economics | Measurement support prepared | The Decision Workload native baseline demonstrates local primitive sufficiency for a narrow application contract. | Comparative composed/framework implementations; no published result yet. |
+
+## Experiment findings index
 
 | Question | Verified conclusion inside its perimeter | Evidence |
 |---|---|---|
-| Does Bun AOT move work out of startup? | Yes in the isolated workload: cold first response improved from Node bundle and Bun JIT medians to a lower Bun AOT median. Warm throughput remains a separate question. | [AOT Runtime Shift](research/aot-runtime-shift.html) |
-| Does that startup movement survive framework boundaries? | Yes for the small equivalent native Bun, Hono and Elysia contract, without establishing a universal warm winner. | [Runtime Shift Transfer](research/runtime-shift-transfer.html) |
-| Are TypeScript annotations runtime guarantees? | No. The unsafe TypeScript control accepts invalid runtime shapes; validation libraries also differ in object identity and mutation behavior even when verdicts are close. | [Type & Validation Economics](research/type-validation-economics.html) |
-| Is the Typia multi-gibibyte cache the validator artifact? | No. In the pinned environment it is mostly intermediate Go construction cache; the reusable transformer executable is much smaller and can be admitted from a correctly keyed cache locally. | [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) |
-| Does streaming universally improve rendering throughput? | No. In the isolated in-memory workload it is approximately throughput parity; its distinct evidence is much earlier producer-side first-chunk availability, not HTTP time-to-first-byte. | [Rendering Economics](research/rendering-economics.html) |
-| Does Bun AOT make TypeScript tooling equivalent to native Rust? | No. It removes much startup cost in both Stylelint and the same-algorithm analyzer, but native parallel architecture and the small same-algorithm Rust control retain clear project-scale, memory and artifact-size advantages. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
-| Does removing a Bun AOT compiler warning itself explain the optimized analyzer result? | No. In the factorial follow-up, byte-oriented representation is the robust memory improvement and the clearest AOT representation effect; the optimized hash has no stable cross-runtime wall-time win, and structural hashing used for equivalence checking is itself a material cost. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
-| Is the fastest implementation runtime also the fastest development loop? | No. In the small dependency-free analyzer probe, direct TypeScript has the lowest edit-check-test wall time, Rust has the lowest runtime/memory cost, and Bun AOT is a distribution lane whose compile cost dominates a one-edit loop. | [Development Loop Economics](research/development-loop-economics.html) |
-
-## Reading rule
-
-Never transplant a conclusion without reading the validity perimeter. Heavy World JS treats exact dependency versions, workload shape, input domain, runtime and environment as part of the evidence.
+| Does Bun AOT move work out of startup? | Yes in the isolated workload; warm throughput remains separate. | [AOT Runtime Shift](research/aot-runtime-shift.html) |
+| Does that startup movement survive framework boundaries? | Yes for the small equivalent native Bun, Hono and Elysia contract, without a universal warm winner. | [Runtime Shift Transfer](research/runtime-shift-transfer.html) |
+| Are TypeScript annotations runtime guarantees? | No. Runtime validators also differ in object identity and mutation behavior even when verdicts are close. | [Type & Validation Economics](research/type-validation-economics.html) |
+| Is the Typia multi-gibibyte cache the validator artifact? | No. In the pinned environment it is mostly intermediate Go construction cache; the reusable transformer executable is much smaller. | [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) |
+| Does streaming universally improve rendering throughput? | No. It is approximately throughput parity; its distinct evidence is earlier producer-side first-chunk availability, not HTTP TTFB. | [Rendering Economics](research/rendering-economics.html) |
+| Does Bun AOT make TypeScript tooling equivalent to native Rust? | No. It removes much startup cost, but native parallelism and the small Rust control retain clear project-scale, memory and artifact-size advantages. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
+| Does removing a Bun AOT compiler warning itself explain the optimized analyzer result? | No. Byte representation is the robust memory improvement; hash specialization has no stable cross-runtime wall-time win. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
+| Is the fastest implementation runtime also the fastest development loop? | No. Direct TypeScript has the lowest measured edit-check-test wall time; Rust has the lowest runtime/memory cost. | [Development Loop Economics](research/development-loop-economics.html) |

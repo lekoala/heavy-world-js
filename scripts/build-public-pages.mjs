@@ -118,6 +118,7 @@ const navItems = [
   { label: 'Overview', href: 'overview.html' },
   { label: 'Methodology', href: 'methodology.html' },
   { label: 'Findings', href: 'findings.html' },
+  { label: 'Reproduce', href: 'reproduction.html' },
   { label: 'GitHub', href: 'https://github.com/lekoala/heavy-world-js', external: true },
 ];
 
@@ -174,77 +175,116 @@ const experimentLinks = {
   developmentLoop: `${repository}/blob/main/experiments/development-loop-economics/README.md`,
 };
 
+function observationCard(number, title, maturity, statusClass, observation, evidence, limit, href) {
+  return `<div class="card observation">
+<span class="status ${statusClass}">${escapeHtml(maturity)}</span>
+<h3>${escapeHtml(title)}</h3>
+<p>${escapeHtml(observation)}</p>
+<p class="support"><strong>Evidence:</strong> ${escapeHtml(evidence)}</p>
+<p class="limit"><strong>Limit:</strong> ${escapeHtml(limit)}</p>
+<div class="meta">${number} · <a href="${href}">Inspect the supporting research</a></div>
+</div>`;
+}
+
+function programmeCard(number, title, subjects, maturity, statusClass, links, note) {
+  const linkHtml = links.map((link) => `<a href="${link.href}">${escapeHtml(link.label)}</a>`).join(' · ');
+  return `<div class="card programme">
+<span class="status ${statusClass}">${escapeHtml(maturity)}</span>
+<h3>${escapeHtml(title)}</h3>
+<p class="subjects">${escapeHtml(subjects)}</p>
+<p>${escapeHtml(note)}</p>
+<div class="meta">${number} · ${linkHtml}</div>
+</div>`;
+}
+
 const indexBody = `<section class="hero">
 <div class="hero-inner">
   ${docsTopbar('./')}
-  <div class="eyebrow">An empirical JavaScript laboratory</div>
-  <h1>The economics of moving work.</h1>
-  <p class="subtitle">What happens when JavaScript work moves between provisioning, build time, startup, first use and steady-state execution?</p>
-  <div class="hero-metrics">
-    <div class="hero-metric"><strong>${aotCold['bun-jit-bundle'].firstResponseMs.median.toFixed(1)} → ${aotCold['bun-aot'].firstResponseMs.median.toFixed(1)} ms</strong><span>Bun JIT → AOT cold first response</span></div>
-    <div class="hero-metric"><strong>${median(arkRuntimeFirst).toFixed(2)} → ${median(arkPrecompiledAotFirst).toFixed(3)} ms</strong><span>ArkType first validation: runtime bundle → precompiled AOT</span></div>
-    <div class="hero-metric"><strong>${(nodePlainStream.medianMsPerDocument * 1000).toFixed(2)} → ${nodePlainStream.firstByte.microsecondsPerDocument.toFixed(2)} µs</strong><span>Generator full document → first chunk availability</span></div>
-  </div>
-  <p class="hero-note">Examples of moved work · Local measurements · Read each validity perimeter</p>
+  <div class="eyebrow">An empirical JavaScript research laboratory</div>
+  <h1>The economics of JavaScript software architecture.</h1>
+  <p class="subtitle">Empirical research into the costs of execution, representation, guarantees, development and distribution.</p>
+  <p class="hero-note">Software is more than its execution time. Heavy World JS measures where work is performed, how often it repeats, what it guarantees and what it costs to change or distribute.</p>
 </div>
 </section>
 
 <section>
-<h2>The lifecycle of work</h2>
-<div class="lifecycle" aria-label="Work lifecycle">
-  <div class="lifecycle-step">Provision</div>
-  <div class="lifecycle-step">Build</div>
-  <div class="lifecycle-step">Startup</div>
-  <div class="lifecycle-step">First use</div>
-  <div class="lifecycle-step">Steady state</div>
+<div class="section-heading">
+<h2>What we have learned</h2>
+<p>Cross-cutting observations supported by the existing experiments. They are not universal laws; every card links back to its concrete evidence and validity perimeter.</p>
 </div>
-<div class="lifecycle-loop">Moving work changes its cost and frequency.</div>
-<p class="caption">Heavy World JS studies where JavaScript work is performed, how often it repeats, what it guarantees, and whether moving it actually removes the cost.</p>
-</section>
-
-<section>
-<h2>Research experiments</h2>
 <div class="grid">
-${researchCard('01', 'AOT Runtime Shift', 'Where does execution work move when Bun compiles the application ahead of time?', 'Level 1 · Feasibility', 'measured', 'research/aot-runtime-shift.html')}
-${researchCard('02', 'Runtime Shift Transfer', 'Does the startup effect survive equivalent native Bun, Hono and Elysia applications?', 'Level 2 · Transfer', 'transfer', 'research/runtime-shift-transfer.html')}
-${researchCard('03', 'Type & Validation Economics', 'What do runtime guarantees cost across their validation lifecycle?', 'Level 1 · Measured', 'measured', 'research/type-validation-economics.html')}
-${researchCard('04', 'Compiler Provisioning Tax', 'What does it cost to manufacture the toolchain before it can produce application artifacts?', 'Level 1 · Probe', 'measured', 'research/compiler-provisioning-tax.html')}
-${researchCard('05', 'Rendering Economics', 'Where should representation work happen: composition, escaping, materialization or streaming?', 'Level 1 · Feasibility', 'measured', 'research/rendering-economics.html')}
-${researchCard('06', 'Developer Tooling Economics', 'When do runtime substitution, AOT-oriented design and native implementation change CLI cost?', 'Level 1 · Measured', 'measured', 'research/developer-tooling-economics.html')}
-${researchCard('07', 'Development Loop Economics', 'What does a small functional evolution cost in TypeScript and Rust validation loops?', 'Level 1 · Feasibility', 'measured', 'research/development-loop-economics.html')}
+${observationCard('01', 'Costs move across lifecycle phases', 'Synthesis · Mixed support', 'measured', 'Runtime savings can introduce preparation, provisioning and distribution costs. Earlier work pays only when it is reused often enough.', `Bun JIT → AOT cold first response is ${aotCold['bun-jit-bundle'].firstResponseMs.median.toFixed(1)} → ${aotCold['bun-aot'].firstResponseMs.median.toFixed(1)} ms in the isolated workload; ArkType first valid validation is ${median(arkRuntimeFirst).toFixed(2)} ms in the runtime-compiled bundle cell versus ${median(arkPrecompiledAotFirst).toFixed(3)} ms in the precompiled-validator Bun AOT cell; rebuilding Bun AOT in every edit makes it the slowest measured development-loop lane at ${ms(developmentLoopAggregate('combinedLoop', 'typescript-aot', 'wallMs'))}.`, 'Small controlled workloads; no universal break-even point is established.', 'findings.html#costs-move-across-lifecycle-phases')}
+${observationCard('02', 'Representation matters', 'Synthesis · Controlled support', 'measured', 'Data layout can matter more than compiler-guided rewrites, especially for memory.', `In the DT3 factorial study, byte-oriented representation has a median max-RSS effect ${mib(Math.abs(aotRepresentationEffectRssKiB) * 1024).toFixed(1)} MiB lower at corpus-x4, lower in ${aotRepresentationEffectRssNegativeCount}/${dt3FactorialAotRepetitionCount} Bun AOT repetitions.`, 'One dependency-free analyzer and corpus; the robust effect is memory, not a stable wall-time win.', 'findings.html#representation-matters')}
+${observationCard('03', 'Guarantees are not free', 'Synthesis · Controlled support', 'measured', 'Validation, escaping and equivalence checking are workload, not annotation overhead that disappears automatically.', `Structural hashing used only to verify analyzer equivalence accounts for ${(Math.min(...hashDiagnosticShares) * 100).toFixed(0)}–${(Math.max(...hashDiagnosticShares) * 100).toFixed(0)}% of measured Bun wall time in the DT3 diagnostic; validator verdicts can hide different object identity and mutation guarantees.`, 'The cost depends on the exact guarantee; TypeScript types, runtime validators and output-equivalence hashes are not interchangeable.', 'findings.html#guarantees-are-not-free')}
+${observationCard('04', 'Distribution is part of the design', 'Synthesis · Mixed support', 'active', 'A tool that is fast to execute is not necessarily cheap to provision, compile, install or distribute.', `The Typia/ttsc cold probe records ${gib(goBuildBytes).toFixed(2)} GiB of intermediate Go cache versus a ${mib(pluginBytes).toFixed(1)} MiB reusable transformer; in the analyzer lifecycle, the self-contained Bun AOT executable is ${mib(dleDistribution.typeScriptAotExecutableBytes).toFixed(1)} MiB versus ${mib(dleDistribution.rustExecutableBytes).toFixed(2)} MiB for Rust.`, 'Linux x86_64, logical bytes and pinned toolchains; supply-chain-safe artifact distribution remains open.', 'findings.html#distribution-is-part-of-the-design')}
+${observationCard('05', 'Development and production have different optima', 'Synthesis · Feasibility support', 'active', 'The fastest feedback loop and the fastest execution lane can be different architectural choices.', `In the small analyzer evolution probe, the TypeScript JIT combined edit-check-test median is ${ms(developmentLoopAggregate('combinedLoop', 'typescript-jit', 'wallMs'))} versus ${ms(developmentLoopAggregate('combinedLoop', 'rust-release', 'wallMs'))} for Rust, while the runtime-only contract is ${ms(developmentLoopAggregate('contract', 'rust-release', 'wallMs'))} for Rust versus ${ms(developmentLoopAggregate('contract', 'typescript-jit', 'wallMs'))} for TypeScript JIT.`, 'One warm dependency-free single-file analyzer; no watch mode, cargo graph or human productivity measurement.', 'findings.html#development-and-production-have-different-optima')}
+${observationCard('06', 'Compiler guidance is not a performance budget', 'Synthesis · Controlled negative evidence', 'measured', 'A compiler diagnostic can reveal specialization opportunities without proving that removing it improves measured performance.', 'In the DT3 factorial follow-up, the compiler-guided hash has no stable cross-runtime wall-time win even though byte representation robustly improves memory.', 'Specific to Bun 1.5, this analyzer and these inputs; it is evidence about evidence quality, not a general claim that compiler diagnostics are useless.', 'findings.html#compiler-guidance-is-not-a-performance-budget')}
 </div>
 </section>
 
 <section>
-<h2>Three levels of evidence</h2>
+<h2>Research programmes</h2>
+<div class="grid">
+${programmeCard('01', 'Runtime Economics', 'JIT, AOT, Node.js, Bun, Hono and Elysia', 'Controlled + transfer evidence', 'transfer', [
+  { label: 'AOT Runtime Shift', href: 'research/aot-runtime-shift.html' },
+  { label: 'Runtime Shift Transfer', href: 'research/runtime-shift-transfer.html' },
+], 'Measures where execution work moves under packaging and runtime substitution, and whether the effect survives small equivalent framework boundaries.')}
+${programmeCard('02', 'Type & Validation Economics', 'TypeBox, Zod, Valibot, ArkType, Typia and TypeScript controls', 'Controlled evidence + feasibility probe', 'measured', [
+  { label: 'Validation lifecycle', href: 'research/type-validation-economics.html' },
+  { label: 'Compiler provisioning', href: 'research/compiler-provisioning-tax.html' },
+], 'Separates semantic guarantees, schema preparation, first use, repeated validation and the cost of provisioning validator-generating toolchains.')}
+${programmeCard('03', 'Rendering Economics', 'HTML composition, escaping, materialization and streaming under Node.js and Bun', 'Controlled evidence', 'measured', [
+  { label: 'Rendering research', href: 'research/rendering-economics.html' },
+], 'Separates representation work from delivery lifecycle without designing a framework rendering API.')}
+${programmeCard('04', 'Developer Tooling Economics', 'Stylelint, Biome, TypeScript, Rust, Bun JIT and Bun AOT', 'Controlled evidence', 'measured', [
+  { label: 'Tooling research', href: 'research/developer-tooling-economics.html' },
+], 'Consolidates DT1, DT3 and the factorial follow-up around runtime substitution, implementation representation and native architecture.')}
+${programmeCard('05', 'Development Loop Economics', 'Checking, compiling, testing, patching and distribution in TypeScript/Bun and Rust', 'Feasibility', 'active', [
+  { label: 'Development-loop research', href: 'research/development-loop-economics.html' },
+], 'Measures small functional evolutions of equivalent analyzers without claiming human productivity evidence.')}
+${programmeCard('06', 'Dependency & Architecture Economics', 'Decision workload, application architecture, persistence and dependency composition', 'Measurement support prepared', 'active', [
+  { label: 'Decision workload report', href: `${repository}/blob/main/experiments/decision-workload/README.md` },
+], 'The native Bun baseline exists as common evidence infrastructure; comparative dependency and architecture results are the next research focus, not a published conclusion.')}
+</div>
+</section>
+
+<section>
+<h2>Evidence maturity</h2>
 <div class="levels">
-  <div class="level"><strong>Level 1 — Isolation</strong><span>The phenomenon exists in a controlled environment with explicit correctness controls.</span></div>
-  <div class="level"><strong>Level 2 — Transfer</strong><span>The phenomenon survives across representative runtimes or frameworks with documented equivalence.</span></div>
-  <div class="level"><strong>Level 3 — Application</strong><span>The phenomenon remains significant in a realistic application shape.</span></div>
+  <div class="level"><strong>Feasibility</strong><span>The protocol is executable and produces observations, but causal isolation or repetition is still limited.</span></div>
+  <div class="level"><strong>Controlled evidence</strong><span>The main variables are isolated under an explicit correctness contract inside a narrow perimeter.</span></div>
+  <div class="level"><strong>Transfer evidence</strong><span>The result is confronted with representative runtime or framework boundaries, still short of a real application.</span></div>
+  <div class="level"><strong>Application evidence</strong><span>The result remains decision-relevant in a realistic application shape.</span></div>
 </div>
-<p class="caption">Maturity is independent of level: an experiment can be complete at level 1 without demonstrated level 2 transferability.</p>
+<p class="caption">A negative result can be mature. A spectacular number can remain exploratory. Read <a href="methodology.html">the methodology</a> before transferring any conclusion.</p>
 </section>
 
 <section>
-<h2>A research program, not framework advocacy</h2>
+<h2>Research principles</h2>
 <div class="grid">
 <div class="card">
-<h3>JavaScript laboratory</h3>
-<p>Runtime architecture, compilation, validation, provisioning and rendering. Heavy World JS is independent research; it is not intended to drive the development of kaly-js or any other framework.</p>
-<p><a href="overview.html">Read the overview</a></p>
+<h3>Equivalent contracts before comparison</h3>
+<p>Externally visible behavior must be equivalent, or differences must be explicit controls. Performance is never compared before the correctness contract is stated.</p>
 </div>
 <div class="card">
-<h3>PHP laboratory</h3>
-<p>Application architecture, persistence, integration testing, coordination, representation and guarantees. The JavaScript laboratory reuses the research discipline, not the application implementation.</p>
-<p><a href="${phpLaboratory}">Visit Heavy World Experiment ↗</a></p>
+<h3>Evidence over advocacy</h3>
+<p>Heavy World JS is independent research. It is not intended to drive the development of kaly-js or any other framework, and an existing framework can be the correct answer.</p>
+</div>
+<div class="card">
+<h3>Negative results count</h3>
+<p>Inconclusive interactions, failed bytecode admission, unstable compiler-guided optimization and missing transfer are preserved as evidence rather than hidden.</p>
+</div>
+<div class="card">
+<h3>Artifacts remain inspectable</h3>
+<p>Public pages are generated from committed artifacts; detailed reports link raw JSON, exact versions, commands and validity perimeters.</p>
 </div>
 </div>
-<p><strong>Shared question:</strong> where, when, how often and under which guarantees should work be performed?</p>
+<p><strong>Shared question with the PHP laboratory:</strong> where, when, how often and under which guarantees should work be performed? <a href="${phpLaboratory}">Visit Heavy World Experiment ↗</a></p>
 </section>
 
 <footer>
 <p>Independent research · Reproducible evidence · No framework advocacy</p>
-<p><a href="methodology.html">Methodology</a> · <a href="findings.html">Findings</a> · <a href="${repository}">GitHub repository ↗</a></p>
+<p><a href="overview.html">Overview</a> · <a href="findings.html">Findings</a> · <a href="methodology.html">Methodology</a> · <a href="reproduction.html">Reproduce</a> · <a href="${repository}">GitHub repository ↗</a></p>
 </footer>`;
 
 function researchPage({ title, subtitle = '', subjectHtml = '', motivationTitle = '', motivationHtml = '', question, hypothesis, design, correctness, status, statusClass, evidence, findings, perimeter, counterexamples, report, artifact, artifacts, reproduction, next, afterEvidence = '' }) {
@@ -352,7 +392,7 @@ function jekyllLayout() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page.title and page.title != "" %}{{ page.title }} · {% endif %}Heavy World JS</title>
-<meta name="description" content="An empirical JavaScript laboratory for the economics of moving work.">
+<meta name="description" content="Empirical research into the economics of JavaScript software architecture.">
 <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
 </head>
 <body>
@@ -377,7 +417,7 @@ function jekyllLayout() {
 
 const files = new Map();
 files.set('docs/_layouts/default.html', jekyllLayout());
-files.set('docs/index.html', pageShell('Heavy World JS — The economics of moving work', 'An empirical JavaScript laboratory for runtime architecture, compilation, validation, provisioning and rendering.', indexBody));
+files.set('docs/index.html', pageShell('Heavy World JS — The economics of JavaScript software architecture', 'Empirical research into the costs of execution, representation, guarantees, development and distribution.', indexBody));
 
 files.set('docs/research/aot-runtime-shift.html', researchPage({
   title: 'AOT Runtime Shift',
@@ -387,7 +427,7 @@ files.set('docs/research/aot-runtime-shift.html', researchPage({
   design: 'Run the same typed, dynamic and normalized workloads through a shared bundle in Node.js, Bun JIT and a Bun-compiled executable; measure cold CLI and HTTP startup separately from warm throughput.',
   correctness: 'Canonical stdout or HTTP response bytes must be byte-identical across cells before timings are compared; dynamic and normalized controls prevent treating one favorable workload as universal.',
   question: 'Where does execution work move when Bun compiles the application ahead of time?',
-  status: 'Level 1 · Feasibility',
+  status: 'Controlled evidence · Isolation',
   statusClass: 'measured',
   evidence: [
     { value: ms(aotCold['node-bundle'].firstResponseMs.median), label: 'Node bundle cold first response, median' },
@@ -425,7 +465,7 @@ files.set('docs/research/runtime-shift-transfer.html', researchPage({
   design: 'Implement the same intentionally small HTTP contract in native Bun, Hono and Elysia, then compare direct TypeScript, bundled and AOT execution under pinned dependency versions.',
   correctness: 'Equivalent route responses must be byte-identical and non-200 responses rejected; framework-specific features and additional optimizations remain outside the compared contract.',
   question: 'Does the startup effect survive equivalent native Bun, Hono and Elysia applications?',
-  status: 'Level 2 · Transfer',
+  status: 'Transfer evidence · Frameworks',
   statusClass: 'transfer',
   evidence: [
     { value: ms(transferCold['native-bun-aot'].firstResponseMs.median), label: 'Native Bun AOT cold first response' },
@@ -463,7 +503,7 @@ files.set('docs/research/type-validation-economics.html', researchPage({
   design: 'First compare validators against one shared positive/negative corpus, then measure preparation, cold process startup, first valid/invalid validation and warm repeated validation across build modes.',
   correctness: 'Validators are compared through declared target verdicts, returned-value behavior, object identity and mutation observations; TypeScript is retained only as a deliberately unsafe control.',
   question: 'What do runtime guarantees cost across their validation lifecycle?',
-  status: 'Level 1 · Measured',
+  status: 'Controlled evidence · Validation',
   statusClass: 'measured',
   evidence: [
     { value: validatorAgreements['typescript-control'], label: 'TypeScript unsafe control agreement with target verdicts' },
@@ -508,8 +548,8 @@ files.set('docs/research/compiler-provisioning-tax.html', researchPage({
   design: 'Create isolated package, module and build caches for a truly cold provisioning observation, then transplant exactly keyed plugin artifacts into fresh projects and measure first/subsequent validator generation.',
   correctness: 'The plugin cache key and generated validator must be identical, no Go build cache may be repopulated, and the empty-cache offline Bun negative control must fail rather than silently using the host cache.',
   question: 'What does it cost to manufacture the transformer before it can generate application validators?',
-  status: 'Level 1 · Probe',
-  statusClass: 'measured',
+  status: 'Feasibility · Provisioning',
+  statusClass: 'active',
   evidence: [
     { value: `${(cold.endToEndWallMs / 1000).toFixed(1)} s`, label: 'single-shot cold provisioning end-to-end' },
     { value: `${gib(goBuildBytes).toFixed(2)} GiB`, label: 'intermediate Go build cache, logical bytes' },
@@ -549,7 +589,7 @@ files.set('docs/research/rendering-economics.html', researchPage({
   design: 'Compare byte-identical escaped rendering strategies under Node.js and Bun across plain and replacement-heavy ASCII-only documents, with a deliberately insecure trusted control and batched producer-side first-byte measurements.',
   correctness: 'Escaped strategies must produce byte-identical canonical HTML for the same workload; the trusted control is allowed to diverge precisely because it omits the escaping guarantee and exposes raw script-shaped input.',
   question: 'Where should representation work happen: composition, escaping, materialization or streaming?',
-  status: 'Level 1 · Feasibility',
+  status: 'Controlled evidence · Rendering',
   statusClass: 'measured',
   evidence: [
     { value: `${Math.min(...plainEscapingRatios).toFixed(2)}–${Math.max(...plainEscapingRatios).toFixed(2)}×`, label: 'plain escaped array cost vs insecure trusted control' },
@@ -591,7 +631,7 @@ files.set('docs/research/developer-tooling-economics.html', researchPage({
   design: 'First measure an unmodified real CLI across runtime substitutions on the pinned Actual CSS corpus. Then compare byte-identical same-algorithm analyzer implementations in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust. The follow-up measures string/bytes × original/optimized hash variants under Bun JIT/AOT, with rotated execution order.',
   correctness: 'DT1 canonicalizes scheduler-dependent lint output across Stylelint runtimes and reports diagnostic differences from Biome explicitly. DT3 and its factorial follow-up require byte-identical JSON summaries, including malformed-input parse-error accounting, before any timing comparison. Hash-disabled runs are a separate diagnostic, not part of the primary equivalence workload.',
   question: 'When do runtime substitution, AOT-oriented design and native implementation change command-line tool cost?',
-  status: 'Level 1 · Measured',
+  status: 'Controlled evidence · Tooling',
   statusClass: 'measured',
   evidence: [
     { value: `${ms(toolingSmall['node-stylelint'].summary.wallMs.median)} → ${ms(toolingSmall['bun-aot-stylelint-allow-disk-code'].summary.wallMs.median)}`, label: 'unmodified Stylelint small-file median: Node → Bun AOT' },
@@ -649,8 +689,8 @@ files.set('docs/research/development-loop-economics.html', researchPage({
   design: 'Apply three independent functional changes in both languages: an additive empty-rule diagnostic, whitespace-aware important declaration detection and a configured text output mode. Measure preparation, behavioral contract execution and their combined loop with rotated lane order.',
   correctness: 'Before timing, stdout bytes and exit codes must be identical across TypeScript JIT, TypeScript AOT and Rust for every contract input. A deliberately invalid counter mutation verifies that both type systems reject the same kind of error before execution.',
   question: 'What does a small functional evolution cost in TypeScript and Rust validation loops?',
-  status: 'Level 1 · Feasibility',
-  statusClass: 'measured',
+  status: 'Feasibility · Development loop',
+  statusClass: 'active',
   evidence: [
     { value: `${ms(developmentLoopAggregate('combinedLoop', 'typescript-jit', 'wallMs'))} vs ${ms(developmentLoopAggregate('combinedLoop', 'rust-release', 'wallMs'))}`, label: 'median combined edit-check-test loop: TypeScript JIT lane vs Rust lane' },
     { value: ms(developmentLoopAggregate('combinedLoop', 'typescript-aot', 'wallMs')), label: 'median combined loop when Bun AOT compiles before the same contract' },

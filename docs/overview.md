@@ -1,30 +1,51 @@
 # Heavy World JS overview
 
-Heavy World JS is an empirical JavaScript research laboratory. Its central question is not whether Bun, Node.js, Hono, Elysia or a validator library is universally best. It is:
+Heavy World JS is an empirical research project investigating the economics of JavaScript software architecture: runtime, representation, guarantees, development and distribution.
+
+Its central question is not whether Bun, Node.js, Hono, Elysia, Rust or a validator library is universally best. It is:
 
 **Where, when, how often and under which guarantees should work be performed?**
 
-The laboratory studies what happens when JavaScript work moves between provisioning, build time, startup, first use and steady-state execution. A cost can be removed, repeated, displaced, hidden inside a toolchain or merely moved to a different consumer. Heavy World JS tries to make that movement explicit.
+The laboratory studies what happens when work moves between provisioning, build time, startup, first use, steady-state execution, development feedback and distribution. A cost can be removed, repeated, displaced, hidden inside a toolchain or merely moved to a different consumer.
+
+## What the project has learned so far
+
+The strongest cross-cutting observations are consolidated in the [findings index](findings.md):
+
+1. Costs move across lifecycle phases.
+2. Representation can matter more than compiler-guided rewrites.
+3. Guarantees are workload, not free annotations.
+4. Distribution and provisioning are part of architecture.
+5. Development feedback and production execution can have different optima.
+6. Compiler guidance is evidence to test, not a performance budget.
+
+These are observations with explicit perimeters, not universal laws.
+
+## Research programmes
+
+| Programme | Concrete subjects | Current maturity |
+|---|---|---|
+| [AOT Runtime Shift](research/aot-runtime-shift.html) | Node.js 24, Bun 1.5 bundles and standalone executables | Controlled evidence · isolation |
+| [Runtime Shift Transfer](research/runtime-shift-transfer.html) | Native `Bun.serve`, Hono and Elysia under direct, bundled and AOT execution | Transfer evidence · framework boundary |
+| [Type & Validation Economics](research/type-validation-economics.html) | TypeBox, Zod, Valibot, ArkType, Typia and TypeScript controls | Controlled evidence · contract lifecycle |
+| [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) | Typia, `ttsc`, TypeScript-Go and isolated cache layers | Feasibility |
+| [Rendering Economics](research/rendering-economics.html) | String, array, tagged-template and generator rendering under Node.js and Bun | Controlled evidence · isolated mechanics |
+| [Developer Tooling Economics](research/developer-tooling-economics.html) | Stylelint, Biome, TypeScript, Rust, Bun JIT/AOT and the pinned Actual CSS corpus | Controlled evidence |
+| [Development Loop Economics](research/development-loop-economics.html) | Equivalent analyzer evolution in TypeScript/Bun and release Rust | Feasibility |
+| Dependency & Architecture Economics | Decision Workload, application architecture, persistence and dependency composition | Measurement support prepared |
 
 ## Research posture
 
 - Measure before designing abstractions.
 - Preserve negative controls and counterexamples.
-- Separate correctness, lifecycle placement, throughput, memory, provisioning and distribution costs.
+- Separate correctness, lifecycle placement, throughput, memory, provisioning, feedback-loop and distribution costs.
 - Treat framework adequacy as a successful research outcome.
-- Do not use the laboratory as a vehicle for kaly-js or any other framework.
+- Do not use the laboratory as a vehicle for `kaly-js` or any other framework.
 
-## Current axes
+## Current direction
 
-| Axis | Current question | Evidence status |
-|---|---|---|
-| [AOT Runtime Shift](research/aot-runtime-shift.html) | Where does execution work move under Bun AOT? | Level 1 feasibility |
-| [Runtime Shift Transfer](research/runtime-shift-transfer.html) | Does the effect survive framework boundaries? | Level 2 transfer |
-| [Type & Validation Economics](research/type-validation-economics.html) | What do runtime validation guarantees cost? | Level 1 measured |
-| [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) | What does toolchain manufacturing cost? | Level 1 probe |
-| [Rendering Economics](research/rendering-economics.html) | Where should representation work happen? | Level 1 feasibility |
-| [Developer Tooling Economics](research/developer-tooling-economics.html) | When do runtime substitution and implementation design change CLI cost? | Level 1 measured |
+The next major research direction is **Dependency & Architecture Economics** using the Decision Workload already built as common evidence infrastructure. The second phase of Development Loop Economics remains relevant but is not the immediate priority.
 
 ## Relationship to Heavy World Experiment
 
-[Heavy World Experiment](https://lekoala.github.io/heavy-world-experiment/) studies the same underlying question in PHP through fixtures, transactions, representation, coordination, guarantees and validation. Heavy World JS reuses the research discipline, not the PHP implementation. The interesting convergence is architectural rather than a PHP-versus-JavaScript comparison.
+[Heavy World Experiment](https://lekoala.github.io/heavy-world-experiment/) studies related architectural costs in PHP through fixtures, transactions, representation, coordination, guarantees and validation. Heavy World JS reuses the research discipline, not the PHP implementation. The long-term goal is a shared scientific vocabulary for architectural cost, independent of language.

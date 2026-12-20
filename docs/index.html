@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heavy World JS — The economics of moving work</title>
-<meta name="description" content="An empirical JavaScript laboratory for runtime architecture, compilation, validation, provisioning and rendering.">
+<title>Heavy World JS — The economics of JavaScript software architecture</title>
+<meta name="description" content="Empirical research into the costs of execution, representation, guarantees, development and distribution.">
 <link rel="stylesheet" href="./assets/site.css">
 </head>
 <body>
@@ -17,112 +17,159 @@
       <a href="overview.html">Overview</a>
       <a href="methodology.html">Methodology</a>
       <a href="findings.html">Findings</a>
+      <a href="reproduction.html">Reproduce</a>
       <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
     </nav>
   </div>
-  <div class="eyebrow">An empirical JavaScript laboratory</div>
-  <h1>The economics of moving work.</h1>
-  <p class="subtitle">What happens when JavaScript work moves between provisioning, build time, startup, first use and steady-state execution?</p>
-  <div class="hero-metrics">
-    <div class="hero-metric"><strong>26.6 → 11.4 ms</strong><span>Bun JIT → AOT cold first response</span></div>
-    <div class="hero-metric"><strong>15.49 → 0.057 ms</strong><span>ArkType first validation: runtime bundle → precompiled AOT</span></div>
-    <div class="hero-metric"><strong>42.48 → 0.14 µs</strong><span>Generator full document → first chunk availability</span></div>
-  </div>
-  <p class="hero-note">Examples of moved work · Local measurements · Read each validity perimeter</p>
+  <div class="eyebrow">An empirical JavaScript research laboratory</div>
+  <h1>The economics of JavaScript software architecture.</h1>
+  <p class="subtitle">Empirical research into the costs of execution, representation, guarantees, development and distribution.</p>
+  <p class="hero-note">Software is more than its execution time. Heavy World JS measures where work is performed, how often it repeats, what it guarantees and what it costs to change or distribute.</p>
 </div>
 </section>
 
 <section>
-<h2>The lifecycle of work</h2>
-<div class="lifecycle" aria-label="Work lifecycle">
-  <div class="lifecycle-step">Provision</div>
-  <div class="lifecycle-step">Build</div>
-  <div class="lifecycle-step">Startup</div>
-  <div class="lifecycle-step">First use</div>
-  <div class="lifecycle-step">Steady state</div>
+<div class="section-heading">
+<h2>What we have learned</h2>
+<p>Cross-cutting observations supported by the existing experiments. They are not universal laws; every card links back to its concrete evidence and validity perimeter.</p>
 </div>
-<div class="lifecycle-loop">Moving work changes its cost and frequency.</div>
-<p class="caption">Heavy World JS studies where JavaScript work is performed, how often it repeats, what it guarantees, and whether moving it actually removes the cost.</p>
-</section>
-
-<section>
-<h2>Research experiments</h2>
 <div class="grid">
-<div class="card">
-<span class="status measured">Level 1 · Feasibility</span>
-<h3><a href="research/aot-runtime-shift.html">AOT Runtime Shift</a></h3>
-<p>Where does execution work move when Bun compiles the application ahead of time?</p>
-<div class="meta">01 · <a href="research/aot-runtime-shift.html">Research page</a></div>
+<div class="card observation">
+<span class="status measured">Synthesis · Mixed support</span>
+<h3>Costs move across lifecycle phases</h3>
+<p>Runtime savings can introduce preparation, provisioning and distribution costs. Earlier work pays only when it is reused often enough.</p>
+<p class="support"><strong>Evidence:</strong> Bun JIT → AOT cold first response is 26.6 → 11.4 ms in the isolated workload; ArkType first valid validation is 15.49 ms in the runtime-compiled bundle cell versus 0.057 ms in the precompiled-validator Bun AOT cell; rebuilding Bun AOT in every edit makes it the slowest measured development-loop lane at 623.3 ms.</p>
+<p class="limit"><strong>Limit:</strong> Small controlled workloads; no universal break-even point is established.</p>
+<div class="meta">01 · <a href="findings.html#costs-move-across-lifecycle-phases">Inspect the supporting research</a></div>
 </div>
-<div class="card">
-<span class="status transfer">Level 2 · Transfer</span>
-<h3><a href="research/runtime-shift-transfer.html">Runtime Shift Transfer</a></h3>
-<p>Does the startup effect survive equivalent native Bun, Hono and Elysia applications?</p>
-<div class="meta">02 · <a href="research/runtime-shift-transfer.html">Research page</a></div>
+<div class="card observation">
+<span class="status measured">Synthesis · Controlled support</span>
+<h3>Representation matters</h3>
+<p>Data layout can matter more than compiler-guided rewrites, especially for memory.</p>
+<p class="support"><strong>Evidence:</strong> In the DT3 factorial study, byte-oriented representation has a median max-RSS effect 4.5 MiB lower at corpus-x4, lower in 18/18 Bun AOT repetitions.</p>
+<p class="limit"><strong>Limit:</strong> One dependency-free analyzer and corpus; the robust effect is memory, not a stable wall-time win.</p>
+<div class="meta">02 · <a href="findings.html#representation-matters">Inspect the supporting research</a></div>
 </div>
-<div class="card">
-<span class="status measured">Level 1 · Measured</span>
-<h3><a href="research/type-validation-economics.html">Type &amp; Validation Economics</a></h3>
-<p>What do runtime guarantees cost across their validation lifecycle?</p>
-<div class="meta">03 · <a href="research/type-validation-economics.html">Research page</a></div>
+<div class="card observation">
+<span class="status measured">Synthesis · Controlled support</span>
+<h3>Guarantees are not free</h3>
+<p>Validation, escaping and equivalence checking are workload, not annotation overhead that disappears automatically.</p>
+<p class="support"><strong>Evidence:</strong> Structural hashing used only to verify analyzer equivalence accounts for 20–40% of measured Bun wall time in the DT3 diagnostic; validator verdicts can hide different object identity and mutation guarantees.</p>
+<p class="limit"><strong>Limit:</strong> The cost depends on the exact guarantee; TypeScript types, runtime validators and output-equivalence hashes are not interchangeable.</p>
+<div class="meta">03 · <a href="findings.html#guarantees-are-not-free">Inspect the supporting research</a></div>
 </div>
-<div class="card">
-<span class="status measured">Level 1 · Probe</span>
-<h3><a href="research/compiler-provisioning-tax.html">Compiler Provisioning Tax</a></h3>
-<p>What does it cost to manufacture the toolchain before it can produce application artifacts?</p>
-<div class="meta">04 · <a href="research/compiler-provisioning-tax.html">Research page</a></div>
+<div class="card observation">
+<span class="status active">Synthesis · Mixed support</span>
+<h3>Distribution is part of the design</h3>
+<p>A tool that is fast to execute is not necessarily cheap to provision, compile, install or distribute.</p>
+<p class="support"><strong>Evidence:</strong> The Typia/ttsc cold probe records 2.68 GiB of intermediate Go cache versus a 31.9 MiB reusable transformer; in the analyzer lifecycle, the self-contained Bun AOT executable is 68.9 MiB versus 0.36 MiB for Rust.</p>
+<p class="limit"><strong>Limit:</strong> Linux x86_64, logical bytes and pinned toolchains; supply-chain-safe artifact distribution remains open.</p>
+<div class="meta">04 · <a href="findings.html#distribution-is-part-of-the-design">Inspect the supporting research</a></div>
 </div>
-<div class="card">
-<span class="status measured">Level 1 · Feasibility</span>
-<h3><a href="research/rendering-economics.html">Rendering Economics</a></h3>
-<p>Where should representation work happen: composition, escaping, materialization or streaming?</p>
-<div class="meta">05 · <a href="research/rendering-economics.html">Research page</a></div>
+<div class="card observation">
+<span class="status active">Synthesis · Feasibility support</span>
+<h3>Development and production have different optima</h3>
+<p>The fastest feedback loop and the fastest execution lane can be different architectural choices.</p>
+<p class="support"><strong>Evidence:</strong> In the small analyzer evolution probe, the TypeScript JIT combined edit-check-test median is 161.6 ms versus 451.9 ms for Rust, while the runtime-only contract is 5.3 ms for Rust versus 86.9 ms for TypeScript JIT.</p>
+<p class="limit"><strong>Limit:</strong> One warm dependency-free single-file analyzer; no watch mode, cargo graph or human productivity measurement.</p>
+<div class="meta">05 · <a href="findings.html#development-and-production-have-different-optima">Inspect the supporting research</a></div>
 </div>
-<div class="card">
-<span class="status measured">Level 1 · Measured</span>
-<h3><a href="research/developer-tooling-economics.html">Developer Tooling Economics</a></h3>
-<p>When do runtime substitution, AOT-oriented design and native implementation change CLI cost?</p>
-<div class="meta">06 · <a href="research/developer-tooling-economics.html">Research page</a></div>
-</div>
-<div class="card">
-<span class="status measured">Level 1 · Feasibility</span>
-<h3><a href="research/development-loop-economics.html">Development Loop Economics</a></h3>
-<p>What does a small functional evolution cost in TypeScript and Rust validation loops?</p>
-<div class="meta">07 · <a href="research/development-loop-economics.html">Research page</a></div>
+<div class="card observation">
+<span class="status measured">Synthesis · Controlled negative evidence</span>
+<h3>Compiler guidance is not a performance budget</h3>
+<p>A compiler diagnostic can reveal specialization opportunities without proving that removing it improves measured performance.</p>
+<p class="support"><strong>Evidence:</strong> In the DT3 factorial follow-up, the compiler-guided hash has no stable cross-runtime wall-time win even though byte representation robustly improves memory.</p>
+<p class="limit"><strong>Limit:</strong> Specific to Bun 1.5, this analyzer and these inputs; it is evidence about evidence quality, not a general claim that compiler diagnostics are useless.</p>
+<div class="meta">06 · <a href="findings.html#compiler-guidance-is-not-a-performance-budget">Inspect the supporting research</a></div>
 </div>
 </div>
 </section>
 
 <section>
-<h2>Three levels of evidence</h2>
+<h2>Research programmes</h2>
+<div class="grid">
+<div class="card programme">
+<span class="status transfer">Controlled + transfer evidence</span>
+<h3>Runtime Economics</h3>
+<p class="subjects">JIT, AOT, Node.js, Bun, Hono and Elysia</p>
+<p>Measures where execution work moves under packaging and runtime substitution, and whether the effect survives small equivalent framework boundaries.</p>
+<div class="meta">01 · <a href="research/aot-runtime-shift.html">AOT Runtime Shift</a> · <a href="research/runtime-shift-transfer.html">Runtime Shift Transfer</a></div>
+</div>
+<div class="card programme">
+<span class="status measured">Controlled evidence + feasibility probe</span>
+<h3>Type &amp; Validation Economics</h3>
+<p class="subjects">TypeBox, Zod, Valibot, ArkType, Typia and TypeScript controls</p>
+<p>Separates semantic guarantees, schema preparation, first use, repeated validation and the cost of provisioning validator-generating toolchains.</p>
+<div class="meta">02 · <a href="research/type-validation-economics.html">Validation lifecycle</a> · <a href="research/compiler-provisioning-tax.html">Compiler provisioning</a></div>
+</div>
+<div class="card programme">
+<span class="status measured">Controlled evidence</span>
+<h3>Rendering Economics</h3>
+<p class="subjects">HTML composition, escaping, materialization and streaming under Node.js and Bun</p>
+<p>Separates representation work from delivery lifecycle without designing a framework rendering API.</p>
+<div class="meta">03 · <a href="research/rendering-economics.html">Rendering research</a></div>
+</div>
+<div class="card programme">
+<span class="status measured">Controlled evidence</span>
+<h3>Developer Tooling Economics</h3>
+<p class="subjects">Stylelint, Biome, TypeScript, Rust, Bun JIT and Bun AOT</p>
+<p>Consolidates DT1, DT3 and the factorial follow-up around runtime substitution, implementation representation and native architecture.</p>
+<div class="meta">04 · <a href="research/developer-tooling-economics.html">Tooling research</a></div>
+</div>
+<div class="card programme">
+<span class="status active">Feasibility</span>
+<h3>Development Loop Economics</h3>
+<p class="subjects">Checking, compiling, testing, patching and distribution in TypeScript/Bun and Rust</p>
+<p>Measures small functional evolutions of equivalent analyzers without claiming human productivity evidence.</p>
+<div class="meta">05 · <a href="research/development-loop-economics.html">Development-loop research</a></div>
+</div>
+<div class="card programme">
+<span class="status active">Measurement support prepared</span>
+<h3>Dependency &amp; Architecture Economics</h3>
+<p class="subjects">Decision workload, application architecture, persistence and dependency composition</p>
+<p>The native Bun baseline exists as common evidence infrastructure; comparative dependency and architecture results are the next research focus, not a published conclusion.</p>
+<div class="meta">06 · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/README.md">Decision workload report</a></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Evidence maturity</h2>
 <div class="levels">
-  <div class="level"><strong>Level 1 — Isolation</strong><span>The phenomenon exists in a controlled environment with explicit correctness controls.</span></div>
-  <div class="level"><strong>Level 2 — Transfer</strong><span>The phenomenon survives across representative runtimes or frameworks with documented equivalence.</span></div>
-  <div class="level"><strong>Level 3 — Application</strong><span>The phenomenon remains significant in a realistic application shape.</span></div>
+  <div class="level"><strong>Feasibility</strong><span>The protocol is executable and produces observations, but causal isolation or repetition is still limited.</span></div>
+  <div class="level"><strong>Controlled evidence</strong><span>The main variables are isolated under an explicit correctness contract inside a narrow perimeter.</span></div>
+  <div class="level"><strong>Transfer evidence</strong><span>The result is confronted with representative runtime or framework boundaries, still short of a real application.</span></div>
+  <div class="level"><strong>Application evidence</strong><span>The result remains decision-relevant in a realistic application shape.</span></div>
 </div>
-<p class="caption">Maturity is independent of level: an experiment can be complete at level 1 without demonstrated level 2 transferability.</p>
+<p class="caption">A negative result can be mature. A spectacular number can remain exploratory. Read <a href="methodology.html">the methodology</a> before transferring any conclusion.</p>
 </section>
 
 <section>
-<h2>A research program, not framework advocacy</h2>
+<h2>Research principles</h2>
 <div class="grid">
 <div class="card">
-<h3>JavaScript laboratory</h3>
-<p>Runtime architecture, compilation, validation, provisioning and rendering. Heavy World JS is independent research; it is not intended to drive the development of kaly-js or any other framework.</p>
-<p><a href="overview.html">Read the overview</a></p>
+<h3>Equivalent contracts before comparison</h3>
+<p>Externally visible behavior must be equivalent, or differences must be explicit controls. Performance is never compared before the correctness contract is stated.</p>
 </div>
 <div class="card">
-<h3>PHP laboratory</h3>
-<p>Application architecture, persistence, integration testing, coordination, representation and guarantees. The JavaScript laboratory reuses the research discipline, not the application implementation.</p>
-<p><a href="https://lekoala.github.io/heavy-world-experiment/">Visit Heavy World Experiment ↗</a></p>
+<h3>Evidence over advocacy</h3>
+<p>Heavy World JS is independent research. It is not intended to drive the development of kaly-js or any other framework, and an existing framework can be the correct answer.</p>
+</div>
+<div class="card">
+<h3>Negative results count</h3>
+<p>Inconclusive interactions, failed bytecode admission, unstable compiler-guided optimization and missing transfer are preserved as evidence rather than hidden.</p>
+</div>
+<div class="card">
+<h3>Artifacts remain inspectable</h3>
+<p>Public pages are generated from committed artifacts; detailed reports link raw JSON, exact versions, commands and validity perimeters.</p>
 </div>
 </div>
-<p><strong>Shared question:</strong> where, when, how often and under which guarantees should work be performed?</p>
+<p><strong>Shared question with the PHP laboratory:</strong> where, when, how often and under which guarantees should work be performed? <a href="https://lekoala.github.io/heavy-world-experiment/">Visit Heavy World Experiment ↗</a></p>
 </section>
 
 <footer>
 <p>Independent research · Reproducible evidence · No framework advocacy</p>
-<p><a href="methodology.html">Methodology</a> · <a href="findings.html">Findings</a> · <a href="https://github.com/lekoala/heavy-world-js">GitHub repository ↗</a></p>
+<p><a href="overview.html">Overview</a> · <a href="findings.html">Findings</a> · <a href="methodology.html">Methodology</a> · <a href="reproduction.html">Reproduce</a> · <a href="https://github.com/lekoala/heavy-world-js">GitHub repository ↗</a></p>
 </footer>
 </main>
 </body>

@@ -13,7 +13,7 @@ Its objective is to discover transferable architectural principles across modern
 - Preserve negative controls, counterexamples and inconclusive results.
 - State the validity perimeter of every conclusion: workload, input shape, dependency set, build mode, runtime version and platform.
 - Do not design artificial scenarios to make a particular runtime, bundler or framework win.
-- Distinguish three levels of evidence: fundamental phenomenon isolation, cross-runtime/cross-framework transfer and real application transfer.
+- Classify evidence maturity as feasibility, controlled evidence, transfer evidence or application evidence. Maturity describes how much uncertainty has been removed, not the magnitude or attractiveness of a result; a negative result can be mature.
 - Distinguish generalizable hypotheses from demonstrated transferability. Select transfer targets according to the phenomenon under investigation; do not require every experiment to cover every framework.
 - Treat a finding that existing frameworks already handle a problem adequately as a successful research outcome.
 - Prefer small executable probes with explicit hypotheses over broad exploratory benchmark matrices.
