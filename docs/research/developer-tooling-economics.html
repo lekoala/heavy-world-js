@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer Tooling Economics — Heavy World JS</title>
+<meta name="description" content="When do runtime substitution, AOT-oriented design and native implementation change command-line tool cost?">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main>
+<section class="research-hero">
+<div class="topbar">
+    <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      <a href="../overview.html">Overview</a>
+      <a href="../methodology.html">Methodology</a>
+      <a href="../findings.html">Findings</a>
+      <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
+    </nav>
+  </div>
+<span class="status measured">Level 1 · Measured</span>
+<h1>Developer Tooling Economics</h1>
+<p class="subjectline">A case study of Stylelint, Biome, Bun JIT/AOT and a same-algorithm Rust CSS analyzer</p>
+<p>When do runtime substitution, AOT-oriented design and native implementation change command-line tool cost?</p>
+</section>
+
+<section>
+<h2>Concrete subject</h2>
+<p>DT1 compares the unmodified <a href="https://stylelint.io/">Stylelint</a> CLI under Node.js, Bun JIT and Bun AOT with the native <a href="https://biomejs.dev/">Biome</a> binary on a mapped rule subset. DT3 then isolates implementation design with a small hand-written CSS structural analyzer in JavaScript, TypeScript and Rust.</p>
+</section>
+
+<section>
+<h2>Why developer tools?</h2>
+<p>Developer tools are latency-sensitive and repeatedly invoked, but their cost is a mixture of runtime startup, dependency loading, parsing architecture, parallelism, plugin extensibility and distribution. Runtime substitution alone cannot separate those variables.</p>
+</section>
+
+<section>
+<h2>Research question</h2>
+<p>When do runtime substitution, AOT-oriented design and native implementation change command-line tool cost?</p>
+</section>
+
+<section>
+<h2>Hypothesis</h2>
+<p>Bun AOT can remove much of the startup penalty without rewriting an existing tool, while same-algorithm native implementation evidence is needed before attributing the remaining gap to language alone.</p>
+</section>
+
+<section>
+<h2>Experimental design</h2>
+<p>First measure an unmodified real CLI across runtime substitutions on the pinned Actual CSS corpus. Then compare byte-identical same-algorithm analyzer implementations in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust.</p>
+</section>
+
+<section>
+<h2>Correctness contract</h2>
+<p>DT1 canonicalizes scheduler-dependent lint output across Stylelint runtimes and reports diagnostic differences from Biome explicitly. DT3 requires byte-identical JSON summaries, including malformed-input parse-error accounting, before any timing comparison.</p>
+</section>
+
+<section>
+<h2>Evidence</h2>
+<div class="evidence-grid">
+<div class="evidence"><strong>275.8 ms → 24.9 ms</strong><span>unmodified Stylelint small-file median: Node → Bun AOT</span></div>
+<div class="evidence"><strong>14.3 ms</strong><span>Biome native small-file median reference</span></div>
+<div class="evidence"><strong>1940.2 ms vs 112.8 ms</strong><span>AOT Stylelint vs Biome at 1000 files</span></div>
+<div class="evidence"><strong>40.0 ms vs 25.7 ms</strong><span>same-algorithm optimized Bun AOT vs Rust, corpus-x4</span></div>
+</div>
+<p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+
+
+<section>
+<h2>Findings</h2>
+<ul><li>Runtime substitution is real for startup-dominated CLI invocations: unmodified Stylelint becomes much cheaper under Bun AOT.</li><li>The native parallel Biome implementation remains far ahead at project scale, so startup removal does not close the architectural gap.</li><li>Direct bytecode packaging is a negative admission result for the unmodified Stylelint CLI, not a slower working middle mode.</li><li>In the same-algorithm DT3 analyzer, compiler-guided TypeScript lowers CPU or memory in several workload/runtime combinations, but does not produce a stable wall-time victory.</li><li>Optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size, while staying within a small enough range to be a plausible engineering trade-off for some tools.</li></ul>
+</section>
+
+<section>
+<h2>Validity perimeter</h2>
+<ul><li>Linux x86_64, pinned Stylelint/Biome versions, Node.js v24.11.1, Bun 1.5.0 and the pinned copied Actual CSS revision.</li><li>DT1 uses default tool parallelism and a conceptual rule mapping; it is not a linter quality or semantic equivalence comparison.</li><li>DT3 uses one dependency-free hand-written structural analyzer without parallelism or a complete CSS conformance suite.</li><li>Single-machine short-lived CLI evidence; installation, download, Windows/macOS and plugin ecosystem distribution remain separate questions.</li></ul>
+</section>
+
+<section>
+<h2>Counterexamples and negative controls</h2>
+<ul><li>The direct Stylelint bytecode executable compiles but cannot execute the tool, so it is excluded from performance conclusions.</li><li>AOT external plugin loading works only with code available on disk and is not a self-contained extensible distribution.</li><li>The DT3 optimized TypeScript variant has more potentially failing guards in the compiler report even though it removes the original loop warning.</li></ul>
+</section>
+
+<section>
+<h2>Reproduction</h2>
+<p><code>make bench-tooling &amp;&amp; make bench-aot-oriented</code></p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/developer-tooling-economics/README.md">Experiment report ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/tooling-economics.json">DT1 raw artifact ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/aot-oriented-design.json">DT3 raw artifact ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/developer-tooling-economics/dt3-aot-oriented-design.md">DT3 report ↗</a> · <a href="../index.html">All research pages</a></p>
+</section>
+
+<section>
+<h2>Next questions</h2>
+<ul><li>DT4: isolate plugin and dynamic-code extensibility costs rather than treating extensibility as a packaging footnote.</li><li>DT5: compare build, download, installation and update cost for the produced artifacts.</li></ul>
+</section>
+</main>
+</body>
+</html>

@@ -23,6 +23,7 @@ The laboratory studies what happens when JavaScript work moves between provision
 | [Type & Validation Economics](research/type-validation-economics.html) | What do runtime validation guarantees cost? | Level 1 measured |
 | [Compiler Provisioning Tax](research/compiler-provisioning-tax.html) | What does toolchain manufacturing cost? | Level 1 probe |
 | [Rendering Economics](research/rendering-economics.html) | Where should representation work happen? | Level 1 feasibility |
+| [Developer Tooling Economics](research/developer-tooling-economics.html) | When do runtime substitution and implementation design change CLI cost? | Level 1 measured |
 
 ## Relationship to Heavy World Experiment
 

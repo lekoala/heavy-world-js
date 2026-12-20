@@ -146,3 +146,7 @@ make bench-tooling     # full probe plus assertions
 ```
 
 The committed full artifact is `benchmarks/results/tooling-economics.json`; build evidence is embedded in that artifact and also written to `benchmarks/results/tooling-economics-build.json`. CI artifacts are intentionally uncommitted.
+
+## Follow-up probes
+
+- [DT3 — AOT-oriented Design](dt3-aot-oriented-design.md): same-algorithm JavaScript, TypeScript and Rust analyzer implementations, separating runtime substitution from implementation design.

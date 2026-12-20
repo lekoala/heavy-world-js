@@ -91,6 +91,8 @@ The tooling probe compares the unmodified Stylelint CLI under Node.js, Bun JIT, 
 
 Its central result is workload-shaped: Bun AOT removes most of the small-invocation startup cost and approaches interactive native-tool latency, but the native parallel implementation remains far ahead on project-scale workloads. The direct bytecode artifact is a negative admission result rather than a slower working cell, and external plugin loading changes both the performance and distribution boundary of the AOT executable.
 
+DT3 then isolates implementation design with a same-algorithm CSS structural analyzer in idiomatic JavaScript, typed TypeScript, compiler-guided byte-oriented TypeScript and release Rust. Exact-output equality is contractualized before timing. The result is mixed: compiler-guided TypeScript reduces CPU or memory in several combinations but does not produce a stable wall-time victory; optimized Bun AOT remains behind the small Rust control in wall time, memory and executable size without becoming an order-of-magnitude comparison.
+
 ### Decision Workload — native baseline infrastructure
 
 The decision workload establishes a small framework-independent order-management application as a common evidence support for dependency, architecture, development-loop, persistence and request-context experiments. The first implementation is a native Bun baseline using `Bun.serve`, `bun:sqlite`, manual validation, sessions, CSRF, HTML escaping and SQL transactions.
@@ -128,6 +130,8 @@ make bench-rendering-ci     # CI-sized rendering economics probe
 make bench-rendering        # full rendering economics probe
 make bench-tooling-ci      # CI-sized developer tooling probe
 make bench-tooling         # full developer tooling probe
+make bench-aot-oriented-ci  # CI-sized DT3 AOT-oriented design probe
+make bench-aot-oriented     # full DT3 AOT-oriented design probe
 make test-decision-workload  # behavioral decision-workload contract
 make bench-decision-workload-ci # CI-sized native decision-workload probe
 make bench-decision-workload   # full native decision-workload probe
