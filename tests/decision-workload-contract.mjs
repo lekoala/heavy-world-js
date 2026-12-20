@@ -129,8 +129,8 @@ function orderFields(reference, overrides = {}) {
   };
 }
 
-async function expectOrderTransactionRollback() {
-  const child = spawn(variant.rollbackCommand, [...variant.rollbackArgs, join(tempRoot, 'rollback.sqlite')], {
+async function runCommand(command, args) {
+  const child = spawn(command, args, {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -139,6 +139,10 @@ async function expectOrderTransactionRollback() {
   child.stderr.on('data', (chunk) => { output += chunk.toString(); });
   const exitCode = await new Promise((resolve) => child.once('exit', resolve));
   assert.equal(exitCode, 0, output);
+}
+
+async function expectOrderTransactionRollback() {
+  await runCommand(variant.rollbackCommand, [...variant.rollbackArgs, join(tempRoot, 'rollback.sqlite')]);
 }
 
 async function main() {
@@ -442,6 +446,15 @@ async function main() {
   const filteredHtml = await filtered.text();
   assert.match(filteredHtml, /ORD-000101/);
   assert.doesNotMatch(filteredHtml, /ORD-000200/);
+
+  const exportCountBeforeChunkedSeed = boundaryExport.orders.length;
+  await runCommand('bun', ['scripts/provision-decision-workload-db.ts', dbPath, '501']);
+  const chunkedExportResponse = await agent.get('/orders/export.json');
+  assert.equal(chunkedExportResponse.status, 200);
+  const chunkedExport = await chunkedExportResponse.json();
+  assert.equal(chunkedExport.orders.length, exportCountBeforeChunkedSeed + 501);
+  assert.equal(chunkedExport.orders.some((order) => order.reference === 'ORD-100000'), true);
+  assert.equal(chunkedExport.orders.some((order) => order.reference === 'ORD-100500'), true);
 
   await expectOrderTransactionRollback();
   console.log(`decision workload contract passed for variant ${variantName}`);
