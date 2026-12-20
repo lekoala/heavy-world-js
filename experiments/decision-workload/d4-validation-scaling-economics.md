@@ -86,17 +86,17 @@ At large scale, the form-specific files contain 204 manual lines versus 119 Type
 
 | scale | variant | valid median µs/iteration | valid/manual | invalid median µs/iteration | invalid/manual |
 |---|---|---:|---:|---:|---:|
-| small | manual | 0.09 | 1.00× | 0.71 | 1.00× |
-| small | TypeBox | 0.06 | 0.69× | 31.85 | 44.64× |
-| small | Valibot | 0.36 | 3.86× | 9.37 | 13.13× |
-| medium | manual | 0.36 | 1.00× | 2.80 | 1.00× |
-| medium | TypeBox | 0.22 | 0.59× | 115.91 | 41.43× |
-| medium | Valibot | 1.30 | 3.57× | 28.76 | 10.28× |
-| large | manual | 1.07 | 1.00× | 5.98 | 1.00× |
-| large | TypeBox | 0.62 | 0.58× | 235.90 | 39.48× |
-| large | Valibot | 4.45 | 4.16× | 53.97 | 9.03× |
+| small | manual | 0.12 | 1.00× | 0.62 | 1.00× |
+| small | TypeBox | 0.08 | 0.65× | 27.58 | 44.54× |
+| small | Valibot | 0.43 | 3.70× | 7.85 | 12.67× |
+| medium | manual | 0.33 | 1.00× | 2.07 | 1.00× |
+| medium | TypeBox | 0.19 | 0.59× | 64.99 | 31.33× |
+| medium | Valibot | 1.12 | 3.42× | 19.15 | 9.23× |
+| large | manual | 0.73 | 1.00× | 4.54 | 1.00× |
+| large | TypeBox | 0.47 | 0.64× | 121.42 | 26.76× |
+| large | Valibot | 2.72 | 3.70× | 36.07 | 7.95× |
 
-TypeBox's compiled valid-input path is faster than the manual control across the three full-artifact scales, without enough evidence for a linear scaling law. That advantage reverses sharply when detailed diagnostics are produced: generating TypeBox errors costs about 39–45 times the manual diagnostic path. Valibot is slower than manual on both paths here, but its invalid-diagnostic cost is much lower than TypeBox's.
+TypeBox's compiled valid-input path is faster than the manual control across the three full-artifact scales, without enough evidence for a linear scaling law. That advantage reverses sharply when detailed diagnostics are produced: generating TypeBox errors costs about 27–45 times the manual diagnostic path. Valibot is slower than manual on both paths here, but its invalid-diagnostic cost is much lower than TypeBox's.
 
 Output behavior is part of this result. Manual and TypeBox preserve the input object reference in every valid-form correctness check; Valibot materializes a fresh output object graph. Some of Valibot's valid-input cost is therefore output materialization rather than rule evaluation alone. That cost is real for an adopter, but the table must not be read as a pure comparison of validation algorithms under identical object-freshness semantics.
 
@@ -107,20 +107,20 @@ These are in-process microbenchmark costs per complete scale iteration. Block di
 | scale | variant | paired module-load delta vs bare control |
 |---|---|---:|
 | small | manual | +1.2 ms |
-| small | TypeBox | +19.0 ms |
-| small | Valibot | +4.4 ms |
-| medium | manual | +1.6 ms |
-| medium | TypeBox | +23.3 ms |
-| medium | Valibot | +5.1 ms |
-| large | manual | +1.9 ms |
-| large | TypeBox | +24.1 ms |
-| large | Valibot | +5.2 ms |
+| small | TypeBox | +16.3 ms |
+| small | Valibot | +4.0 ms |
+| medium | manual | +1.3 ms |
+| medium | TypeBox | +18.3 ms |
+| medium | Valibot | +4.4 ms |
+| large | manual | +1.6 ms |
+| large | TypeBox | +18.8 ms |
+| large | Valibot | +4.8 ms |
 
 The TypeBox cost does not grow proportionally with the number of forms in this scale range, while Valibot has a smaller but consistent cost and manual module initialization remains close to the bare control. Paired samples still include occasional large positive and negative machine-noise outliers, so the exact millisecond medians are less robust than the directional TypeBox/Valibot/manual separation. This probe does not separate package import cost from schema compilation/construction cost; that decomposition is a follow-up measurement.
 
 ### Typecheck feedback
 
-Interleaved typecheck medians overlap heavily: manual medians range from 48.7 ms to 51.9 ms, TypeBox from 51.1 ms to 54.0 ms and Valibot from 54.8 ms to 57.3 ms. Individual samples include machine-noise outliers above 100 ms. This probe does not demonstrate a robust marginal typecheck-cost ranking. The dependency-closure effect may exist, but this measurement scale and environment do not separate it cleanly enough to support an adoption decision.
+Interleaved typecheck medians overlap heavily: manual medians range from 43.9 ms to 46.0 ms, TypeBox from 45.2 ms to 47.0 ms and Valibot from 48.4 ms to 49.6 ms. Individual samples include machine-noise outliers above 100 ms. This probe does not demonstrate a robust marginal typecheck-cost ranking. The dependency-closure effect may exist, but this measurement scale and environment do not separate it cleanly enough to support an adoption decision.
 
 ## Interpretation inside the perimeter
 
@@ -142,9 +142,9 @@ For ordinary HTML/form applications, invalid-input diagnostics are often part of
 
 ### Cold-start and serverless-like lifecycle cost can outweigh declaration savings
 
-TypeBox adds about 19–24 ms to cold module initialization in this environment. Valibot adds about 4–5 ms. If a process handles very few validations per start, the schema library can cost more time at startup than it saves during validation. In a persistent Bun server, that initialization cost is amortized and the runtime trade-off matters more.
+TypeBox adds about 16–19 ms to cold module initialization in this environment. Valibot adds about 4–5 ms. If a process handles very few validations per start, the schema library can cost more time at startup than it saves during validation. In a persistent Bun server, that initialization cost is amortized and the runtime trade-off matters more.
 
-Illustrative arithmetic from the committed artifact makes the shape of that trade-off visible without turning it into a capacity model: TypeBox's cold-start penalty over manual corresponds to roughly 50,000–600,000 valid scale iterations depending on scale, and one invalid contract case producing exact diagnostics offsets roughly 75–117 valid form validations worth of TypeBox's valid-input savings. The invalid-case mix is contract coverage, not user traffic, so this is not a break-even prediction. It does show why a small valid-input advantage is fragile in applications where diagnostic feedback is common.
+Illustrative arithmetic from the committed artifact makes the shape of that trade-off visible without turning it into a capacity model: TypeBox's cold-start penalty over manual corresponds to roughly 70,000–400,000 valid scale iterations depending on scale, and one invalid contract case producing exact diagnostics offsets roughly 61–73 valid form validations worth of TypeBox's valid-input savings. The invalid-case mix is contract coverage, not user traffic, so this is not a break-even prediction. It does show why a small valid-input advantage is fragile in applications where diagnostic feedback is common.
 
 ### The adoption boundary is multi-dimensional
 

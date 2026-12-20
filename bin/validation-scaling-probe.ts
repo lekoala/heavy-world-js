@@ -47,7 +47,7 @@ function surfaceFiles(variant: VariantName, scale: ValidationScaleName): string[
 
 function countLines(path: string): { physicalLines: number; nonblankNonCommentLines: number } {
   const text = readFileSync(path, 'utf8');
-  const lines = text.split('\n');
+  const lines = text.length === 0 ? [] : text.split('\n').slice(0, text.endsWith('\n') ? -1 : undefined);
   return {
     physicalLines: lines.length,
     nonblankNonCommentLines: lines.filter((line) => line.trim() !== '' && !line.trim().startsWith('//')).length,
