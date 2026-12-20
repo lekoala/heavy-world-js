@@ -10,11 +10,6 @@ const ci = process.argv.includes('--ci');
 const coldIterations = ci ? 7 : 31;
 const warmIterations = ci ? 25 : 100;
 const mutationIterations = ci ? 15 : 60;
-const artifactPath = process.argv.includes('--artifact')
-  ? process.argv[process.argv.indexOf('--artifact') + 1]
-  : join(root, 'benchmarks/results/decision-workload-native.json');
-
-
 const sharedConcepts = [
   { concept: 'HTTP server lifecycle', implementation: 'Bun.serve fetch handler' },
   { concept: 'session authentication', implementation: 'shared in-memory session ids plus HttpOnly cookie' },
@@ -215,6 +210,14 @@ const variant = variantDefinitions[variantName];
 if (!variant) {
   throw new Error(`unknown decision workload variant: ${variantName}`);
 }
+
+const artifactArgument = process.argv.includes('--artifact')
+  ? process.argv[process.argv.indexOf('--artifact') + 1]
+  : join(root, `benchmarks/results/${ci ? 'ci-' : ''}decision-workload-${variantName}.json`);
+if (!artifactArgument) {
+  throw new Error('artifact path is required');
+}
+const artifactPath = artifactArgument;
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);

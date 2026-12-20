@@ -66,6 +66,14 @@ const decisionWorkload = Object.fromEntries(['native', 'hono', 'elysia', 'itty-r
   variant,
   readJson(`benchmarks/results/decision-workload-${variant}.json`),
 ]));
+for (const [variant, artifact] of Object.entries(decisionWorkload)) {
+  if (artifact.profile !== 'full' || artifact.variant?.key !== variant) {
+    throw new Error(`decision workload artifact for ${variant} must be a full-profile artifact for that variant`);
+  }
+}
+if (decisionWorkloadD2Boundary.profile !== 'full') {
+  throw new Error('decision workload boundary diagnostics must use the full-profile artifact');
+}
 
 const aotCold = aot.httpCold.summary;
 const transferCold = transfer.httpCold.summary;

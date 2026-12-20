@@ -16,7 +16,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ci = process.argv.includes('--ci');
 const artifactArgument = process.argv.includes('--artifact')
   ? process.argv[process.argv.indexOf('--artifact') + 1]
-  : join(root, 'benchmarks/results/decision-workload-d2-boundary-diagnostics.json');
+  : join(root, `benchmarks/results/${ci ? 'ci-' : ''}decision-workload-d2-boundary-diagnostics.json`);
 if (!artifactArgument) {
   throw new Error('artifact path is required');
 }
