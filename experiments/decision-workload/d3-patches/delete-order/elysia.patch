@@ -1,5 +1,5 @@
 diff --git a/src/decision-workload/elysia/app.ts b/src/decision-workload/elysia/app.ts
-index f7baf94..6a8d86f 100644
+index f7baf94..b666ff7 100644
 --- a/src/decision-workload/elysia/app.ts
 +++ b/src/decision-workload/elysia/app.ts
 @@ -31,6 +31,7 @@ function isProtectedMutation(pathname: string, method: string): boolean {
@@ -10,11 +10,14 @@ index f7baf94..6a8d86f 100644
    );
  }
  
-@@ -218,6 +219,11 @@ export function createDecisionApp(dbPath: string): DecisionApp {
+@@ -218,6 +219,14 @@ export function createDecisionApp(dbPath: string): DecisionApp {
      return redirect(`/orders/${order.id}`);
    });
  
 +  app.post('/orders/:id/delete', ({ params, session }) => {
++    if (!/^\d+$/.test(params.id)) {
++      return html(layout('Not found', session, '<h1>Not found</h1>'), 404);
++    }
 +    store.deleteOrder({ userId: session.userId, role: session.role }, Number(params.id));
 +    return redirect('/orders');
 +  });

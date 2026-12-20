@@ -132,6 +132,11 @@ async function deleteOrderScenario(agent, admin) {
   assert.equal(draftHtml.includes('Delete draft'), true);
   const missingCsrf = await agent.postForm(`/orders/${draftId}/delete`, {});
   assert.equal(missingCsrf.status, 403);
+  const nonCanonicalPath = await agent.postForm(`/orders/${draftId}e0/delete`, {});
+  assert.notEqual(nonCanonicalPath.status, 303);
+  const stillPresent = await agent.get(`/orders/${draftId}`);
+  assert.equal(stillPresent.status, 200);
+
   const deleted = await agent.postForm(`/orders/${draftId}/delete`, { csrf: agent.csrf });
   assert.equal(deleted.status, 303);
   assert.equal(deleted.headers.get('location'), '/orders');
