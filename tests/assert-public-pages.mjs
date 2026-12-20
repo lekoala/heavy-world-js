@@ -42,8 +42,13 @@ check(!index.includes('Compiler provisioning — intermediate state vs executabl
 check(!index.includes('2.68 GiB → 31.9 MiB'), 'index must not make compiler provisioning the hero evidence');
 
 const compiler = read('docs/research/compiler-provisioning-tax.html');
-for (const expected of ['148.8 s', '2.68 GiB', '31.9 MiB', '86×', 'local admission feasibility only', 'supply-chain-safe distribution design']) {
+for (const expected of ['A case study of Typia, ttsc and TypeScript-Go', 'Why Typia?', 'https://typia.io/', 'https://ttsc.dev/', 'https://github.com/microsoft/typescript-go', 'Go compilation cache', 'ttsc-typia executable', '148.8 s', '2.68 GiB', '31.9 MiB', '86×', 'local admission feasibility only', 'supply-chain-safe distribution design']) {
   check(compiler.includes(expected), `compiler page must include ${expected}`);
+}
+
+const methodology = read('docs/methodology.md');
+for (const expected of ['Generalize the questions, particularize the evidence', 'Independence does not require anonymity']) {
+  check(methodology.includes(expected), `methodology must include ${expected}`);
 }
 
 const rendering = read('docs/research/rendering-economics.html');

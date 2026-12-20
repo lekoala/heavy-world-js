@@ -83,6 +83,8 @@ p { margin: 0 0 15px; }
 .research-hero .topbar { padding-bottom: 18px; margin-bottom: 28px; }
 .research-hero h1 { margin: 0 0 10px; font-size: clamp(2rem, 5vw, 3.3rem); letter-spacing: -.05em; line-height: 1.05; }
 .research-hero p { color: #bdc9d5; font-size: 1.12rem; max-width: 760px; }
+.research-hero .subjectline { color: var(--gold); font-weight: 700; margin-top: -4px; }
+.compare span { display: block; margin-top: 8px; font-size: .9rem; }
 .evidence-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
 .evidence { background: var(--soft); border-radius: 9px; padding: 16px; }
 .evidence strong { display: block; font-size: 1.55rem; letter-spacing: -.03em; color: #25465f; font-variant-numeric: tabular-nums; }
