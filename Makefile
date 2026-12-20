@@ -1,4 +1,4 @@
-.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning ci clean
+.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering ci clean
 
 check:
 	bun check --no-script src
@@ -17,6 +17,8 @@ check:
 	node --check bin/validation-lifecycle-probe.mjs
 	node --check bin/compiler-provisioning-tax.mjs
 	node --check tests/assert-compiler-provisioning-tax.mjs
+	node --check bin/rendering-economics-probe.mjs
+	node --check tests/assert-rendering-economics.mjs
 
 build: build-aot build-transfer build-validation
 
@@ -66,11 +68,19 @@ bench-compiler-provisioning:
 	COMPILER_PROVISIONING_PROFILE=full node bin/compiler-provisioning-tax.mjs --output benchmarks/results/compiler-provisioning-tax.json
 	node tests/assert-compiler-provisioning-tax.mjs benchmarks/results/compiler-provisioning-tax.json
 
+bench-rendering-ci:
+	RENDERING_PROBE_PROFILE=ci node bin/rendering-economics-probe.mjs --output benchmarks/results/ci-rendering-economics.json
+	node tests/assert-rendering-economics.mjs benchmarks/results/ci-rendering-economics.json
+
+bench-rendering:
+	RENDERING_PROBE_PROFILE=full node bin/rendering-economics-probe.mjs --output benchmarks/results/rendering-economics.json
+	node tests/assert-rendering-economics.mjs benchmarks/results/rendering-economics.json
+
 bench-type-validation-t1:
 	bun src/type-validation/t1-probe.ts --output benchmarks/results/type-validation-t1.json
 	node tests/assert-type-validation-t1.mjs benchmarks/results/type-validation-t1.json
 
-ci: check bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci
+ci: check bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci
 
 clean:
 	rm -rf dist artifacts dist-transfer artifacts-transfer dist-validation artifacts-validation generated-validation

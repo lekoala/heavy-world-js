@@ -1,0 +1,2434 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-19T23:40:00.009Z",
+  "profile": "full",
+  "environment": {
+    "platform": "linux x64 6.8.0-1060-aws",
+    "logicalCpus": 8,
+    "nodeCommandVersion": "v24.11.1",
+    "bunVersion": null
+  },
+  "methodology": [
+    "all escaped strategies must produce byte-identical canonical HTML for the same workload",
+    "the trusted control deliberately omits escaping to measure the scanning/replacement cost without claiming the same output contract",
+    "plain input isolates scanning cost because no replacement is required; escape-heavy input adds replacement-heavy dynamic text",
+    "streaming means lazy chunk generation consumed by an in-memory sink; it does not measure socket backpressure, network transport or UTF-8 output encoding",
+    "the workload is ASCII-only, so JavaScript string length is also the UTF-8 byte count for the measured output",
+    "first-byte latency is an in-memory producer-side proxy that reads the first code unit; it is not HTTP time-to-first-byte and may include runtime string representation work",
+    "medians hide allocation/GC tails; this feasibility probe compares composition/materialization shapes rather than declaring a universal rendering winner"
+  ],
+  "runtimes": {
+    "node": {
+      "runtime": {
+        "label": "node",
+        "executable": "/home/ubuntu/.local/node/bin/node",
+        "version": "v24.11.1",
+        "revision": null,
+        "processVersion": "v24.11.1",
+        "platform": "linux x64"
+      },
+      "benchmarkShape": {
+        "samples": 9,
+        "warmupSamples": 2,
+        "documentsPerSample": 60,
+        "firstByteSamples": 5,
+        "firstByteRepetitions": 200,
+        "itemCountPerDocument": 80
+      },
+      "workloads": {
+        "plain": {
+          "itemCount": 80,
+          "escapingInput": false
+        },
+        "escape-heavy": {
+          "itemCount": 80,
+          "escapingInput": true
+        }
+      },
+      "strategies": {
+        "plain/concat-flat-escaped": {
+          "materialization": "incremental string concatenation",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 1.7774420000000006,
+              "msPerDocument": 0.029624033333333345,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.541566000000003,
+              "msPerDocument": 0.025692766666666717,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.5085739999999959,
+              "msPerDocument": 0.02514289999999993,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.6429309999999901,
+              "msPerDocument": 0.027382183333333168,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.5698089999999922,
+              "msPerDocument": 0.026163483333333203,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.5341449999999952,
+              "msPerDocument": 0.025569083333333253,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.6622040000000027,
+              "msPerDocument": 0.027703400000000045,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.6605240000000094,
+              "msPerDocument": 0.02767540000000016,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.7210800000000006,
+              "msPerDocument": 0.028684666666666678,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.027382183333333168,
+          "medianDocumentsPerSecond": 36520.097313886195,
+          "firstByte": {
+            "samples": [
+              30.476790000000022,
+              29.26289500000003,
+              28.593775000000008,
+              29.317390000000003,
+              29.676809999999985
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 29.317390000000003,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 464708
+        },
+        "plain/array-flat-escaped": {
+          "materialization": "flat chunk array joined once",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 2.1514410000000055,
+              "msPerDocument": 0.03585735000000009,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.9804040000000214,
+              "msPerDocument": 0.03300673333333369,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.076318999999984,
+              "msPerDocument": 0.0346053166666664,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.0021770000000174,
+              "msPerDocument": 0.033369616666666956,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.1200839999999914,
+              "msPerDocument": 0.03533473333333319,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.067769999999996,
+              "msPerDocument": 0.03446283333333326,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.0494810000000143,
+              "msPerDocument": 0.03415801666666691,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.1426950000000033,
+              "msPerDocument": 0.03571158333333339,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.075544000000008,
+              "msPerDocument": 0.03459240000000013,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.03459240000000013,
+          "medianDocumentsPerSecond": 28908.083856569545,
+          "firstByte": {
+            "samples": [
+              34.27329499999999,
+              36.00386,
+              32.52341000000001,
+              33.988245000000035,
+              35.15917999999999
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 34.27329499999999,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 464708
+        },
+        "plain/array-item-partials-escaped": {
+          "materialization": "one intermediate string per item plus final join",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 2.923718000000008,
+              "msPerDocument": 0.048728633333333465,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.692957000000007,
+              "msPerDocument": 0.044882616666666784,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.756061999999986,
+              "msPerDocument": 0.04593436666666643,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.737483999999995,
+              "msPerDocument": 0.04562473333333325,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.4404750000000206,
+              "msPerDocument": 0.04067458333333367,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.554495999999972,
+              "msPerDocument": 0.042574933333332864,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.628851999999995,
+              "msPerDocument": 0.043814199999999914,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.6568700000000263,
+              "msPerDocument": 0.04428116666666711,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.6969589999999926,
+              "msPerDocument": 0.044949316666666544,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.044882616666666784,
+          "medianDocumentsPerSecond": 22280.340904069333,
+          "firstByte": {
+            "samples": [
+              40.67786499999983,
+              49.43121999999988,
+              38.01861500000001,
+              37.52773500000018,
+              35.64949000000013
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 38.01861500000001,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 464708
+        },
+        "plain/tagged-nested-escaped": {
+          "materialization": "nested tagged-template chunk tree flattened and joined once",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml; nested tagged output remains safe chunks",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": 728,
+          "samples": [
+            {
+              "elapsedMs": 3.2163300000000277,
+              "msPerDocument": 0.05360550000000046,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.9585989999999924,
+              "msPerDocument": 0.04930998333333321,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.9273559999999748,
+              "msPerDocument": 0.04878926666666625,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.712857999999983,
+              "msPerDocument": 0.045214299999999714,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.7096050000000105,
+              "msPerDocument": 0.04516008333333351,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 5.530011999999999,
+              "msPerDocument": 0.09216686666666665,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 6.48308899999995,
+              "msPerDocument": 0.1080514833333325,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 3.9337360000000103,
+              "msPerDocument": 0.06556226666666684,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.779713000000015,
+              "msPerDocument": 0.04632855000000025,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            }
+          ],
+          "medianMsPerDocument": 0.04930998333333321,
+          "medianDocumentsPerSecond": 20279.868951486886,
+          "firstByte": {
+            "samples": [
+              47.78206000000011,
+              41.96341999999987,
+              42.65591999999998,
+              38.60484499999984,
+              64.49482500000016
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 42.65591999999998,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 857828
+        },
+        "plain/generator-stream-escaped": {
+          "materialization": "lazy generator chunks consumed without a document string",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "chunk-stream",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 728,
+          "intermediatePiecesPerDocument": 728,
+          "samples": [
+            {
+              "elapsedMs": 2.5734429999999975,
+              "msPerDocument": 0.04289071666666663,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.390391999999963,
+              "msPerDocument": 0.03983986666666605,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.398274000000015,
+              "msPerDocument": 0.039971233333333585,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 3.1985770000000002,
+              "msPerDocument": 0.05330961666666667,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.8993540000000166,
+              "msPerDocument": 0.04832256666666694,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.853936000000033,
+              "msPerDocument": 0.04756560000000055,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.5488449999999716,
+              "msPerDocument": 0.042480749999999526,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.3390040000000454,
+              "msPerDocument": 0.03898340000000076,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.1252190000000155,
+              "msPerDocument": 0.03542031666666692,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            }
+          ],
+          "medianMsPerDocument": 0.042480749999999526,
+          "medianDocumentsPerSecond": 23540.0740335331,
+          "firstByte": {
+            "samples": [
+              0.18383999999969092,
+              0.1314100000001872,
+              0.13671499999986736,
+              0.13571499999954995,
+              0.12937500000020918
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 0.13571499999954995,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 250405
+        },
+        "plain/array-flat-trusted-control": {
+          "materialization": "flat chunk array joined once",
+          "escapeGuarantee": "trusted control: dynamic text inserted without escaping",
+          "control": true,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 1.1086899999999105,
+              "msPerDocument": 0.018478166666665175,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9926669999999831,
+              "msPerDocument": 0.016544449999999718,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.0071080000000165,
+              "msPerDocument": 0.016785133333333608,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.0084939999999278,
+              "msPerDocument": 0.01680823333333213,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.11749599999996,
+              "msPerDocument": 0.018624933333332667,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.0377939999999626,
+              "msPerDocument": 0.017296566666666045,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9861680000000206,
+              "msPerDocument": 0.016436133333333675,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.0452119999999923,
+              "msPerDocument": 0.017420199999999872,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.018275000000017,
+              "msPerDocument": 0.01697125000000028,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.01697125000000028,
+          "medianDocumentsPerSecond": 58923.17890550097,
+          "firstByte": {
+            "samples": [
+              15.90479500000015,
+              13.548134999999775,
+              13.781304999999975,
+              14.201820000000112,
+              13.81178000000034
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 13.81178000000034,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 464708
+        },
+        "escape-heavy/concat-flat-escaped": {
+          "materialization": "incremental string concatenation",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 10.152522999999974,
+              "msPerDocument": 0.16920871666666623,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.650683999999956,
+              "msPerDocument": 0.1608447333333326,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.835408999999913,
+              "msPerDocument": 0.1639234833333319,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.087849000000006,
+              "msPerDocument": 0.16813081666666677,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.930946999999946,
+              "msPerDocument": 0.16551578333333244,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.190402000000063,
+              "msPerDocument": 0.1698400333333344,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.265573000000018,
+              "msPerDocument": 0.17109288333333364,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.041898999999944,
+              "msPerDocument": 0.1673649833333324,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.907036000000062,
+              "msPerDocument": 0.1651172666666677,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.1673649833333324,
+          "medianDocumentsPerSecond": 5974.965492084747,
+          "firstByte": {
+            "samples": [
+              170.4457450000001,
+              213.50276000000008,
+              182.83082499999978,
+              152.7867900000001,
+              163.17911999999978
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 170.4457450000001,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 789787
+        },
+        "escape-heavy/array-flat-escaped": {
+          "materialization": "flat chunk array joined once",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 9.818441000000007,
+              "msPerDocument": 0.16364068333333345,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.729061999999999,
+              "msPerDocument": 0.1621510333333333,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.670059000000037,
+              "msPerDocument": 0.16116765000000063,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.02819999999997,
+              "msPerDocument": 0.16713666666666616,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.451408000000015,
+              "msPerDocument": 0.15752346666666692,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.939340000000016,
+              "msPerDocument": 0.16565566666666692,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.336072000000058,
+              "msPerDocument": 0.17226786666666763,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.627015000000029,
+              "msPerDocument": 0.17711691666666715,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 11.80592999999999,
+              "msPerDocument": 0.19676549999999982,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.16565566666666692,
+          "medianDocumentsPerSecond": 6036.618125549575,
+          "firstByte": {
+            "samples": [
+              154.9626950000004,
+              156.51368999999931,
+              155.2472549999993,
+              159.1480249999995,
+              161.16583500000047
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 156.51368999999931,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 789787
+        },
+        "escape-heavy/array-item-partials-escaped": {
+          "materialization": "one intermediate string per item plus final join",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 10.153619000000162,
+              "msPerDocument": 0.16922698333333605,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.065037000000075,
+              "msPerDocument": 0.1677506166666679,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.087297000000035,
+              "msPerDocument": 0.16812161666666725,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.967286000000058,
+              "msPerDocument": 0.16612143333333432,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.878251000000091,
+              "msPerDocument": 0.16463751666666818,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.127553000000034,
+              "msPerDocument": 0.16879255000000057,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.925962000000027,
+              "msPerDocument": 0.16543270000000046,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.123388999999861,
+              "msPerDocument": 0.16872314999999768,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.11887999999999,
+              "msPerDocument": 0.16864799999999983,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.16812161666666725,
+          "medianDocumentsPerSecond": 5948.07508889644,
+          "firstByte": {
+            "samples": [
+              169.3423699999994,
+              161.74778999999944,
+              240.56074999999964,
+              167.11682999999994,
+              161.56405000000063
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 167.11682999999994,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 789787
+        },
+        "escape-heavy/tagged-nested-escaped": {
+          "materialization": "nested tagged-template chunk tree flattened and joined once",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml; nested tagged output remains safe chunks",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": 728,
+          "samples": [
+            {
+              "elapsedMs": 10.99243199999978,
+              "msPerDocument": 0.18320719999999635,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 12.414134000000104,
+              "msPerDocument": 0.20690223333333507,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 22.018133000000034,
+              "msPerDocument": 0.3669688833333339,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 19.832763999999997,
+              "msPerDocument": 0.33054606666666664,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 19.753331000000117,
+              "msPerDocument": 0.32922218333333525,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 22.08760600000005,
+              "msPerDocument": 0.3681267666666675,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 24.364178999999922,
+              "msPerDocument": 0.40606964999999867,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 20.411520999999993,
+              "msPerDocument": 0.34019201666666654,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 12.093956000000162,
+              "msPerDocument": 0.20156593333333603,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            }
+          ],
+          "medianMsPerDocument": 0.33054606666666664,
+          "medianDocumentsPerSecond": 3025.2969278513074,
+          "firstByte": {
+            "samples": [
+              163.8157000000001,
+              172.49338499999908,
+              171.05338999999955,
+              218.2714250000004,
+              175.8084599999995
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 172.49338499999908,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 182904
+        },
+        "escape-heavy/generator-stream-escaped": {
+          "materialization": "lazy generator chunks consumed without a document string",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "chunk-stream",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 728,
+          "intermediatePiecesPerDocument": 728,
+          "samples": [
+            {
+              "elapsedMs": 11.596127000000024,
+              "msPerDocument": 0.19326878333333372,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.006855000000087,
+              "msPerDocument": 0.1667809166666681,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.935559000000012,
+              "msPerDocument": 0.1655926500000002,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.04195999999979,
+              "msPerDocument": 0.1673659999999965,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.917973000000075,
+              "msPerDocument": 0.16529955000000124,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.067873999999847,
+              "msPerDocument": 0.16779789999999745,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.88143799999989,
+              "msPerDocument": 0.16469063333333148,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.089813999999933,
+              "msPerDocument": 0.16816356666666554,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.772028999999748,
+              "msPerDocument": 0.1628671499999958,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            }
+          ],
+          "medianMsPerDocument": 0.1667809166666681,
+          "medianDocumentsPerSecond": 5995.889817530031,
+          "firstByte": {
+            "samples": [
+              0.09375999999974738,
+              0.09352000000035332,
+              0.09252500000002328,
+              0.10199999999940701,
+              0.10567000000037297
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 0.09375999999974738,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 575484
+        },
+        "escape-heavy/array-flat-trusted-control": {
+          "materialization": "flat chunk array joined once",
+          "escapeGuarantee": "trusted control: dynamic text inserted without escaping",
+          "control": true,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "e9185eece3470226a4b8ea7c0edb0d7ac8ec9d7b6a22cce9c9ad6ed343eef68d",
+            "bytes": 14244,
+            "asciiOnly": true,
+            "containsRawScript": true,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": true,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 0.8679200000001401,
+              "msPerDocument": 0.014465333333335668,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.8718669999998383,
+              "msPerDocument": 0.014531116666663972,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.8486490000000231,
+              "msPerDocument": 0.014144150000000385,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.946034999999938,
+              "msPerDocument": 0.015767249999998966,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9186869999998635,
+              "msPerDocument": 0.015311449999997725,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9231819999999971,
+              "msPerDocument": 0.015386366666666618,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.90003999999999,
+              "msPerDocument": 0.015000666666666499,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9178340000003118,
+              "msPerDocument": 0.015297233333338529,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9225389999996878,
+              "msPerDocument": 0.015375649999994797,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.015297233333338529,
+          "medianDocumentsPerSecond": 65371.29807784373,
+          "firstByte": {
+            "samples": [
+              13.782199999998284,
+              14.177965000001223,
+              14.344100000000708,
+              14.605350000001636,
+              13.479959999999664
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 14.177965000001223,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 692279
+        }
+      }
+    },
+    "bun": {
+      "runtime": {
+        "label": "bun",
+        "executable": "/home/ubuntu/.bun/bin/bun",
+        "version": "1.5.0",
+        "revision": "9749a871ac9f4fec0bc51eea60116890314e5e37",
+        "processVersion": "v26.12.1",
+        "platform": "linux x64"
+      },
+      "benchmarkShape": {
+        "samples": 9,
+        "warmupSamples": 2,
+        "documentsPerSample": 60,
+        "firstByteSamples": 5,
+        "firstByteRepetitions": 200,
+        "itemCountPerDocument": 80
+      },
+      "workloads": {
+        "plain": {
+          "itemCount": 80,
+          "escapingInput": false
+        },
+        "escape-heavy": {
+          "itemCount": 80,
+          "escapingInput": true
+        }
+      },
+      "strategies": {
+        "plain/concat-flat-escaped": {
+          "materialization": "incremental string concatenation",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 0.9750610000000002,
+              "msPerDocument": 0.01625101666666667,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.1468629999999997,
+              "msPerDocument": 0.01911438333333333,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.1479590000000002,
+              "msPerDocument": 0.019132650000000005,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.0626819999999988,
+              "msPerDocument": 0.017711366666666648,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.0266950000000001,
+              "msPerDocument": 0.017111583333333336,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.080677999999999,
+              "msPerDocument": 0.018011299999999984,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.1299239999999955,
+              "msPerDocument": 0.01883206666666659,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9737629999999982,
+              "msPerDocument": 0.016229383333333302,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.0690990000000014,
+              "msPerDocument": 0.017818316666666688,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.017818316666666688,
+          "medianDocumentsPerSecond": 56122.02424658514,
+          "firstByte": {
+            "samples": [
+              25.855185000000027,
+              28.114719999999984,
+              25.242034999999987,
+              32.10169499999999,
+              66.253545
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 28.114719999999984,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 464708
+        },
+        "plain/array-flat-escaped": {
+          "materialization": "flat chunk array joined once",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 1.645662999999999,
+              "msPerDocument": 0.02742771666666665,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.3933159999999987,
+              "msPerDocument": 0.023221933333333312,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.4315079999999938,
+              "msPerDocument": 0.023858466666666564,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.4205579999999998,
+              "msPerDocument": 0.023675966666666663,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.454281999999992,
+              "msPerDocument": 0.0242380333333332,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.482178999999988,
+              "msPerDocument": 0.024702983333333133,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 2.0954499999999996,
+              "msPerDocument": 0.03492416666666666,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.5289120000000054,
+              "msPerDocument": 0.025481866666666755,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.4326970000000046,
+              "msPerDocument": 0.02387828333333341,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.0242380333333332,
+          "medianDocumentsPerSecond": 41257.47275975384,
+          "firstByte": {
+            "samples": [
+              27.091895000000076,
+              38.03992000000008,
+              23.742280000000022,
+              27.764815000000027,
+              25.469104999999953
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 27.091895000000076,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 464708
+        },
+        "plain/array-item-partials-escaped": {
+          "materialization": "one intermediate string per item plus final join",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 1.6945860000000152,
+              "msPerDocument": 0.028243100000000253,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.6972969999999918,
+              "msPerDocument": 0.0282882833333332,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.5719359999999938,
+              "msPerDocument": 0.02619893333333323,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.619626000000011,
+              "msPerDocument": 0.02699376666666685,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.4999529999999766,
+              "msPerDocument": 0.024999216666666275,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.5092089999999985,
+              "msPerDocument": 0.025153483333333306,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.5501179999999977,
+              "msPerDocument": 0.02583529999999996,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.482559000000009,
+              "msPerDocument": 0.024709316666666818,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.462409000000008,
+              "msPerDocument": 0.024373483333333466,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.02583529999999996,
+          "medianDocumentsPerSecond": 38706.73071340381,
+          "firstByte": {
+            "samples": [
+              40.28604999999999,
+              30.94971000000001,
+              28.453150000000136,
+              26.35974500000003,
+              30.925294999999977
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 30.925294999999977,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 464708
+        },
+        "plain/tagged-nested-escaped": {
+          "materialization": "nested tagged-template chunk tree flattened and joined once",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml; nested tagged output remains safe chunks",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": 728,
+          "samples": [
+            {
+              "elapsedMs": 1.904861000000011,
+              "msPerDocument": 0.03174768333333352,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.9053279999999972,
+              "msPerDocument": 0.03175546666666662,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.8532529999999952,
+              "msPerDocument": 0.03088754999999992,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.8689880000000016,
+              "msPerDocument": 0.031149800000000026,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.9987019999999802,
+              "msPerDocument": 0.033311699999999674,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.877539000000013,
+              "msPerDocument": 0.03129231666666688,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.9319249999999784,
+              "msPerDocument": 0.03219874999999964,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.9324340000000007,
+              "msPerDocument": 0.03220723333333334,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.05559599999998,
+              "msPerDocument": 0.034259933333333,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            }
+          ],
+          "medianMsPerDocument": 0.03175546666666662,
+          "medianDocumentsPerSecond": 31490.640981500343,
+          "firstByte": {
+            "samples": [
+              34.23044500000003,
+              40.030465000000106,
+              38.18139500000001,
+              39.368530000000135,
+              36.616064999999764
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 38.18139500000001,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 857828
+        },
+        "plain/generator-stream-escaped": {
+          "materialization": "lazy generator chunks consumed without a document string",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "chunk-stream",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 728,
+          "intermediatePiecesPerDocument": 728,
+          "samples": [
+            {
+              "elapsedMs": 1.3584690000000137,
+              "msPerDocument": 0.022641150000000228,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.3384590000000003,
+              "msPerDocument": 0.022307650000000005,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.4595499999999788,
+              "msPerDocument": 0.02432583333333298,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.3373109999999997,
+              "msPerDocument": 0.02228851666666666,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.4495840000000157,
+              "msPerDocument": 0.024159733333333596,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.3962209999999686,
+              "msPerDocument": 0.023270349999999478,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 2.6438490000000456,
+              "msPerDocument": 0.04406415000000076,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.531630000000007,
+              "msPerDocument": 0.02552716666666678,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 1.3975639999999885,
+              "msPerDocument": 0.023292733333333142,
+              "bytes": 496020,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            }
+          ],
+          "medianMsPerDocument": 0.023292733333333142,
+          "medianDocumentsPerSecond": 42931.844266166336,
+          "firstByte": {
+            "samples": [
+              0.3294349999998758,
+              0.15456000000000358,
+              0.15658999999999423,
+              0.14931499999988773,
+              0.153515000000084
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 0.15456000000000358,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 250405
+        },
+        "plain/array-flat-trusted-control": {
+          "materialization": "flat chunk array joined once",
+          "escapeGuarantee": "trusted control: dynamic text inserted without escaping",
+          "control": true,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "2ee6e08b1f5f9a40e5458b52a0dc8422adb8ffd6012343257f84e70e21ec76ef",
+            "bytes": 8267,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 0.8123180000000048,
+              "msPerDocument": 0.013538633333333413,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.7569550000000049,
+              "msPerDocument": 0.01261591666666675,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.7811229999999796,
+              "msPerDocument": 0.013018716666666326,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.7841410000000337,
+              "msPerDocument": 0.01306901666666723,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.6920959999999923,
+              "msPerDocument": 0.011534933333333204,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.6893770000000359,
+              "msPerDocument": 0.011489616666667264,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.6673959999999965,
+              "msPerDocument": 0.011123266666666609,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.6866500000000428,
+              "msPerDocument": 0.011444166666667381,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.750472000000002,
+              "msPerDocument": 0.0125078666666667,
+              "bytes": 496020,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.0125078666666667,
+          "medianDocumentsPerSecond": 79949.68499824089,
+          "firstByte": {
+            "samples": [
+              11.429104999999993,
+              12.484075000000132,
+              12.614810000000034,
+              12.807410000000061,
+              12.28514500000017
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 12.484075000000132,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 464708
+        },
+        "escape-heavy/concat-flat-escaped": {
+          "materialization": "incremental string concatenation",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 8.801596000000018,
+              "msPerDocument": 0.14669326666666696,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 8.746780000000058,
+              "msPerDocument": 0.14577966666666764,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.008072000000084,
+              "msPerDocument": 0.15013453333333474,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.709971999999993,
+              "msPerDocument": 0.16183286666666655,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 8.661697000000004,
+              "msPerDocument": 0.14436161666666672,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.04662099999996,
+              "msPerDocument": 0.15077701666666599,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.964661999999976,
+              "msPerDocument": 0.1660776999999996,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.363309999999956,
+              "msPerDocument": 0.15605516666666594,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.25438900000006,
+              "msPerDocument": 0.15423981666666767,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.15077701666666599,
+          "medianDocumentsPerSecond": 6632.3105610371285,
+          "firstByte": {
+            "samples": [
+              150.06132000000036,
+              157.6382600000005,
+              152.79258500000026,
+              141.97536499999956,
+              144.75801500000046
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 150.06132000000036,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 789787
+        },
+        "escape-heavy/array-flat-escaped": {
+          "materialization": "flat chunk array joined once",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 9.454371000000037,
+              "msPerDocument": 0.15757285000000062,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 11.385778999999957,
+              "msPerDocument": 0.1897629833333326,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 11.955755000000067,
+              "msPerDocument": 0.19926258333333446,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.90898900000002,
+              "msPerDocument": 0.165149816666667,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.283163999999942,
+              "msPerDocument": 0.1713860666666657,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.815604000000008,
+              "msPerDocument": 0.16359340000000014,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.886091999999962,
+              "msPerDocument": 0.16476819999999937,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.89044899999999,
+              "msPerDocument": 0.1648408166666665,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.434517999999912,
+              "msPerDocument": 0.17390863333333187,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.165149816666667,
+          "medianDocumentsPerSecond": 6055.108144736045,
+          "firstByte": {
+            "samples": [
+              147.1923849999996,
+              331.0160350000001,
+              296.767155,
+              190.0981450000006,
+              317.32586999999967
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 296.767155,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 789787
+        },
+        "escape-heavy/array-item-partials-escaped": {
+          "materialization": "one intermediate string per item plus final join",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 10.532920000000104,
+              "msPerDocument": 0.1755486666666684,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.461999999999989,
+              "msPerDocument": 0.1576999999999998,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.554847999999993,
+              "msPerDocument": 0.17591413333333322,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 12.608684999999923,
+              "msPerDocument": 0.21014474999999871,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 10.379064999999855,
+              "msPerDocument": 0.17298441666666425,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 19.78389100000004,
+              "msPerDocument": 0.32973151666666733,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.981251000000157,
+              "msPerDocument": 0.16635418333333593,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 11.103701999999885,
+              "msPerDocument": 0.18506169999999808,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 9.306144000000131,
+              "msPerDocument": 0.1551024000000022,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.1755486666666684,
+          "medianDocumentsPerSecond": 5696.426062288464,
+          "firstByte": {
+            "samples": [
+              148.94321500000046,
+              173.13932500000078,
+              210.4676100000006,
+              146.52272500000095,
+              212.8824050000003
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 173.13932500000078,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 789787
+        },
+        "escape-heavy/tagged-nested-escaped": {
+          "materialization": "nested tagged-template chunk tree flattened and joined once",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml; nested tagged output remains safe chunks",
+          "control": false,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": 728,
+          "samples": [
+            {
+              "elapsedMs": 10.339467999999897,
+              "msPerDocument": 0.17232446666666495,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.830480999999963,
+              "msPerDocument": 0.16384134999999939,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.739125999999942,
+              "msPerDocument": 0.1623187666666657,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.251659000000018,
+              "msPerDocument": 0.17086098333333363,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.730535000000145,
+              "msPerDocument": 0.17884225000000242,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.436140000000023,
+              "msPerDocument": 0.17393566666666704,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 11.569555000000037,
+              "msPerDocument": 0.1928259166666673,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.809226999999964,
+              "msPerDocument": 0.18015378333333273,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.793708999999808,
+              "msPerDocument": 0.1798951499999968,
+              "bytes": 1309920,
+              "chunks": 60,
+              "intermediatePieces": 43680
+            }
+          ],
+          "medianMsPerDocument": 0.17393566666666704,
+          "medianDocumentsPerSecond": 5749.252118120288,
+          "firstByte": {
+            "samples": [
+              164.99838499999896,
+              315.66327500000057,
+              262.2117550000007,
+              193.92783500000064,
+              181.56603000000018
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 193.92783500000064,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 182904
+        },
+        "escape-heavy/generator-stream-escaped": {
+          "materialization": "lazy generator chunks consumed without a document string",
+          "escapeGuarantee": "dynamic text interpolated through escapeHtml",
+          "control": false,
+          "kind": "chunk-stream",
+          "correctness": {
+            "sha256": "ba0bf7203da9979db67b578ea01e398edbc81bcd7302498b4392bfac0a0244dd",
+            "bytes": 21832,
+            "asciiOnly": true,
+            "containsRawScript": false,
+            "containsEscapedScript": true,
+            "containsRawLessThanBatch": false,
+            "containsEscapedBatch": true
+          },
+          "consumedChunksPerDocument": 728,
+          "intermediatePiecesPerDocument": 728,
+          "samples": [
+            {
+              "elapsedMs": 9.868302000000085,
+              "msPerDocument": 0.16447170000000141,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 10.05038300000001,
+              "msPerDocument": 0.1675063833333335,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.691786999999977,
+              "msPerDocument": 0.16152978333333295,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.48224499999992,
+              "msPerDocument": 0.15803741666666535,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 16.957419999999956,
+              "msPerDocument": 0.28262366666666594,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.42454100000009,
+              "msPerDocument": 0.15707568333333483,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.461007999999993,
+              "msPerDocument": 0.15768346666666655,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.070797999999968,
+              "msPerDocument": 0.15117996666666614,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            },
+            {
+              "elapsedMs": 9.83731899999998,
+              "msPerDocument": 0.16395531666666632,
+              "bytes": 1309920,
+              "chunks": 43680,
+              "intermediatePieces": 43680
+            }
+          ],
+          "medianMsPerDocument": 0.16152978333333295,
+          "medianDocumentsPerSecond": 6190.808774480923,
+          "firstByte": {
+            "samples": [
+              0.1682549999998173,
+              0.1789450000001125,
+              0.17063000000007378,
+              0.1657799999998133,
+              0.20874499999990803
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 0.17063000000007378,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 575484
+        },
+        "escape-heavy/array-flat-trusted-control": {
+          "materialization": "flat chunk array joined once",
+          "escapeGuarantee": "trusted control: dynamic text inserted without escaping",
+          "control": true,
+          "kind": "materialized-string",
+          "correctness": {
+            "sha256": "e9185eece3470226a4b8ea7c0edb0d7ac8ec9d7b6a22cce9c9ad6ed343eef68d",
+            "bytes": 14244,
+            "asciiOnly": true,
+            "containsRawScript": true,
+            "containsEscapedScript": false,
+            "containsRawLessThanBatch": true,
+            "containsEscapedBatch": false
+          },
+          "consumedChunksPerDocument": 1,
+          "intermediatePiecesPerDocument": null,
+          "samples": [
+            {
+              "elapsedMs": 0.9658469999999397,
+              "msPerDocument": 0.016097449999998997,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 1.156224999999722,
+              "msPerDocument": 0.019270416666662033,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.8493510000002971,
+              "msPerDocument": 0.01415585000000495,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.8558859999998276,
+              "msPerDocument": 0.014264766666663794,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9375159999999596,
+              "msPerDocument": 0.015625266666665992,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9461850000002414,
+              "msPerDocument": 0.015769750000004024,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.8715290000000095,
+              "msPerDocument": 0.014525483333333493,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9536960000000363,
+              "msPerDocument": 0.015894933333333937,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            },
+            {
+              "elapsedMs": 0.9000900000000911,
+              "msPerDocument": 0.015001500000001519,
+              "bytes": 854640,
+              "chunks": 60,
+              "intermediatePieces": 0
+            }
+          ],
+          "medianMsPerDocument": 0.015625266666665992,
+          "medianDocumentsPerSecond": 63998.90775197713,
+          "firstByte": {
+            "samples": [
+              16.139709999999923,
+              14.914450000001125,
+              15.864635000000362,
+              16.51890500000036,
+              15.530954999999267
+            ],
+            "repetitionsPerSample": 200,
+            "microsecondsPerDocument": 15.864635000000362,
+            "meaning": "batched median time until the first byte is available to an in-memory consumer; materialized strategies must finish the document, while the generator only has to yield its first chunk",
+            "blackHole": 61200
+          },
+          "blackHole": 692279
+        }
+      }
+    }
+  }
+}

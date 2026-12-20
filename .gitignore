@@ -10,6 +10,7 @@ benchmarks/results/ci-transfer-probe.json
 benchmarks/results/ci-type-validation-lifecycle.json
 benchmarks/results/ci-type-validation-lifecycle-build.json
 benchmarks/results/ci-compiler-provisioning-tax.json
+benchmarks/results/ci-rendering-economics.json
 benchmarks/results/ci-validation-*-explain.txt
 dist-validation/
 artifacts-validation/
