@@ -28,6 +28,30 @@ const variants = {
     rollbackCommand: 'bun',
     rollbackArgs: ['scripts/assert-order-transaction.ts'],
   },
+  'itty-routing': {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/itty-routing/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts'],
+  },
+  'typebox-validation': {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/typebox-validation/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts'],
+  },
+  'kita-rendering': {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/kita-rendering/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts'],
+  },
+  'drizzle-persistence': {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/drizzle-persistence/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts', '--store=drizzle'],
+  },
 };
 
 const variantArg = process.argv.find((argument) => argument.startsWith('--variant='));
@@ -278,6 +302,31 @@ async function main() {
   });
   assert.equal(multilineName.status, 201);
   assert.equal((await multilineName.json()).order.customerName, 'Ada\nLovelace');
+
+  const unsafeCustomerName = '<script>alert(1)</script>';
+  const unsafeCustomer = await agent.postJson('/orders', {
+    reference: 'ORD-000303',
+    customerName: unsafeCustomerName,
+    customerEmail: 'unsafe@example.com',
+    items: [{ sku: 'SKU-000001', quantity: 1, unitPriceCents: 100 }],
+  });
+  assert.equal(unsafeCustomer.status, 201);
+  const unsafeCustomerBody = await unsafeCustomer.json();
+  const unsafeDetail = await agent.get(`/orders/${unsafeCustomerBody.order.id}`);
+  const unsafeDetailHtml = await unsafeDetail.text();
+  assert.equal(unsafeDetailHtml.includes(unsafeCustomerName), false);
+  assert.match(unsafeDetailHtml, /&(lt|#60);script&(gt|#62);/);
+
+  const attributePayload = '"><script>alert(2)</script>';
+  const attributeSearch = await agent.get(`/orders?q=${encodeURIComponent(attributePayload)}`);
+  const attributeSearchHtml = await attributeSearch.text();
+  assert.equal(attributeSearchHtml.includes('"><script>'), false);
+  assert.equal(attributeSearchHtml.includes('<script>alert(2)</script>'), false);
+
+  const entityPayload = 'a&amp;b';
+  const entitySearch = await agent.get(`/orders?q=${encodeURIComponent(entityPayload)}`);
+  const entitySearchHtml = await entitySearch.text();
+  assert.match(entitySearchHtml, /value="a&amp;amp;b"/);
 
   const invalidJson = await agent.postJson('/orders', {
     reference: 'ORD-000399',

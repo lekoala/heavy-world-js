@@ -1,0 +1,568 @@
+{
+  "schemaVersion": 3,
+  "artifact": "decision-workload-itty-routing",
+  "generatedAt": "2026-12-20T15:47:39.186Z",
+  "profile": "full",
+  "runtime": {
+    "bunVersion": "1.5.0",
+    "nodeVersion": "v24.11.1",
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpus": 8
+  },
+  "variant": {
+    "key": "itty-routing",
+    "description": "Bun.serve with only routing replaced by itty-router; validation, rendering, persistence and business rules remain the native baseline choices"
+  },
+  "structure": {
+    "inventoryMode": "static application-owned source inventory closed over local relative imports; concept and request-trace inventories are declarative variant metadata, not automatic framework tracing",
+    "implementationFiles": 11,
+    "implementationFileList": [
+      "src/decision-workload/itty-routing/app.ts",
+      "src/decision-workload/itty-routing/server.ts",
+      "src/decision-workload/itty-routing/validation.ts",
+      "src/decision-workload/shared/auth.ts",
+      "src/decision-workload/shared/http.ts",
+      "src/decision-workload/shared/order-candidate.ts",
+      "src/decision-workload/shared/order-form.ts",
+      "src/decision-workload/shared/store-error.ts",
+      "src/decision-workload/shared/store.ts",
+      "src/decision-workload/shared/types.ts",
+      "src/decision-workload/shared/views.ts"
+    ],
+    "totalLines": 871,
+    "codeLines": 792,
+    "composition": {
+      "sharedFiles": 8,
+      "sharedTotalLines": 557,
+      "sharedCodeLines": 505,
+      "variantFiles": 3,
+      "variantTotalLines": 314,
+      "variantCodeLines": 287,
+      "measurementNote": "shared lines are common application-owned infrastructure reused by the variant; variant lines are files physically present in the variant directory, including unchanged control copies in D2, so boundary ownership—not raw marginal variant totals—is the measure of isolated dependency cost"
+    },
+    "codeOwnership": {
+      "applicationOwnedFiles": 11,
+      "applicationOwnedTotalLines": 871,
+      "applicationOwnedCodeLines": 792,
+      "dependencyOwnedRuntimeImportCount": 1,
+      "dependencyOwnedCodeLines": null,
+      "measurementNote": "application-owned line counts do not include code moved into dependencies; zero is meaningful only when there are no external runtime imports, while null means not yet measured"
+    },
+    "internalImportCount": 9,
+    "runtimeBuiltins": [
+      "bun:sqlite"
+    ],
+    "externalRuntimeDependencies": [
+      "itty-router"
+    ],
+    "externalTypeDependencies": [],
+    "dependencyFootprint": {
+      "directPackages": [
+        "itty-router"
+      ],
+      "transitivePackageCount": 0,
+      "packageCount": 1,
+      "missingPackages": [],
+      "packages": {
+        "itty-router": {
+          "version": "5.0.24",
+          "files": 80,
+          "logicalBytes": 40998
+        }
+      },
+      "totalFiles": 80,
+      "totalLogicalBytes": 40998,
+      "measurementNote": "production dependency closure inferred from declared package dependencies and installed package footprint; peer and optional capabilities are outside this closure, while declared dependencies are included even when their payload is primarily type artifacts; the footprint includes metadata, documentation and type artifacts, so it is not a dependency-owned application-code line count"
+    },
+    "boundaryOwnership": {
+      "measurementNote": "declarative semantic ownership by dependency boundary; support files are common application infrastructure and entrypoint code not being substituted in D2, while D1 framework variants keep the same baseline rendering/persistence files",
+      "missingFiles": [],
+      "boundaries": {
+        "composition": {
+          "files": [
+            "src/decision-workload/itty-routing/app.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 210,
+          "codeLines": 194
+        },
+        "validation": {
+          "files": [
+            "src/decision-workload/itty-routing/validation.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 83,
+          "codeLines": 76
+        },
+        "rendering": {
+          "files": [
+            "src/decision-workload/shared/views.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 123,
+          "codeLines": 114
+        },
+        "persistence": {
+          "files": [
+            "src/decision-workload/shared/store.ts"
+          ],
+          "fileCount": 1,
+          "totalLines": 245,
+          "codeLines": 225
+        },
+        "support": {
+          "files": [
+            "src/decision-workload/itty-routing/server.ts",
+            "src/decision-workload/shared/auth.ts",
+            "src/decision-workload/shared/http.ts",
+            "src/decision-workload/shared/order-candidate.ts",
+            "src/decision-workload/shared/order-form.ts",
+            "src/decision-workload/shared/store-error.ts",
+            "src/decision-workload/shared/types.ts"
+          ],
+          "fileCount": 7,
+          "totalLines": 210,
+          "codeLines": 183
+        }
+      }
+    },
+    "routeInventory": 10,
+    "concepts": {
+      "inventoryMode": "declarative variant metadata; not automatic framework tracing",
+      "explicit": [
+        {
+          "concept": "HTTP server lifecycle",
+          "implementation": "Bun.serve fetch handler"
+        },
+        {
+          "concept": "session authentication",
+          "implementation": "shared in-memory session ids plus HttpOnly cookie"
+        },
+        {
+          "concept": "credential verification",
+          "implementation": "Bun.password Argon2id hashes"
+        },
+        {
+          "concept": "mutation protection",
+          "implementation": "per-session CSRF token"
+        },
+        {
+          "concept": "authorization",
+          "implementation": "explicit owner/admin checks"
+        },
+        {
+          "concept": "persistence",
+          "implementation": "shared SQL schema and parameterized statements through bun:sqlite"
+        },
+        {
+          "concept": "transaction boundary",
+          "implementation": "shared bun:sqlite transaction callback"
+        },
+        {
+          "concept": "HTML rendering",
+          "implementation": "shared template literals with explicit escaping"
+        },
+        {
+          "concept": "JSON representation",
+          "implementation": "explicit serialized order objects"
+        },
+        {
+          "concept": "route dispatch",
+          "implementation": "itty-router route declarations and parameter extraction plus application-owned canonical path admission glue"
+        },
+        {
+          "concept": "input validation",
+          "implementation": "manual field and item validation copied from the native baseline"
+        }
+      ],
+      "hiddenFramework": [
+        {
+          "concept": "route/path normalization and parameter extraction",
+          "implementation": "itty-router compiles route strings, accepts loose path spellings internally and populates request params/query objects"
+        }
+      ],
+      "hiddenFrameworkNote": "the variant adds explicit canonical path admission because itty-router does not provide strict path matching; the CSRF mutation boundary remains application-owned"
+    },
+    "requestTraceability": {
+      "createOrder": {
+        "files": [
+          "itty-routing/app.ts",
+          "itty-routing/validation.ts",
+          "shared/order-candidate.ts",
+          "shared/order-form.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 6
+      },
+      "listOrdersHtml": {
+        "files": [
+          "itty-routing/app.ts",
+          "shared/store.ts",
+          "shared/views.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 4
+      },
+      "transitionOrder": {
+        "files": [
+          "itty-routing/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 3
+      },
+      "exportOrdersJson": {
+        "files": [
+          "itty-routing/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 3
+      }
+    }
+  },
+  "cold": {
+    "iterations": 31,
+    "processStartToHealthMedianMs": 14.471323000000666,
+    "loginMedianMs": 157.30290200000127,
+    "firstOrdersHtmlAfterLoginMedianMs": 1.939734000000044,
+    "loginToFirstOrdersHtmlMedianMs": 159.18484700000045,
+    "startupSamplesMs": [
+      49.51787200000001,
+      14.690366999999924,
+      14.679208000000017,
+      14.45670599999994,
+      14.273785000000316,
+      14.548211999999694,
+      13.826897999999801,
+      14.630740999999944,
+      14.384987999999794,
+      14.268801000000167,
+      14.471323000000666,
+      13.47503400000005,
+      13.662713000000622,
+      14.518391999999949,
+      13.950096999999914,
+      14.814800999999534,
+      16.871752000000924,
+      13.78161,
+      14.133514999999534,
+      22.989082000000053,
+      15.041424999999435,
+      14.641012000000046,
+      13.995412999998734,
+      14.885463999999047,
+      13.972673000000214,
+      14.662562000001344,
+      14.039401999998518,
+      14.151845000000321,
+      19.714592999998786,
+      14.296453000000838,
+      19.775982000001022
+    ],
+    "loginSamplesMs": [
+      159.90938099999994,
+      158.50507199999993,
+      153.94090400000005,
+      154.48940500000026,
+      155.4290000000001,
+      152.87157200000001,
+      155.9119609999998,
+      157.3192210000002,
+      153.48120500000005,
+      157.91652799999974,
+      151.43886800000018,
+      154.91031500000008,
+      155.53791199999978,
+      156.3858110000001,
+      157.23630000000048,
+      151.48476500000015,
+      157.37828799999988,
+      166.3801569999996,
+      159.7872150000003,
+      163.47235999999975,
+      156.31933799999933,
+      158.0102740000002,
+      162.24477500000103,
+      157.69300900000053,
+      166.39375499999915,
+      157.30290200000127,
+      157.8362529999995,
+      154.47479799999928,
+      166.69058600000062,
+      154.92837599999984,
+      176.2029849999999
+    ],
+    "firstOrdersHtmlAfterLoginSamplesMs": [
+      2.9645779999999604,
+      2.539698000000044,
+      2.4489679999999225,
+      2.0750010000001566,
+      2.0429730000000745,
+      1.939734000000044,
+      2.0209129999998368,
+      1.9396719999995184,
+      2.030047000000195,
+      2.200934999999845,
+      1.973721999999725,
+      2.1838199999992867,
+      1.7843689999999697,
+      1.8522720000000845,
+      1.8506649999999354,
+      1.8824969999996028,
+      1.8048070000004373,
+      1.9148370000002615,
+      2.013082999999824,
+      2.0042470000007597,
+      1.8759140000001935,
+      1.8895220000013069,
+      1.9106709999996383,
+      1.8884649999999965,
+      1.818477000000712,
+      1.9005839999990712,
+      2.01741199999924,
+      1.840105000001131,
+      2.049847000000227,
+      1.9181070000013278,
+      3.0425630000008823
+    ],
+    "firstCorrectFeedbackSamplesMs": [
+      162.87971500000003,
+      161.046194,
+      156.41270199999985,
+      156.5660230000001,
+      157.48266700000022,
+      154.81362899999976,
+      157.93483100000003,
+      159.26041700000042,
+      155.5129939999997,
+      160.11927599999945,
+      153.41440599999987,
+      157.09599499999968,
+      157.3238710000005,
+      158.24068100000022,
+      159.08880500000032,
+      153.36929899999996,
+      159.18484700000045,
+      168.2969520000006,
+      161.80157399999916,
+      165.4784920000002,
+      158.1973509999989,
+      159.90183499999875,
+      164.15758499999902,
+      159.5835079999997,
+      168.21407200000067,
+      159.20548299999973,
+      159.8553549999997,
+      156.31701800000155,
+      168.7421949999989,
+      156.8484669999998,
+      179.24867300000005
+    ]
+  },
+  "warm": {
+    "datasets": {
+      "small": {
+        "seededAgentOrders": 5
+      },
+      "standard": {
+        "seededAgentOrders": 50
+      },
+      "large": {
+        "seededAgentOrders": 200
+      }
+    },
+    "representation": {
+      "small": {
+        "seededAgentOrders": 5,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.5013124999995853,
+            0.28638150000188034,
+            0.3569585000004736
+          ],
+          "medianMs": 0.3569585000004736,
+          "minRoundMedianMs": 0.28638150000188034,
+          "maxRoundMedianMs": 0.5013124999995853
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.416090499999882,
+            0.3112664999989647,
+            0.2964464999986376
+          ],
+          "medianMs": 0.3112664999989647,
+          "minRoundMedianMs": 0.2964464999986376,
+          "maxRoundMedianMs": 0.416090499999882
+        }
+      },
+      "standard": {
+        "seededAgentOrders": 50,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.5668530000002647,
+            0.4870515000002342,
+            0.520555000000968
+          ],
+          "medianMs": 0.520555000000968,
+          "minRoundMedianMs": 0.4870515000002342,
+          "maxRoundMedianMs": 0.5668530000002647
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.5439005000007455,
+            0.4798284999997122,
+            0.4512009999998554
+          ],
+          "medianMs": 0.4798284999997122,
+          "minRoundMedianMs": 0.4512009999998554,
+          "maxRoundMedianMs": 0.5439005000007455
+        }
+      },
+      "large": {
+        "seededAgentOrders": 200,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.6892960000022867,
+            0.711167999999816,
+            0.7140284999986761
+          ],
+          "medianMs": 0.711167999999816,
+          "minRoundMedianMs": 0.6892960000022867,
+          "maxRoundMedianMs": 0.7140284999986761
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.9074279999986175,
+            1.026914999998553,
+            0.9598760000008042
+          ],
+          "medianMs": 0.9598760000008042,
+          "minRoundMedianMs": 0.9074279999986175,
+          "maxRoundMedianMs": 1.026914999998553
+        }
+      }
+    },
+    "representationProtocol": "three rotated rounds; dataset order rotates each round and HTML/JSON measurement order alternates each round",
+    "transactionalCreate": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "growthNote": "each creation intentionally persists; samples therefore include the incremental growth of a small standard dataset, while read/export measurements use independent unmodified copies",
+      "warmupIterations": 10,
+      "warmupNote": "the measured process is warmed with non-mutating reads on its initial standard dataset; creation requests are not prewarmed because every successful creation mutates that dataset",
+      "iterations": 60,
+      "medianMs": 1.3426859999999579,
+      "minMs": 1.0904630000004545,
+      "maxMs": 11.092617000002065,
+      "samplesMs": [
+        4.595163999998476,
+        1.4484819999997853,
+        2.078718000000663,
+        1.4992500000007567,
+        1.1748929999994289,
+        1.3472000000001572,
+        1.3387339999972028,
+        1.1671910000004573,
+        1.191686000001937,
+        1.5424960000018473,
+        1.0923160000020289,
+        1.0904630000004545,
+        1.1128140000000712,
+        1.1471219999984896,
+        1.0947390000001178,
+        1.090606999998272,
+        1.42877800000133,
+        1.1372689999989234,
+        1.1394550000004529,
+        1.1278369999999995,
+        1.7105799999990268,
+        2.1714739999988524,
+        1.252357999997912,
+        1.346638000002713,
+        1.6898629999996047,
+        1.3951489999999467,
+        1.3055590000003576,
+        1.3208919999997306,
+        1.6222210000014456,
+        1.2617329999993672,
+        1.1835549999996147,
+        1.384739000000991,
+        1.2853420000028564,
+        1.428418999999849,
+        1.3033459999969637,
+        1.4327420000008715,
+        1.1774060000025202,
+        1.5831230000003416,
+        1.16042699999889,
+        1.1425039999994624,
+        1.1299460000009276,
+        1.820532000001549,
+        1.4865539999991597,
+        11.092617000002065,
+        1.3358039999984612,
+        1.202698999997665,
+        1.2658279999996012,
+        3.4321649999983492,
+        2.187142999999196,
+        1.6357800000005227,
+        1.504410999998072,
+        2.195683000001736,
+        1.392547999999806,
+        1.1917189999985567,
+        1.1561669999973674,
+        1.4170799999992596,
+        1.1694229999993695,
+        1.4453520000024582,
+        6.908348000000842,
+        2.1918399999995017
+      ]
+    },
+    "concurrentRead": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "concurrency": 10,
+      "requestsPerBatch": 200,
+      "totalRequests": 200,
+      "measuredBatches": 11,
+      "warmupBatch": true,
+      "batchTotalsMs": [
+        48.8142059999991,
+        46.81834399999934,
+        52.51819400000022,
+        57.24196600000141,
+        48.47698700000183,
+        58.76414999999906,
+        60.5523890000004,
+        52.417882000001555,
+        79.69941900000049,
+        47.959327000000485,
+        55.67551100000128
+      ],
+      "totalMs": 52.51819400000022,
+      "throughputRequestsPerSecond": 3808.2040673371052,
+      "residentSetAfterWarmupMiB": 53.75
+    },
+    "residentSetAfterWarmupMiB": 53.75,
+    "measurementNote": "single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples; variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are not a framework ranking and these are comparative rather than deployed-system capacity evidence"
+  }
+}

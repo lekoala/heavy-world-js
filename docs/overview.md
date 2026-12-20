@@ -18,6 +18,7 @@ The strongest cross-cutting observations are consolidated in the [findings index
 4. Distribution and provisioning are part of architecture.
 5. Development feedback and production execution can have different optima.
 6. Compiler guidance is evidence to test, not a performance budget.
+7. Dependencies have adoption boundaries rather than automatic profitability.
 
 These are observations with explicit perimeters, not universal laws.
 
@@ -32,7 +33,7 @@ These are observations with explicit perimeters, not universal laws.
 | [Rendering Economics](research/rendering-economics.html) | String, array, tagged-template and generator rendering under Node.js and Bun | Controlled evidence · isolated mechanics |
 | [Developer Tooling Economics](research/developer-tooling-economics.html) | Stylelint, Biome, TypeScript, Rust, Bun JIT/AOT and the pinned Actual CSS corpus | Controlled evidence |
 | [Development Loop Economics](research/development-loop-economics.html) | Equivalent analyzer evolution in TypeScript/Bun and release Rust | Feasibility |
-| [Dependency Economics](research/dependency-economics.html) | The same order-management Decision Workload in native Bun, Hono and Elysia | Controlled evidence · application-shaped contract |
+| [Dependency Economics](research/dependency-economics.html) | The same order-management Decision Workload across framework composition and isolated marginal dependencies | Controlled evidence · application-shaped contract |
 
 ## Research posture
 
@@ -44,7 +45,7 @@ These are observations with explicit perimeters, not universal laws.
 
 ## Current direction
 
-The next major research direction is **marginal and evolutionary Dependency Economics** using the Decision Workload as common evidence infrastructure. The second phase of Development Loop Economics remains relevant but is not the immediate priority.
+The next major research direction is **evolutionary Dependency Economics** using the Decision Workload as common evidence infrastructure, now that D2 has measured isolated marginal dependencies without combining them. The second phase of Development Loop Economics remains relevant but is not the immediate priority.
 
 ## Relationship to Heavy World Experiment
 

@@ -49,6 +49,23 @@ This page consolidates what the existing experiments support. It is a synthesis 
 
 **Evidence pages:** [Type & Validation Economics](research/type-validation-economics.html), [Developer Tooling Economics](research/developer-tooling-economics.html), [Rendering Economics](research/rendering-economics.html).
 
+## Dependencies have adoption boundaries
+
+**Observation.** A dedicated dependency is not automatically profitable at small fixed application scale. Its value depends on how much application ownership it removes, whether its defaults match the required guarantees and whether the boundary is large enough to repay its fixed adoption cost.
+
+**Evidence.**
+
+- In D2, replacing exactly one native boundary at a time changes boundary-owned code lines by +32 for itty-router routing, +8 for TypeBox validation, +41 for Kita HTML rendering and +59 for Drizzle persistence. None reduces physical application-owned lines in the fixed workload.
+- The corresponding inferred production logical dependency closures are 0.039 MiB, 1.82 MiB, 1.57 MiB and 10.03 MiB; those bytes include metadata and type artifacts and are dependency surface rather than runtime executable size.
+- Exact product guarantees still require application glue: strict canonical route admission for itty-router, exact numeric conversion and canonical diagnostics for TypeBox, disciplined `safe`/`escapeHtml` use for Kita HTML children and user-controlled attributes, and raw migration DDL plus database `CHECK` constraints for Drizzle.
+- Interleaved in-process mechanism diagnostics separate library cost from noisy end-to-end mutation timings: itty health dispatch is 1.93× native but only +1.19 µs; TypeBox valid-input checking is near parity while invalid diagnostic generation is 14.04× native; Kita 50-order rendering is 1.41× native; Drizzle in-memory list/creation are 3.79×/6.44× native.
+
+**Interpretation.** Dependency adoption is a boundary-crossing decision, not a default. At this fixed scale, native implementations remain sufficient; the measured libraries mainly purchase different abstraction and typing models, not immediate code reduction. Larger route/rule/template/table counts may cross different boundaries, but that scaling is not yet measured.
+
+**Validity and uncertainty.** This is one small order-management workload on embedded SQLite. It does not measure larger application scaling, composed dependency interaction, dependency maintenance, PostgreSQL or production deployment. End-to-end warm timings are sequential single-machine evidence and must not be read as a library ranking; the interleaved diagnostics are microbenchmarks rather than deployed capacity evidence.
+
+**Evidence page:** [Dependency Economics](research/dependency-economics.html).
+
 ## Distribution is part of the design
 
 **Observation.** A tool that is fast to execute may still be expensive to provision, compile, install or distribute.
@@ -100,7 +117,7 @@ This page consolidates what the existing experiments support. It is a synthesis 
 | [Rendering Economics](research/rendering-economics.html) | Controlled evidence · isolated mechanics | Escaping, composition, materialization and first-chunk lifecycle are separable costs. | HTTP sockets, backpressure, framework renderers and real templates. |
 | [Developer Tooling Economics](research/developer-tooling-economics.html) | Controlled evidence | Runtime substitution, representation and native architecture are distinct tooling cost variables. | Plugin ecosystems, larger real tools and distribution channels. |
 | [Development Loop Economics](research/development-loop-economics.html) | Feasibility | Development-loop and execution optima can diverge for equivalent analyzer evolutions. | Incremental/watch loops, dependency ecosystems and human factors. |
-| [Dependency Economics](research/dependency-economics.html) | Controlled evidence · application-shaped contract | Native primitives are locally sufficient for the fixed order workload; framework value depends on contract fit, lifecycle phase and hidden concepts rather than throughput alone. | Real production applications, individual dependency marginal value and evolution economics. |
+| [Dependency Economics](research/dependency-economics.html) | Controlled evidence · application-shaped contract | Native primitives are locally sufficient for the fixed order workload; framework value depends on contract fit, lifecycle phase and hidden concepts rather than throughput alone. | Real production applications, dependency scaling/interactions and evolution economics. |
 
 ## Experiment findings index
 
@@ -114,3 +131,4 @@ This page consolidates what the existing experiments support. It is a synthesis 
 | Does Bun AOT make TypeScript tooling equivalent to native Rust? | No. It removes much startup cost, but native parallelism and the small Rust control retain clear project-scale, memory and artifact-size advantages. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
 | Does removing a Bun AOT compiler warning itself explain the optimized analyzer result? | No. Byte representation is the robust memory improvement; hash specialization has no stable cross-runtime wall-time win. | [Developer Tooling Economics](research/developer-tooling-economics.html) |
 | Is the fastest implementation runtime also the fastest development loop? | No. Direct TypeScript has the lowest measured edit-check-test wall time; Rust has the lowest runtime/memory cost. | [Development Loop Economics](research/development-loop-economics.html) |
+| Does a dedicated dependency automatically reduce application-owned code? | No in the fixed Decision Workload: isolated routing, validation, rendering and persistence substitutions all increase boundary-owned physical lines while adding dependency surface; scaling triggers remain unmeasured. | [Dependency Economics](research/dependency-economics.html) |

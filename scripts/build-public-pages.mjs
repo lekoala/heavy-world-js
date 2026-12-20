@@ -61,7 +61,8 @@ const tooling = readJson('benchmarks/results/tooling-economics.json');
 const dt3 = readJson('benchmarks/results/aot-oriented-design.json');
 const dt3Factorial = readJson('benchmarks/results/aot-oriented-factorial.json');
 const developmentLoop = readJson('benchmarks/results/development-loop-economics.json');
-const decisionWorkload = Object.fromEntries(['native', 'hono', 'elysia'].map((variant) => [
+const decisionWorkloadD2Boundary = readJson('benchmarks/results/decision-workload-d2-boundary-diagnostics.json');
+const decisionWorkload = Object.fromEntries(['native', 'hono', 'elysia', 'itty-routing', 'typebox-validation', 'kita-rendering', 'drizzle-persistence'].map((variant) => [
   variant,
   readJson(`benchmarks/results/decision-workload-${variant}.json`),
 ]));
@@ -104,6 +105,55 @@ const decisionStartup = ['native', 'hono', 'elysia'].map((variant) => decisionMe
 const decisionFirstFeedback = ['native', 'hono', 'elysia'].map((variant) => decisionMedian(variant, (artifact) => artifact.cold.loginToFirstOrdersHtmlMedianMs).toFixed(1)).join(' / ');
 const decisionHtmlStandard = ['native', 'hono', 'elysia'].map((variant) => decisionMedian(variant, (artifact) => artifact.warm.representation.standard.readHtml.medianMs).toFixed(2)).join(' / ');
 const decisionResidentMemory = ['native', 'hono', 'elysia'].map((variant) => decisionMedian(variant, (artifact) => artifact.warm.residentSetAfterWarmupMiB).toFixed(1)).join(' / ');
+
+function pairText(pair, digits = 2) {
+  return `${pair.native.medianUs.toFixed(digits)} → ${pair.variant.medianUs.toFixed(digits)} µs (${pair.medianDeltaUs >= 0 ? '+' : ''}${pair.medianDeltaUs.toFixed(digits)} µs, ${pair.medianRatio.toFixed(2)}×)`;
+}
+
+const d2RoutingDiagnostic = pairText(decisionWorkloadD2Boundary.boundaries.routing);
+const d2ValidationValidDiagnostic = pairText(decisionWorkloadD2Boundary.boundaries.validation.valid);
+const d2ValidationInvalidDiagnostic = pairText(decisionWorkloadD2Boundary.boundaries.validation.invalid);
+const d2RenderingDiagnostic = pairText(decisionWorkloadD2Boundary.boundaries.rendering);
+const d2PersistenceListDiagnostic = pairText(decisionWorkloadD2Boundary.boundaries.persistence.list);
+const d2PersistenceCreateDiagnostic = pairText(decisionWorkloadD2Boundary.boundaries.persistence.create);
+
+const d2Rows = [
+  { variant: 'itty-routing', boundary: 'composition', label: 'Routing', dependency: 'itty-router', diagnostic: d2RoutingDiagnostic },
+  { variant: 'typebox-validation', boundary: 'validation', label: 'Validation', dependency: 'TypeBox', diagnostic: `valid ${d2ValidationValidDiagnostic}; invalid ${d2ValidationInvalidDiagnostic}` },
+  { variant: 'kita-rendering', boundary: 'rendering', label: 'Rendering', dependency: 'Kita HTML', diagnostic: d2RenderingDiagnostic },
+  { variant: 'drizzle-persistence', boundary: 'persistence', label: 'Persistence', dependency: 'Drizzle ORM', diagnostic: `list ${d2PersistenceListDiagnostic}; create ${d2PersistenceCreateDiagnostic}` },
+].map((row) => {
+  const nativeArtifact = decisionWorkload.native;
+  const artifact = decisionWorkload[row.variant];
+  const nativeLines = nativeArtifact.structure.boundaryOwnership.boundaries[row.boundary].codeLines;
+  const variantLines = artifact.structure.boundaryOwnership.boundaries[row.boundary].codeLines;
+  return {
+    ...row,
+    artifact,
+    nativeLines,
+    variantLines,
+    lineDelta: variantLines - nativeLines,
+    nativeStartup: nativeArtifact.cold.processStartToHealthMedianMs,
+    startup: artifact.cold.processStartToHealthMedianMs,
+    packageCount: artifact.structure.dependencyFootprint.packageCount,
+    dependencyMiB: artifact.structure.dependencyFootprint.totalLogicalBytes / 1024 / 1024,
+    hiddenConcepts: artifact.structure.concepts.hiddenFramework.length,
+  };
+});
+
+const d2BoundaryLineSummary = d2Rows.map((row) => `+${row.lineDelta}`).join(' / ');
+const d2DependencySizeSummary = d2Rows.map((row) => `${row.dependencyMiB.toFixed(row.dependencyMiB < 0.1 ? 3 : 2)} MiB`).join(' / ');
+const d2StartupSummary = d2Rows.map((row) => row.startup.toFixed(1)).join(' / ');
+const d2ComparisonTable = `<section>
+<h2>D2 marginal dependency evidence</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Boundary</th><th>Dependency</th><th>Boundary code lines</th><th>Dependency closure</th><th>Start to health</th><th>Interleaved boundary mechanism diagnostic</th></tr></thead>
+<tbody>
+${d2Rows.map((row) => `<tr><td>${row.label}</td><td>${row.dependency}</td><td>${row.nativeLines} → ${row.variantLines} (+${row.lineDelta})</td><td>${row.packageCount} package${row.packageCount === 1 ? '' : 's'} · ${row.dependencyMiB.toFixed(row.dependencyMiB < 0.1 ? 3 : 2)} MiB logical bytes</td><td>${row.nativeStartup.toFixed(1)} → ${row.startup.toFixed(1)} ms</td><td>${row.diagnostic}</td></tr>`).join('')}
+</tbody>
+</table></div>
+<p class="caption">Line counts are nonblank/non-comment application-owned lines assigned to the substituted boundary. Mechanism diagnostics are in-process microbenchmarks interleaved in alternating native-first/variant-first blocks; they isolate library cost but are not deployed application capacity measurements. Logical bytes include metadata and type artifacts.</p>
+</section>`;
 
 const dleTextSurface = developmentLoop.scenarios['text-output'].changeSurface;
 const dleDistribution = developmentLoop.scenarios.base.distribution;
@@ -189,6 +239,7 @@ const experimentLinks = {
   toolingDt3Factorial: `${repository}/blob/main/experiments/developer-tooling-economics/dt3-factorial-follow-up.md`,
   developmentLoop: `${repository}/blob/main/experiments/development-loop-economics/README.md`,
   decisionWorkload: `${repository}/blob/main/experiments/decision-workload/README.md`,
+  decisionWorkloadD2: `${repository}/blob/main/experiments/decision-workload/d2-marginal-dependency-economics.md`,
 };
 
 function observationCard(number, title, maturity, statusClass, observation, evidence, limit, href) {
@@ -235,6 +286,7 @@ ${observationCard('03', 'Guarantees are not free', 'Synthesis · Controlled supp
 ${observationCard('04', 'Distribution is part of the design', 'Synthesis · Mixed support', 'active', 'A tool that is fast to execute is not necessarily cheap to provision, compile, install or distribute.', `The Typia/ttsc cold probe records ${gib(goBuildBytes).toFixed(2)} GiB of intermediate Go cache versus a ${mib(pluginBytes).toFixed(1)} MiB reusable transformer; in the analyzer lifecycle, the self-contained Bun AOT executable is ${mib(dleDistribution.typeScriptAotExecutableBytes).toFixed(1)} MiB versus ${mib(dleDistribution.rustExecutableBytes).toFixed(2)} MiB for Rust.`, 'Linux x86_64, logical bytes and pinned toolchains; supply-chain-safe artifact distribution remains open.', 'findings.html#distribution-is-part-of-the-design')}
 ${observationCard('05', 'Development and production have different optima', 'Synthesis · Feasibility support', 'active', 'The fastest feedback loop and the fastest execution lane can be different architectural choices.', `In the small analyzer evolution probe, the TypeScript JIT combined edit-check-test median is ${ms(developmentLoopAggregate('combinedLoop', 'typescript-jit', 'wallMs'))} versus ${ms(developmentLoopAggregate('combinedLoop', 'rust-release', 'wallMs'))} for Rust, while the runtime-only contract is ${ms(developmentLoopAggregate('contract', 'rust-release', 'wallMs'))} for Rust versus ${ms(developmentLoopAggregate('contract', 'typescript-jit', 'wallMs'))} for TypeScript JIT.`, 'One warm dependency-free single-file analyzer; no watch mode, cargo graph or human productivity measurement.', 'findings.html#development-and-production-have-different-optima')}
 ${observationCard('06', 'Compiler guidance is not a performance budget', 'Synthesis · Controlled negative evidence', 'measured', 'A compiler diagnostic can reveal specialization opportunities without proving that removing it improves measured performance.', 'In the DT3 factorial follow-up, the compiler-guided hash has no stable cross-runtime wall-time win even though byte representation robustly improves memory.', 'Specific to Bun 1.5, this analyzer and these inputs; it is evidence about evidence quality, not a general claim that compiler diagnostics are useless.', 'findings.html#compiler-guidance-is-not-a-performance-budget')}
+${observationCard('07', 'Dependencies have adoption boundaries', 'Synthesis · Controlled application-shaped support', 'measured', 'A dedicated dependency is not automatically profitable at small fixed application scale; exact guarantees and boundary size determine whether its abstraction cost is repaid.', `In D2, isolated substitutions change boundary-owned code lines by ${d2BoundaryLineSummary} for routing/validation/rendering/persistence while introducing ${d2DependencySizeSummary} of logical dependency closure. Interleaved mechanism evidence is mixed: TypeBox valid-input checking is near parity, while Drizzle list/creation mechanisms are ${decisionWorkloadD2Boundary.boundaries.persistence.list.medianRatio.toFixed(2)}×/${decisionWorkloadD2Boundary.boundaries.persistence.create.medianRatio.toFixed(2)}× native in memory.`, 'One small fixed workload; the experiment deliberately does not measure larger route/rule/template/table scaling or dependency composition.', 'findings.html#dependencies-have-adoption-boundaries')}
 </div>
 </section>
 
@@ -260,8 +312,9 @@ ${programmeCard('05', 'Development Loop Economics', 'Checking, compiling, testin
 ], 'Measures small functional evolutions of equivalent analyzers without claiming human productivity evidence.')}
 ${programmeCard('06', 'Dependency & Architecture Economics', 'Decision workload, application architecture, persistence and dependency composition', 'Controlled evidence · Application-shaped contract', 'measured', [
   { label: 'Dependency economics research', href: 'research/dependency-economics.html' },
-  { label: 'Decision workload report', href: `${repository}/blob/main/experiments/decision-workload/README.md` },
-], 'Compares the same order-management contract in native Bun, Hono and Elysia; architecture and evolution costs remain open research questions.')}
+  { label: 'D1 framework composition report', href: `${repository}/blob/main/experiments/decision-workload/README.md` },
+  { label: 'D2 marginal dependency report', href: `${repository}/blob/main/experiments/decision-workload/d2-marginal-dependency-economics.md` },
+], 'Compares framework composition in the same order-management contract and then isolates the marginal cost of routing, validation, rendering and persistence dependencies; architecture and evolution costs remain open research questions.')}
 </div>
 </section>
 
@@ -748,54 +801,73 @@ files.set('docs/research/development-loop-economics.html', researchPage({
 
 files.set('docs/research/dependency-economics.html', researchPage({
   title: 'Dependency Economics',
-  subtitle: 'A case study of the same order-management workload in native Bun, Hono and Elysia',
-  subjectHtml: '<p>The workload is a small server-rendered order-management application using <a href="https://bun.com/">Bun</a>, <a href="https://hono.dev/">Hono</a>, <a href="https://elysiajs.com/">Elysia</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://github.com/sinclairzx81/typebox">TypeBox</a> and <code>bun:sqlite</code>. HTML rendering, persistence, authentication fixtures, canonical input-shape normalization/field whitelisting and domain behavior are shared; routing, validation integration and framework composition are the measured variables.</p>',
+  subtitle: 'A case study of framework composition and marginal dependency adoption in the same order-management workload',
+  subjectHtml: '<p>The workload is a small server-rendered order-management application using <a href="https://bun.com/">Bun</a>, <a href="https://hono.dev/">Hono</a>, <a href="https://elysiajs.com/">Elysia</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://github.com/sinclairzx81/typebox">TypeBox</a>, <a href="https://github.com/kwhitley/itty-router">itty-router</a>, <a href="https://html.kitajs.org/">Kita HTML</a>, <a href="https://orm.drizzle.team/">Drizzle ORM</a> and <code>bun:sqlite</code>. D1 compares native, Hono and Elysia composition. D2 starts from the native baseline and substitutes one dedicated dependency at a time: routing, validation, rendering or persistence.</p>',
   motivationTitle: 'Why dependency economics?',
-  motivationHtml: '<p>The research question is not which stack wins a benchmark. It is when each dependency becomes profitable: what application code disappears, what dependency surface appears, which framework concepts become implicit and which correctness glue remains application-owned.</p>',
-  hypothesis: 'Framework composition should reduce routing and validation ownership, but exact mixed JSON/form semantics and canonical field-specific diagnostics may reintroduce application glue; startup and dependency footprint should rise while warm business behavior remains dominated by shared persistence, rendering and credential verification.',
-  design: 'Implement the same fixed behavioral contract in native Bun, Hono with a Valibot schema invoked through the Standard Schema interface, and Elysia with integrated TypeBox validation. Measure structure, dependency closure, cold lifecycle, warm HTML/JSON representation, transactional creation, concurrent reads, hidden framework concepts and request traceability.',
-  correctness: 'All three variants pass the same HTTP integration contract, including authentication, CSRF and alternate mutation-route spellings, scoped authorization, trimming, numeric-string normalization, ignored unknown fields, multiline customer names, malformed JSON, canonical field-specific validation diagnostics with row-count precedence, invalid-form repopulation, complete scoped export beyond the HTML list cap and multi-batch export beyond the order-item lookup batch size, error representations, state transitions, duplicate references and transaction rollback.',
-  question: 'When do HTTP composition and validation dependencies become profitable in an application-shaped workload?',
+  motivationHtml: '<p>The research question is not which stack or library wins a benchmark. It is when each dependency becomes profitable: what application code disappears, what dependency surface appears, which framework concepts become implicit and which correctness glue remains application-owned.</p>',
+  hypothesis: 'Dependencies should remove repetitive application ownership as a boundary grows, but a small fixed contract may not cross that profitability boundary: exact mixed JSON/form semantics, canonical diagnostics, strict route shape, escaping discipline and database constraints can reintroduce application glue before any composition benefit appears.',
+  design: 'D1 implements the same fixed behavioral contract in native Bun, Hono with Valibot invoked through the Standard Schema interface, and Elysia with integrated TypeBox validation. D2 then isolates one dependency boundary at a time against the unchanged native baseline: itty-router for routing, TypeBox for validation, Kita HTML for rendering and Drizzle ORM over bun:sqlite for persistence. Structure, dependency closure, cold lifecycle, warm behavior, transactional creation, hidden concepts, contract-fit glue and request traceability are measured separately rather than collapsed into one framework score.',
+  correctness: 'All seven variants pass the same HTTP integration contract, including authentication, CSRF and alternate mutation-route spellings, scoped authorization, trimming, numeric-string normalization, ignored unknown fields, multiline customer names, malformed JSON, canonical field-specific validation diagnostics with row-count precedence, invalid-form repopulation, complete scoped export beyond the HTML list cap and multi-batch export beyond the order-item lookup batch size, error representations, state transitions, duplicate references, transaction rollback, and HTML text/attribute injection regressions. A static isolation assertion also prevents non-target D2 files from drifting away from the native baseline.',
+  question: 'When do HTTP composition, validation, rendering and persistence dependencies become profitable in an application-shaped workload?',
   status: 'Controlled evidence · Decision workload',
   statusClass: 'measured',
   evidence: [
-    { value: decisionVariantLines, label: 'marginal nonblank/non-comment variant lines: native / Hono / Elysia; shared application infrastructure is counted separately' },
-    { value: decisionDependencyPackages, label: 'production dependency closure package count: native / Hono / Elysia' },
-    { value: `${decisionStartup} ms`, label: 'process start to health median: native / Hono / Elysia' },
-    { value: `${decisionFirstFeedback} ms`, label: 'login to first correct orders page median: native / Hono / Elysia; dominated by shared Argon2id verification, not a framework ranking' },
-    { value: `${decisionHtmlStandard} ms`, label: 'standard-dataset HTML list median: native / Hono / Elysia; sequential run, not a throughput ranking' },
-    { value: `${decisionResidentMemory} MiB`, label: 'resident memory after warmup: native / Hono / Elysia' },
+    { value: decisionVariantLines, label: 'D1 marginal nonblank/non-comment variant lines: native / Hono / Elysia; shared application infrastructure is counted separately' },
+    { value: decisionDependencyPackages, label: 'D1 production dependency closure package count: native / Hono / Elysia' },
+    { value: d2BoundaryLineSummary, label: 'D2 boundary-owned code-line delta versus native: routing / validation / rendering / persistence' },
+    { value: d2DependencySizeSummary, label: 'D2 production dependency closure logical bytes: itty-router / TypeBox / Kita HTML / Drizzle ORM' },
+    { value: `${decisionWorkloadD2Boundary.boundaries.routing.medianRatio.toFixed(2)}× / ${decisionWorkloadD2Boundary.boundaries.validation.invalid.medianRatio.toFixed(2)}×`, label: 'interleaved in-process mechanism ratio: itty health-route dispatch / TypeBox invalid-input diagnostics' },
+    { value: `${decisionWorkloadD2Boundary.boundaries.rendering.medianRatio.toFixed(2)}× / ${decisionWorkloadD2Boundary.boundaries.persistence.list.medianRatio.toFixed(2)}×`, label: 'interleaved in-process mechanism ratio: Kita 50-order HTML rendering / Drizzle scoped list' },
+    { value: `${decisionStartup} ms`, label: 'D1 process start to health median: native / Hono / Elysia' },
+    { value: `${d2StartupSummary} ms`, label: 'D2 process start to health median: itty-router / TypeBox / Kita HTML / Drizzle ORM' },
+    { value: `${decisionFirstFeedback} ms`, label: 'D1 login to first correct orders page median: native / Hono / Elysia; dominated by shared Argon2id verification, not a framework ranking' },
   ],
   findings: [
-    'The exact contract can be implemented in native Bun with no external runtime dependency imports; that is local sufficiency for this workload, not a general rejection of frameworks.',
-    'Schema validation expresses rules compactly once canonical input-shape normalization is shared, but it does not reduce total application-owned marginal code in this exact contract: Hono is slightly larger than native after canonical row-count precedence glue, while Elysia exact-contract lifecycle glue is larger still. Hono carries two production packages and Elysia six.',
-    'Startup cost rises from native to Hono to Elysia in the measured lifecycle, but credential verification dominates first correct business feedback and sequential warm timing differences are not a framework ranking.',
-    'Elysia integrated validation does not eliminate application ownership here: mixed form/JSON adaptation, numeric-string normalization, invalid-form input preservation, validation-shape normalization and canonical error representation still require explicit glue.',
-    'Framework-supplied body parsing, validation lifecycle and context dispatch are real value, but they are hidden concepts that must be made explicit when comparing understandability and maintenance; behavioral hardening exposed concrete mismatches in loose route matching, form-input preservation, row-count diagnostic precedence and regular-expression character semantics.',
+    'The exact fixed contract can be implemented in native Bun with no external runtime dependency imports; that is local sufficiency for this workload, not a general rejection of frameworks or libraries.',
+    'D1 framework composition does not reduce marginal application-owned code in this exact contract: Hono is close to native, while Elysia exact-contract lifecycle glue is larger; Hono carries two production packages and Elysia six.',
+    'D2 shows fixed adoption cost before composition benefit: no isolated library reduces boundary-owned physical lines at this application scale. itty-router, TypeBox, Kita HTML and Drizzle respectively add the boundary-line deltas shown above while introducing dependency surface and correctness glue.',
+    'itty-router has a very small logical footprint and its measured dispatch overhead is only about one microsecond for the health route, but strict externally visible route shape is not supplied: canonical-path admission is explicit application glue because loose path spellings are normalized internally.',
+    `TypeBox expresses validation rules declaratively and remains explicitly invoked. Valid-input checking is near parity in the interleaved mechanism diagnostic, but invalid-input diagnostic generation is ${decisionWorkloadD2Boundary.boundaries.validation.invalid.medianRatio.toFixed(2)}× the native median. Exact numeric conversion and canonical field/item diagnostics stay application-owned.`,
+    `Kita HTML adds typed server-side TSX composition. Rendering the same 50-order list is ${decisionWorkloadD2Boundary.boundaries.rendering.medianRatio.toFixed(2)}× the template-literal median in-process, an absolute delta of ${decisionWorkloadD2Boundary.boundaries.rendering.medianDeltaUs.toFixed(1)} µs. It does not automatically escape children or canonicalize user-controlled attribute entities, so the correctness guarantee still depends on disciplined safe leaves and explicit escapeHtml use.`,
+    `Drizzle ORM has the largest measured marginal cost in this fixed workload: startup moves from ${decisionWorkload.native.cold.processStartToHealthMedianMs.toFixed(1)} ms native to ${decisionWorkload['drizzle-persistence'].cold.processStartToHealthMedianMs.toFixed(1)} ms, while interleaved in-memory mechanism diagnostics are ${decisionWorkloadD2Boundary.boundaries.persistence.list.medianRatio.toFixed(2)}× native for scoped list and ${decisionWorkloadD2Boundary.boundaries.persistence.create.medianRatio.toFixed(2)}× native for transactional creation. End-to-end file-backed mutation timings remain noisy because SQLite write/flush cost dominates; the mechanism diagnostic separates query-builder cost from that noise. Raw migration DDL and database CHECK constraints remain necessary.`,
+    'These results do not prove that the libraries are unprofitable in larger applications. They establish the initial adoption boundary; measuring how cost changes as routes, rules, templates and tables multiply requires a separate scaling/evolution experiment.',
   ],
   perimeter: [
-    'Linux x86_64, Bun 1.5.0, Node.js v24.11.1 as probe host, exact pinned Hono, Elysia, Valibot and TypeBox versions recorded in package.json and artifacts.',
-    'A small application-shaped order workload using embedded SQLite; no production deployment, multi-process concurrency, browser assets or real-user evidence.',
-    'Line counts are physical application-owned source counts, not cognitive complexity or total cost of ownership; package logical bytes include metadata and type artifacts.',
-    'Variants are measured in separate sequential probe executions rather than interleaved rounds, so warm timing differences are noise-sensitive.',
-    'Canonical field-specific diagnostics are an intentional product guarantee; an application willing to accept framework-native diagnostics would measure a different dependency boundary.',
-    'Input-shape normalization and field whitelisting are deliberately shared, so D1 measures validation-rule expression, lifecycle integration and diagnostic adaptation rather than total schema-library ownership of the input boundary.',
-    'No application evolution or developer edit/check/test feedback cost is imposed yet; D1 does not answer maintenance economics.',
+    'Linux x86_64, Bun 1.5.0, Node.js v24.11.1 as probe host, exact pinned dependency versions recorded in package.json and artifacts.',
+    'A small application-shaped order workload using embedded SQLite; no production deployment, multi-process concurrency, browser assets, PostgreSQL, network database latency or real-user evidence.',
+    'Line counts are physical application-owned source counts, not cognitive complexity, abstraction quality or total cost of ownership. D2 isolation controls non-target files but cannot measure how implementation verbosity scales with application size.',
+    'Package logical bytes include metadata, documentation and type artifacts; peer and optional capabilities are outside the inferred closure. Drizzle logical bytes therefore are dependency surface, not executable code size.',
+    'End-to-end variants are measured in separate sequential probe executions rather than interleaved rounds, so warm timing differences—especially file-backed SQLite mutations—are noise-sensitive. D2 therefore uses the separate interleaved in-process boundary diagnostic for mechanism-cost comparisons.',
+    'Startup medians repeat process startup inside each sequential variant execution but are not freshly provisioned first-install measurements; exact startup deltas remain sensitive to module/filesystem cache state.',
+    'Canonical field-specific diagnostics, exact numeric normalization, strict route shape and output escaping are intentional product guarantees; an application willing to accept library-native behavior would measure a different dependency boundary.',
+    'Input-shape normalization and field whitelisting are deliberately shared, so validation measurements cover rule expression, lifecycle integration and diagnostic adaptation rather than total ownership of the input boundary.',
+    'Kita evidence covers synchronous non-streaming rendering without the separate scanner; TypeScript 7.0.2 remains pinned for artifact reproducibility rather than upgraded merely to satisfy the scanner peer requirement.',
+    'No application evolution or developer edit/check/test feedback cost is imposed yet; neither D1 nor D2 answers maintenance economics or dependency-version interaction.',
   ],
   counterexamples: [
     'Native Bun is sufficient for the fixed contract despite lacking a framework, which is evidence against automatic dependency adoption.',
     'Elysia has the most integrated validation model but not the smallest application-owned implementation under this exact mixed-representation contract.',
-    'Hono adds routing composition and a two-package dependency closure without reducing marginal application-owned code here, while still leaving body parsing and validation error representation application-controlled for this contract.',
+    'TypeBox validation does not reduce boundary-owned lines here even though schema declaration is declarative, because exact diagnostics and conversion semantics dominate this small validation surface.',
+    'Kita HTML introduces typed composition yet preserves substantial escaping responsibility; dependency adoption does not automatically transfer the security guarantee.',
+    'Drizzle ORM is the most abstraction-rich persistence candidate and the clearest negative startup/footprint/mechanism-cost result in this small fixed workload, while file-backed end-to-end mutation magnitude remains unstable.',
   ],
   report: experimentLinks.decisionWorkload,
   artifacts: [
+    { label: 'D2 report', href: experimentLinks.decisionWorkloadD2 },
+    { label: 'D2 boundary diagnostics artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-d2-boundary-diagnostics.json` },
     { label: 'Native artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-native.json` },
     { label: 'Hono artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-hono.json` },
     { label: 'Elysia artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-elysia.json` },
+    { label: 'itty-router artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-itty-routing.json` },
+    { label: 'TypeBox artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-typebox-validation.json` },
+    { label: 'Kita HTML artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-kita-rendering.json` },
+    { label: 'Drizzle artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-drizzle-persistence.json` },
   ],
   reproduction: 'make bench-decision-workload',
+  afterEvidence: d2ComparisonTable,
   next: [
-    'D2 should introduce routing, validation, rendering and persistence libraries individually against the native baseline before combining them.',
+    'Measure how marginal cost changes as the number of routes, validation rules, templates and tables grows; fixed-contract evidence cannot identify the crossing point of an adoption frontier.',
+    'Only after the isolated contributions are understood, study a composed application and dependency interaction/version alignment explicitly.',
     'D3 should impose identical application evolutions and measure change surface, contract updates, dependency maintenance and developer feedback cost separately.',
     'PostgreSQL, multi-process deployment and production asset concerns require separate transfer experiments.',
   ],

@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "artifact": "decision-workload-d2-boundary-diagnostics",
+  "generatedAt": "2026-12-20T15:48:51.341Z",
+  "profile": "full",
+  "runtime": {
+    "bunVersion": "1.5.0",
+    "bunProcessVersion": "v26.12.1",
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpus": 8
+  },
+  "measurementNote": "in-process interleaved boundary mechanism diagnostics using alternating native-first/variant-first blocks; they isolate library mechanism cost more directly than the sequential end-to-end artifacts, but they are microbenchmarks rather than deployed application capacity evidence; rendering compares the same logical fixture rather than byte-identical markup, and persistence preserves behavior rather than identical SQL statement decomposition (Drizzle uses idiomatic multi-row item insertion)",
+  "correctness": {
+    "routing": "every measured application fetch must return the health payload",
+    "validation": "valid fixtures must validate, invalid fixtures must produce exactly two canonical diagnostics, and native/TypeBox invalid diagnostics are compared for equality before measurement",
+    "rendering": "every measured render must produce the orders heading for the same logical 50-order fixture",
+    "persistence": "list fixtures must return exactly 50 orders; creation fixtures mutate independent in-memory stores with the same sequence of valid inputs"
+  },
+  "boundaries": {
+    "routing": {
+      "operation": "GET /health through application fetch without network or persistence work",
+      "executionOrder": [
+        "native-first",
+        "variant-first",
+        "native-first",
+        "variant-first",
+        "native-first",
+        "variant-first",
+        "native-first",
+        "variant-first"
+      ],
+      "native": {
+        "iterationsPerBlock": 500,
+        "blockCount": 8,
+        "warmupIterations": 250,
+        "blockMeansUs": [
+          1.3485539999996945,
+          1.3056000000001404,
+          1.2512339999998403,
+          1.3912259999997332,
+          1.2031200000001263,
+          1.3073899999999412,
+          1.1229040000002897,
+          1.0987239999999474
+        ],
+        "medianUs": 1.2784169999999904,
+        "p95BlockMeanUs": 1.3912259999997332,
+        "minBlockMeanUs": 1.0987239999999474,
+        "maxBlockMeanUs": 1.3912259999997332
+      },
+      "variant": {
+        "iterationsPerBlock": 500,
+        "blockCount": 8,
+        "warmupIterations": 250,
+        "blockMeansUs": [
+          2.7873399999998583,
+          2.474558000000343,
+          2.4682400000001508,
+          12.672329999999874,
+          2.669105999999829,
+          2.3823459999998704,
+          2.189719999999852,
+          2.028450000000248
+        ],
+        "medianUs": 2.471399000000247,
+        "p95BlockMeanUs": 12.672329999999874,
+        "minBlockMeanUs": 2.028450000000248,
+        "maxBlockMeanUs": 12.672329999999874
+      },
+      "medianDeltaUs": 1.1929820000002564,
+      "medianRatio": 1.9331712578918032
+    },
+    "validation": {
+      "valid": {
+        "operation": "valid order input validation in-process",
+        "executionOrder": [
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first"
+        ],
+        "native": {
+          "iterationsPerBlock": 2000,
+          "blockCount": 8,
+          "warmupIterations": 500,
+          "blockMeansUs": [
+            1.4676879999999528,
+            0.43144649999999274,
+            0.4038870000000543,
+            0.37289799999996376,
+            0.35545349999995324,
+            0.3648774999999205,
+            0.7215280000000348,
+            0.2776450000000068
+          ],
+          "medianUs": 0.388392500000009,
+          "p95BlockMeanUs": 1.4676879999999528,
+          "minBlockMeanUs": 0.2776450000000068,
+          "maxBlockMeanUs": 1.4676879999999528
+        },
+        "variant": {
+          "iterationsPerBlock": 2000,
+          "blockCount": 8,
+          "warmupIterations": 500,
+          "blockMeansUs": [
+            0.6705709999999954,
+            0.47030800000004547,
+            0.39353699999992386,
+            1.071064999999976,
+            0.35759600000005776,
+            0.30754699999999957,
+            0.31420300000002044,
+            0.2984440000000177
+          ],
+          "medianUs": 0.3755664999999908,
+          "p95BlockMeanUs": 1.071064999999976,
+          "minBlockMeanUs": 0.2984440000000177,
+          "maxBlockMeanUs": 1.071064999999976
+        },
+        "medianDeltaUs": -0.012826000000018212,
+        "medianRatio": 0.9669767052658897
+      },
+      "invalid": {
+        "operation": "invalid order input validation with canonical diagnostics in-process",
+        "executionOrder": [
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first"
+        ],
+        "native": {
+          "iterationsPerBlock": 2000,
+          "blockCount": 8,
+          "warmupIterations": 500,
+          "blockMeansUs": [
+            1.5084980000000314,
+            0.3548600000000306,
+            0.32287700000006225,
+            0.305778499999974,
+            0.3125675000000001,
+            0.6772159999999303,
+            0.2685864999999694,
+            0.250331499999902
+          ],
+          "medianUs": 0.3177222500000312,
+          "p95BlockMeanUs": 1.5084980000000314,
+          "minBlockMeanUs": 0.250331499999902,
+          "maxBlockMeanUs": 1.5084980000000314
+        },
+        "variant": {
+          "iterationsPerBlock": 2000,
+          "blockCount": 8,
+          "warmupIterations": 500,
+          "blockMeansUs": [
+            5.353836999999999,
+            5.67591850000008,
+            5.948595499999897,
+            4.3804589999999735,
+            4.543394000000035,
+            4.381077000000005,
+            3.8951040000000603,
+            4.27170799999999
+          ],
+          "medianUs": 4.46223550000002,
+          "p95BlockMeanUs": 5.948595499999897,
+          "minBlockMeanUs": 3.8951040000000603,
+          "maxBlockMeanUs": 5.948595499999897
+        },
+        "medianDeltaUs": 4.144513249999989,
+        "medianRatio": 14.044453921623624
+      }
+    },
+    "rendering": {
+      "operation": "50-order HTML list rendering in-process",
+      "executionOrder": [
+        "native-first",
+        "variant-first",
+        "native-first",
+        "variant-first",
+        "native-first",
+        "variant-first",
+        "native-first",
+        "variant-first"
+      ],
+      "native": {
+        "iterationsPerBlock": 500,
+        "blockCount": 8,
+        "warmupIterations": 250,
+        "blockMeansUs": [
+          57.69864999999982,
+          62.13401999999996,
+          55.559769999999844,
+          58.884313999999904,
+          59.037971999999634,
+          72.44310799999994,
+          59.159674,
+          55.43204199999992
+        ],
+        "medianUs": 58.961142999999765,
+        "p95BlockMeanUs": 72.44310799999994,
+        "minBlockMeanUs": 55.43204199999992,
+        "maxBlockMeanUs": 72.44310799999994
+      },
+      "variant": {
+        "iterationsPerBlock": 500,
+        "blockCount": 8,
+        "warmupIterations": 250,
+        "blockMeansUs": [
+          87.13847399999986,
+          78.5993360000002,
+          82.71570600000041,
+          90.84220000000003,
+          91.64936400000033,
+          80.16778999999997,
+          84.13199200000008,
+          80.29609000000028
+        ],
+        "medianUs": 83.42384900000025,
+        "p95BlockMeanUs": 91.64936400000033,
+        "minBlockMeanUs": 78.5993360000002,
+        "maxBlockMeanUs": 91.64936400000033
+      },
+      "medianDeltaUs": 24.46270600000048,
+      "medianRatio": 1.4148953828795445
+    },
+    "persistence": {
+      "list": {
+        "operation": "50-order scoped list with batched item lookup through direct store calls in memory",
+        "executionOrder": [
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first"
+        ],
+        "native": {
+          "iterationsPerBlock": 120,
+          "blockCount": 8,
+          "warmupIterations": 30,
+          "blockMeansUs": [
+            116.79828333333641,
+            127.02274999999948,
+            186.04186666666843,
+            162.33280833333387,
+            159.72156666666706,
+            112.46124166666505,
+            164.4805999999979,
+            181.35633333333394
+          ],
+          "medianUs": 161.02718750000048,
+          "p95BlockMeanUs": 186.04186666666843,
+          "minBlockMeanUs": 112.46124166666505,
+          "maxBlockMeanUs": 186.04186666666843
+        },
+        "variant": {
+          "iterationsPerBlock": 120,
+          "blockCount": 8,
+          "warmupIterations": 30,
+          "blockMeansUs": [
+            595.9661083333344,
+            625.8653499999999,
+            556.563216666666,
+            459.2453750000004,
+            467.35118333333503,
+            735.2554916666653,
+            775.9893833333347,
+            696.3761249999986
+          ],
+          "medianUs": 610.9157291666672,
+          "p95BlockMeanUs": 775.9893833333347,
+          "minBlockMeanUs": 459.2453750000004,
+          "maxBlockMeanUs": 775.9893833333347
+        },
+        "medianDeltaUs": 449.88854166666675,
+        "medianRatio": 3.793866977690742
+      },
+      "create": {
+        "operation": "single-order transactional creation through direct store calls in memory",
+        "executionOrder": [
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first",
+          "native-first",
+          "variant-first"
+        ],
+        "native": {
+          "iterationsPerBlock": 120,
+          "blockCount": 8,
+          "warmupIterations": 20,
+          "blockMeansUs": [
+            38.69331666666843,
+            78.81244166666572,
+            46.5247333333347,
+            108.76253333333352,
+            72.55635833333069,
+            91.05685833333155,
+            187.3921833333346,
+            40.9570833333305
+          ],
+          "medianUs": 75.6843999999982,
+          "p95BlockMeanUs": 187.3921833333346,
+          "minBlockMeanUs": 38.69331666666843,
+          "maxBlockMeanUs": 187.3921833333346
+        },
+        "variant": {
+          "iterationsPerBlock": 120,
+          "blockCount": 8,
+          "warmupIterations": 20,
+          "blockMeansUs": [
+            408.71050000000275,
+            432.1198583333323,
+            553.2372916666683,
+            489.5157666666667,
+            435.60119166666783,
+            484.8146583333346,
+            499.1844083333338,
+            501.6137166666643
+          ],
+          "medianUs": 487.1652125000006,
+          "p95BlockMeanUs": 553.2372916666683,
+          "minBlockMeanUs": 408.71050000000275,
+          "maxBlockMeanUs": 553.2372916666683
+        },
+        "medianDeltaUs": 411.4808125000024,
+        "medianRatio": 6.436798237153392
+      }
+    }
+  }
+}

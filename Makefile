@@ -34,6 +34,9 @@ check:
 	node --check tests/assert-development-loop-economics.mjs
 	node --check tests/assert-decision-workload.mjs
 	node --check tests/decision-workload-contract.mjs
+	node --check tests/assert-d2-isolation.mjs
+	node --check tests/assert-d2-boundary-diagnostics.mjs
+	bun check --no-script bin/decision-workload-boundary-probe.ts
 	bun check --no-script scripts/provision-decision-workload-db.ts
 	bun check --no-script scripts/assert-order-transaction.ts
 	node --check scripts/build-public-pages.mjs
@@ -96,9 +99,14 @@ bench-rendering:
 	node tests/assert-rendering-economics.mjs benchmarks/results/rendering-economics.json
 
 test-decision-workload:
+	node tests/assert-d2-isolation.mjs
 	node tests/decision-workload-contract.mjs --variant=native
 	node tests/decision-workload-contract.mjs --variant=hono
 	node tests/decision-workload-contract.mjs --variant=elysia
+	node tests/decision-workload-contract.mjs --variant=itty-routing
+	node tests/decision-workload-contract.mjs --variant=typebox-validation
+	node tests/decision-workload-contract.mjs --variant=kita-rendering
+	node tests/decision-workload-contract.mjs --variant=drizzle-persistence
 
 bench-decision-workload-ci: test-decision-workload
 	node bin/decision-workload-probe.mjs --ci --variant=native --artifact benchmarks/results/ci-decision-workload-native.json
@@ -107,6 +115,16 @@ bench-decision-workload-ci: test-decision-workload
 	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-hono.json
 	node bin/decision-workload-probe.mjs --ci --variant=elysia --artifact benchmarks/results/ci-decision-workload-elysia.json
 	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-elysia.json
+	node bin/decision-workload-probe.mjs --ci --variant=itty-routing --artifact benchmarks/results/ci-decision-workload-itty-routing.json
+	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-itty-routing.json
+	node bin/decision-workload-probe.mjs --ci --variant=typebox-validation --artifact benchmarks/results/ci-decision-workload-typebox-validation.json
+	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-typebox-validation.json
+	node bin/decision-workload-probe.mjs --ci --variant=kita-rendering --artifact benchmarks/results/ci-decision-workload-kita-rendering.json
+	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-kita-rendering.json
+	node bin/decision-workload-probe.mjs --ci --variant=drizzle-persistence --artifact benchmarks/results/ci-decision-workload-drizzle-persistence.json
+	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-drizzle-persistence.json
+	bun bin/decision-workload-boundary-probe.ts --ci --artifact benchmarks/results/ci-decision-workload-d2-boundary-diagnostics.json
+	node tests/assert-d2-boundary-diagnostics.mjs benchmarks/results/ci-decision-workload-d2-boundary-diagnostics.json
 
 bench-decision-workload: test-decision-workload
 	node bin/decision-workload-probe.mjs --variant=native --artifact benchmarks/results/decision-workload-native.json
@@ -115,6 +133,16 @@ bench-decision-workload: test-decision-workload
 	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-hono.json
 	node bin/decision-workload-probe.mjs --variant=elysia --artifact benchmarks/results/decision-workload-elysia.json
 	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-elysia.json
+	node bin/decision-workload-probe.mjs --variant=itty-routing --artifact benchmarks/results/decision-workload-itty-routing.json
+	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-itty-routing.json
+	node bin/decision-workload-probe.mjs --variant=typebox-validation --artifact benchmarks/results/decision-workload-typebox-validation.json
+	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-typebox-validation.json
+	node bin/decision-workload-probe.mjs --variant=kita-rendering --artifact benchmarks/results/decision-workload-kita-rendering.json
+	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-kita-rendering.json
+	node bin/decision-workload-probe.mjs --variant=drizzle-persistence --artifact benchmarks/results/decision-workload-drizzle-persistence.json
+	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-drizzle-persistence.json
+	bun bin/decision-workload-boundary-probe.ts --artifact benchmarks/results/decision-workload-d2-boundary-diagnostics.json
+	node tests/assert-d2-boundary-diagnostics.mjs benchmarks/results/decision-workload-d2-boundary-diagnostics.json
 
 build-tooling:
 	node scripts/build-tooling-economics.mjs
