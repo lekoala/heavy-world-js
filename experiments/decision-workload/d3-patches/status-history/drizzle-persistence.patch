@@ -1,0 +1,141 @@
+diff --git a/src/decision-workload/drizzle-persistence/schema.ts b/src/decision-workload/drizzle-persistence/schema.ts
+index 8fa0c87..75eff30 100644
+--- a/src/decision-workload/drizzle-persistence/schema.ts
++++ b/src/decision-workload/drizzle-persistence/schema.ts
+@@ -32,4 +32,13 @@ export const orderItems = sqliteTable('order_items', {
+   primaryKey({ columns: [table.orderId, table.position] }),
+ ]);
+ 
+-export const schema = { users, orders, orderItems };
++export const orderEvents = sqliteTable('order_events', {
++  id: integer('id').primaryKey({ autoIncrement: true }),
++  orderId: integer('order_id').notNull().references(() => orders.id, { onDelete: 'cascade' }),
++  eventType: text('event_type', { enum: ['created', 'submitted', 'confirmed'] }).notNull(),
++  createdAt: text('created_at').notNull(),
++}, (table) => [
++  index('idx_order_events_order').on(table.orderId, table.id),
++]);
++
++export const schema = { users, orders, orderItems, orderEvents };
+diff --git a/src/decision-workload/drizzle-persistence/store.ts b/src/decision-workload/drizzle-persistence/store.ts
+index 2d46d58..a64e734 100644
+--- a/src/decision-workload/drizzle-persistence/store.ts
++++ b/src/decision-workload/drizzle-persistence/store.ts
+@@ -3,8 +3,8 @@ import { and, desc, eq, inArray, like, or } from 'drizzle-orm';
+ import type { SQL } from 'drizzle-orm';
+ import { drizzle } from 'drizzle-orm/bun-sqlite';
+ import { StoreError } from '../shared/store-error';
+-import type { OrderInput, OrderItemInput, OrderRecord, OrderScope, OrderStatus, UserRecord } from '../shared/types';
+-import { orderItems, orders, schema, users } from './schema';
++import type { OrderEventRecord, OrderInput, OrderItemInput, OrderRecord, OrderScope, OrderStatus, UserRecord } from '../shared/types';
++import { orderEvents, orderItems, orders, schema, users } from './schema';
+ 
+ const itemLookupBatchSize = 500;
+ 
+@@ -80,6 +80,13 @@ export class OrderStore {
+         unit_price_cents INTEGER NOT NULL CHECK (unit_price_cents >= 0),
+         PRIMARY KEY (order_id, position)
+       );
++      CREATE TABLE IF NOT EXISTS order_events (
++        id INTEGER PRIMARY KEY AUTOINCREMENT,
++        order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
++        event_type TEXT NOT NULL CHECK (event_type IN ('created', 'submitted', 'confirmed')),
++        created_at TEXT NOT NULL
++      );
++      CREATE INDEX IF NOT EXISTS idx_order_events_order ON order_events(order_id, id);
+       CREATE INDEX IF NOT EXISTS idx_orders_owner ON orders(owner_id, id);
+       CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, id);
+     `);
+@@ -124,8 +131,15 @@ export class OrderStore {
+     }).from(orderItems).where(eq(orderItems.orderId, orderId)).orderBy(orderItems.position).all();
+   }
+ 
+-  private mapOrder(row: OrderRow, items = this.orderItems(row.id)): OrderRecord {
+-    return { ...row, items };
++  private orderEvents(orderId: number, db: OrderItemReader = this.db): OrderEventRecord[] {
++    return db.select({
++      eventType: orderEvents.eventType,
++      createdAt: orderEvents.createdAt,
++    }).from(orderEvents).where(eq(orderEvents.orderId, orderId)).orderBy(orderEvents.id).all();
++  }
++
++  private mapOrder(row: OrderRow, items = this.orderItems(row.id), events = this.orderEvents(row.id)): OrderRecord {
++    return { ...row, items, events };
+   }
+ 
+   private mapOrders(rows: OrderRow[]): OrderRecord[] {
+@@ -219,11 +233,12 @@ export class OrderStore {
+           quantity: item.quantity,
+           unitPriceCents: item.unitPriceCents,
+         }))).run();
++        tx.insert(orderEvents).values({ orderId: inserted.id, eventType: 'created', createdAt: now }).run();
+         const row = tx.select(orderSelection).from(orders)
+           .innerJoin(users, eq(users.id, orders.ownerId))
+           .where(eq(orders.id, inserted.id))
+           .get() as OrderRow;
+-        return this.mapOrder(row, this.orderItems(row.id, tx));
++        return this.mapOrder(row, this.orderItems(row.id, tx), this.orderEvents(row.id, tx));
+       });
+     } catch (error) {
+       if (error instanceof Error && error.message.includes('UNIQUE constraint failed: orders.reference')) {
+@@ -256,12 +271,14 @@ export class OrderStore {
+         throw new StoreError('forbidden', 'Only an administrator can confirm an order');
+       }
+       const nextStatus = action === 'submit' ? 'submitted' : 'confirmed';
+-      tx.update(orders).set({ status: nextStatus, updatedAt: new Date().toISOString() }).where(eq(orders.id, id)).run();
++      const changedAt = new Date().toISOString();
++      tx.update(orders).set({ status: nextStatus, updatedAt: changedAt }).where(eq(orders.id, id)).run();
++      tx.insert(orderEvents).values({ orderId: id, eventType: nextStatus, createdAt: changedAt }).run();
+       const updated = tx.select(orderSelection).from(orders)
+         .innerJoin(users, eq(users.id, orders.ownerId))
+         .where(eq(orders.id, id))
+         .get() as OrderRow;
+-      return this.mapOrder(updated, this.orderItems(updated.id, tx));
++      return this.mapOrder(updated, this.orderItems(updated.id, tx), this.orderEvents(updated.id, tx));
+     });
+   }
+ 
+diff --git a/src/decision-workload/shared/types.ts b/src/decision-workload/shared/types.ts
+index 32a4ffd..36f5651 100644
+--- a/src/decision-workload/shared/types.ts
++++ b/src/decision-workload/shared/types.ts
+@@ -1,5 +1,6 @@
+ export type Role = 'admin' | 'agent';
+ export type OrderStatus = 'draft' | 'submitted' | 'confirmed';
++export type OrderEventType = 'created' | 'submitted' | 'confirmed';
+ 
+ export interface UserRecord {
+   id: number;
+@@ -30,6 +31,11 @@ export interface OrderInput {
+   items: OrderItemInput[];
+ }
+ 
++export interface OrderEventRecord {
++  eventType: OrderEventType;
++  createdAt: string;
++}
++
+ export interface OrderRecord {
+   id: number;
+   reference: string;
+@@ -42,6 +48,7 @@ export interface OrderRecord {
+   createdAt: string;
+   updatedAt: string;
+   items: OrderItemInput[];
++  events: OrderEventRecord[];
+ }
+ 
+ export interface OrderScope {
+diff --git a/src/decision-workload/shared/views.ts b/src/decision-workload/shared/views.ts
+index d314690..ab74c60 100644
+--- a/src/decision-workload/shared/views.ts
++++ b/src/decision-workload/shared/views.ts
+@@ -118,6 +118,8 @@ export function orderDetailPage(session: SessionRecord, order: OrderRecord): str
+     <p><span class="status">${escapeHtml(order.status)}</span> · ${escapeHtml(order.customerName)} · ${escapeHtml(order.customerEmail)} · owner ${escapeHtml(order.ownerUsername)}</p>
+     <table><thead><tr><th>SKU</th><th>Quantity</th><th>Unit</th><th>Line total</th></tr></thead><tbody>${itemRows}</tbody></table>
+     <p><strong>Total ${money(order.totalCents)}</strong></p>
++    <h2>Order events</h2>
++    <ul>${order.events.map((event) => `<li>${escapeHtml(event.eventType)} at ${escapeHtml(event.createdAt)}</li>`).join('')}</ul>
+     <div class="actions">${transitions}</div>
+     <p><a href="/orders">Back to orders</a></p>`);
+ }

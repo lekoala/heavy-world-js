@@ -1,4 +1,4 @@
-.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering bench-decision-workload-ci bench-decision-workload test-decision-workload build-tooling bench-tooling-ci bench-tooling bench-aot-oriented-ci bench-aot-oriented bench-aot-factorial-ci bench-aot-factorial bench-development-loop-ci bench-development-loop docs check-public-pages ci clean
+.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering bench-decision-workload-ci bench-decision-workload bench-decision-workload-d3-ci bench-decision-workload-d3 test-decision-workload test-decision-workload-d3 build-tooling bench-tooling-ci bench-tooling bench-aot-oriented-ci bench-aot-oriented bench-aot-factorial-ci bench-aot-factorial bench-development-loop-ci bench-development-loop docs check-public-pages ci clean
 
 check:
 	bun check --no-script src
@@ -20,6 +20,7 @@ check:
 	node --check bin/rendering-economics-probe.mjs
 	node --check tests/assert-rendering-economics.mjs
 	node --check bin/decision-workload-probe.mjs
+	node --check bin/decision-workload-d3-probe.mjs
 	node --check scripts/build-tooling-economics.mjs
 	node --check bin/tooling-economics-probe.mjs
 	node --check tests/assert-tooling-economics.mjs
@@ -34,6 +35,8 @@ check:
 	node --check tests/assert-development-loop-economics.mjs
 	node --check tests/assert-decision-workload.mjs
 	node --check tests/decision-workload-contract.mjs
+	node --check tests/decision-workload-d3-contract.mjs
+	node --check tests/assert-decision-workload-d3.mjs
 	node --check tests/assert-d2-isolation.mjs
 	node --check tests/assert-d2-boundary-diagnostics.mjs
 	bun check --no-script bin/decision-workload-boundary-probe.ts
@@ -144,6 +147,17 @@ bench-decision-workload: test-decision-workload
 	bun bin/decision-workload-boundary-probe.ts --artifact benchmarks/results/decision-workload-d2-boundary-diagnostics.json
 	node tests/assert-d2-boundary-diagnostics.mjs benchmarks/results/decision-workload-d2-boundary-diagnostics.json
 
+test-decision-workload-d3:
+	node --check tests/decision-workload-d3-contract.mjs
+
+bench-decision-workload-d3-ci: test-decision-workload-d3
+	node bin/decision-workload-d3-probe.mjs --ci --artifact benchmarks/results/ci-decision-workload-d3-evolution-economics.json
+	node tests/assert-decision-workload-d3.mjs benchmarks/results/ci-decision-workload-d3-evolution-economics.json
+
+bench-decision-workload-d3: test-decision-workload-d3
+	node bin/decision-workload-d3-probe.mjs --artifact benchmarks/results/decision-workload-d3-evolution-economics.json
+	node tests/assert-decision-workload-d3.mjs benchmarks/results/decision-workload-d3-evolution-economics.json
+
 build-tooling:
 	node scripts/build-tooling-economics.mjs
 
@@ -198,7 +212,7 @@ check-public-pages:
 	node scripts/build-public-pages.mjs --check
 	node tests/assert-public-pages.mjs
 
-ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci bench-decision-workload-ci bench-tooling-ci bench-aot-oriented-ci bench-aot-factorial-ci bench-development-loop-ci
+ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci bench-decision-workload-ci bench-tooling-ci bench-aot-oriented-ci bench-aot-factorial-ci bench-development-loop-ci bench-decision-workload-d3-ci
 
 clean:
 	rm -rf dist artifacts dist-transfer artifacts-transfer dist-validation artifacts-validation generated-validation artifacts-tooling artifacts-dt3 artifacts-dt3-factorial artifacts-dle

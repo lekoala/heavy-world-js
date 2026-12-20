@@ -1,0 +1,26 @@
+diff --git a/src/decision-workload/native/validation.ts b/src/decision-workload/native/validation.ts
+index 3278efd..f30bcd5 100644
+--- a/src/decision-workload/native/validation.ts
++++ b/src/decision-workload/native/validation.ts
+@@ -51,7 +51,7 @@ export function validateOrderInput(candidate: unknown): ValidationResult {
+   if (customerName.length < 2 || customerName.length > 80) {
+     errors.push('customerName must contain between 2 and 80 characters');
+   }
+-  if (!emailPattern.test(customerEmail)) {
++  if (customerEmail !== '' && !emailPattern.test(customerEmail)) {
+     errors.push('customerEmail must be a valid email shape');
+   }
+   const items: OrderItemInput[] = input.items.map((item) => ({
+diff --git a/src/decision-workload/shared/views.ts b/src/decision-workload/shared/views.ts
+index d314690..4b58f2d 100644
+--- a/src/decision-workload/shared/views.ts
++++ b/src/decision-workload/shared/views.ts
+@@ -100,7 +100,7 @@ export function newOrderPage(session: SessionRecord, errors: string[] = [], valu
+       <input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}">
+       <label>Reference <input name="reference" value="${escapeHtml(values.reference ?? 'ORD-000001')}" required></label>
+       <label>Customer name <input name="customerName" value="${escapeHtml(values.customerName ?? 'Ada Lovelace')}" required></label>
+-      <label>Customer email <input name="customerEmail" type="email" value="${escapeHtml(values.customerEmail ?? 'ada@example.com')}" required></label>
++      <label>Customer email <input name="customerEmail" type="email" value="${escapeHtml(values.customerEmail ?? 'ada@example.com')}"></label>
+       <label>Items <textarea name="itemsText" rows="4" required>${escapeHtml(values.itemsText ?? defaultItemsText())}</textarea></label>
+       <p class="muted">One item per line: sku, quantity, unit price in cents.</p>
+       <button type="submit">Create draft order</button>

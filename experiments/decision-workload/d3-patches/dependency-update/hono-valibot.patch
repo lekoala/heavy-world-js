@@ -1,0 +1,35 @@
+diff --git a/bun.lock b/bun.lock
+index 53790af..daf4d58 100644
+--- a/bun.lock
++++ b/bun.lock
+@@ -13,7 +13,7 @@
+         "hono": "4.13.24",
+         "itty-router": "5.0.24",
+         "typia": "15.5.0",
+-        "valibot": "1.5.0",
++        "valibot": "1.6.0",
+         "zod": "4.6.7",
+       },
+       "devDependencies": {
+@@ -507,7 +507,7 @@
+ 
+     "util-deprecate": ["util-deprecate@1.0.2", "", {}, "sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw=="],
+ 
+-    "valibot": ["valibot@1.5.0", "", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-nil6AkP2TChWL43Z5uJ6GTxX01CUA+g8LWUM+N/rB9NBbkUMaUsi9PUNzlUPgoKASgmx9f7eGOYpJ04/fSa6FQ=="],
++    "valibot": ["valibot@1.6.0", "", { "peerDependencies": { "typescript": ">=5" }, "optionalPeers": ["typescript"] }, "sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ=="],
+ 
+     "webpack-virtual-modules": ["webpack-virtual-modules@0.6.2", "", {}, "sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ=="],
+ 
+diff --git a/package.json b/package.json
+index 0577ce5..89e9954 100644
+--- a/package.json
++++ b/package.json
+@@ -39,7 +39,7 @@
+     "hono": "4.13.24",
+     "itty-router": "5.0.24",
+     "typia": "15.5.0",
+-    "valibot": "1.5.0",
++    "valibot": "1.6.0",
+     "zod": "4.6.7"
+   },
+   "devDependencies": {

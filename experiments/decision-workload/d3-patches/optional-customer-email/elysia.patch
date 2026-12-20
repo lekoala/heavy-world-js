@@ -1,0 +1,26 @@
+diff --git a/src/decision-workload/elysia/validation.ts b/src/decision-workload/elysia/validation.ts
+index c1c33e4..b18f4fe 100644
+--- a/src/decision-workload/elysia/validation.ts
++++ b/src/decision-workload/elysia/validation.ts
+@@ -39,7 +39,7 @@ export const orderItemSchema = t.Object({
+ export const orderBodySchema = t.Object({
+   reference: trimmedPattern('^\\s*ORD-[0-9]{6}\\s*$', orderValidationMessages.reference),
+   customerName: trimmedPattern('^\\s*\\S[\\s\\S]{0,78}\\S\\s*$', orderValidationMessages.customerName),
+-  customerEmail: trimmedPattern('^\\s*[^@\\s]+@[^@\\s]+\\.[^@\\s]+\\s*$', orderValidationMessages.customerEmail),
++  customerEmail: trimmedPattern('^\\s*([^@\\s]+@[^@\\s]+\\.[^@\\s]+)?\\s*$', orderValidationMessages.customerEmail),
+   items: t.Array(orderItemSchema, {
+     minItems: 1,
+     maxItems: 5,
+diff --git a/src/decision-workload/shared/views.ts b/src/decision-workload/shared/views.ts
+index d314690..4b58f2d 100644
+--- a/src/decision-workload/shared/views.ts
++++ b/src/decision-workload/shared/views.ts
+@@ -100,7 +100,7 @@ export function newOrderPage(session: SessionRecord, errors: string[] = [], valu
+       <input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}">
+       <label>Reference <input name="reference" value="${escapeHtml(values.reference ?? 'ORD-000001')}" required></label>
+       <label>Customer name <input name="customerName" value="${escapeHtml(values.customerName ?? 'Ada Lovelace')}" required></label>
+-      <label>Customer email <input name="customerEmail" type="email" value="${escapeHtml(values.customerEmail ?? 'ada@example.com')}" required></label>
++      <label>Customer email <input name="customerEmail" type="email" value="${escapeHtml(values.customerEmail ?? 'ada@example.com')}"></label>
+       <label>Items <textarea name="itemsText" rows="4" required>${escapeHtml(values.itemsText ?? defaultItemsText())}</textarea></label>
+       <p class="muted">One item per line: sku, quantity, unit price in cents.</p>
+       <button type="submit">Create draft order</button>

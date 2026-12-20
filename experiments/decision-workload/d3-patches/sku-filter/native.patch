@@ -1,0 +1,66 @@
+diff --git a/src/decision-workload/native/app.ts b/src/decision-workload/native/app.ts
+index 2e23eff..3e00dd4 100644
+--- a/src/decision-workload/native/app.ts
++++ b/src/decision-workload/native/app.ts
+@@ -80,11 +80,13 @@ export function createDecisionApp(dbPath: string): DecisionApp {
+       if (url.pathname === '/orders' && request.method === 'GET') {
+         const status = parseStatusFilter(url.searchParams.get('status'));
+         const query = url.searchParams.get('q')?.trim() || undefined;
+-        const orders = store.listOrders({ userId: session.userId, role: session.role }, { status, query });
+-        return html(ordersPage(session, orders, { status, query }));
++        const sku = url.searchParams.get('sku')?.trim() || undefined;
++        const orders = store.listOrders({ userId: session.userId, role: session.role }, { status, query, sku });
++        return html(ordersPage(session, orders, { status, query, sku }));
+       }
+       if (url.pathname === '/orders/export.json' && request.method === 'GET') {
+-        const orders = store.listOrders({ userId: session.userId, role: session.role }, {}, null);
++        const sku = url.searchParams.get('sku')?.trim() || undefined;
++        const orders = store.listOrders({ userId: session.userId, role: session.role }, { sku }, null);
+         return json({ orders });
+       }
+       if (url.pathname === '/orders/new' && request.method === 'GET') {
+diff --git a/src/decision-workload/shared/store.ts b/src/decision-workload/shared/store.ts
+index 614381c..6ec17c9 100644
+--- a/src/decision-workload/shared/store.ts
++++ b/src/decision-workload/shared/store.ts
+@@ -153,7 +153,7 @@ export class OrderStore {
+     `;
+   }
+ 
+-  listOrders(scope: OrderScope, filters: { status?: OrderStatus | undefined; query?: string | undefined }, limit: number | null = 100): OrderRecord[] {
++  listOrders(scope: OrderScope, filters: { status?: OrderStatus | undefined; query?: string | undefined; sku?: string | undefined }, limit: number | null = 100): OrderRecord[] {
+     const where: string[] = [];
+     const parameters: Array<string | number> = [];
+     if (scope.role !== 'admin') {
+@@ -169,6 +169,10 @@ export class OrderStore {
+       const pattern = `%${filters.query}%`;
+       parameters.push(pattern, pattern, pattern);
+     }
++    if (filters.sku) {
++      where.push('EXISTS (SELECT 1 FROM order_items WHERE order_items.order_id = orders.id AND order_items.sku = ?)');
++      parameters.push(filters.sku);
++    }
+     if (limit !== null) {
+       parameters.push(limit);
+     }
+diff --git a/src/decision-workload/shared/views.ts b/src/decision-workload/shared/views.ts
+index d314690..7ff3bc7 100644
+--- a/src/decision-workload/shared/views.ts
++++ b/src/decision-workload/shared/views.ts
+@@ -63,7 +63,7 @@ export function loginPage(error = ''): string {
+     <p class="muted">Fixture users: admin/admin-password and agent/agent-password.</p>`);
+ }
+ 
+-export function ordersPage(session: SessionRecord, orders: OrderRecord[], filters: { status?: OrderStatus | undefined; query?: string | undefined }, notice = ''): string {
++export function ordersPage(session: SessionRecord, orders: OrderRecord[], filters: { status?: OrderStatus | undefined; query?: string | undefined; sku?: string | undefined }, notice = ''): string {
+   const rows = orders.map((order) => `
+     <tr>
+       <td><a href="/orders/${order.id}">${escapeHtml(order.reference)}</a></td>
+@@ -79,6 +79,7 @@ export function ordersPage(session: SessionRecord, orders: OrderRecord[], filter
+     <form method="get" action="/orders" class="actions">
+       <label>Status <select name="status">${statusOptions(filters.status)}</select></label>
+       <label>Search <input name="q" value="${escapeHtml(filters.query ?? '')}"></label>
++      <label>SKU <input name="sku" value="${escapeHtml(filters.sku ?? '')}"></label>
+       <button type="submit">Filter</button>
+     </form>
+     <table>

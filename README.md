@@ -34,7 +34,7 @@ These are observations inside explicit validity perimeters, not universal laws.
 | [Compiler Provisioning Tax](experiments/compiler-provisioning-tax/README.md) | Typia, `ttsc`, TypeScript-Go and isolated cache layers | Feasibility |
 | [Rendering Economics](experiments/rendering-economics/README.md) | String, array, tagged-template and generator rendering under Node.js and Bun | Controlled evidence · isolated mechanics |
 | [Development Loop Economics](experiments/development-loop-economics/README.md) | Equivalent analyzer evolution in TypeScript/Bun and release Rust | Feasibility |
-| [Dependency Economics](experiments/decision-workload/README.md) | The same order-management contract across framework composition and isolated marginal dependencies | Controlled evidence · application-shaped contract |
+| [Dependency Economics](experiments/decision-workload/README.md) | The same order-management contract across framework composition, isolated marginal dependencies and controlled evolutions | Controlled evidence · application-shaped contract |
 
 ## Research principles
 
@@ -76,4 +76,4 @@ Raw artifacts live under `benchmarks/results/`; detailed reports live under `exp
 
 ## Status
 
-The repository contains controlled isolation evidence, some framework-transfer evidence and feasibility probes. It does not yet contain evidence from production-real applications for these conclusions. The next major research direction is evolutionary Dependency Economics using the Decision Workload as common evidence infrastructure, now that isolated marginal dependencies have been measured without combining them.
+The repository contains controlled isolation evidence, some framework-transfer evidence and feasibility probes. It does not yet contain evidence from production-real applications for these conclusions. D3 has produced first Evolution Economics evidence with independent controlled patches. The next major research direction is dependency scaling and interaction economics: how adoption boundaries move as application surface grows, followed by cumulative evolution and composed dependency interaction.

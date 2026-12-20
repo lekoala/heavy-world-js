@@ -157,7 +157,7 @@ Creation touches 6 files in every variant once canonical shape normalization and
 - The implementations aim to be competent and idiomatic, but a different programmer could organize them differently. Architecture Economics must separate implementation style from dependency choice.
 - Variants are measured in separate sequential executions. Warm timing differences are noise-sensitive and must not be treated as a framework ranking.
 - Canonical input-shape normalization and field whitelisting are deliberately shared. D1 therefore measures validation-rule expression, lifecycle integration and diagnostic adaptation, not whether a schema library could own the entire input-normalization boundary; that belongs to a dedicated validation dependency experiment.
-- No evolution is imposed yet. D1 cannot answer maintenance cost; it only prepares the common application baseline needed to measure it. Developer edit/check/test feedback is likewise not measured here: cold startup is lifecycle evidence, not a DX proxy, and must remain a separate cost in D3.
+- No evolution is imposed in D1 itself. D1 cannot answer maintenance cost; it only prepares the common application baseline needed to measure it. Developer edit/check/test feedback is likewise not measured here: cold startup is lifecycle evidence, not a DX proxy. D3 now provides first controlled evolution evidence in a separate report.
 
 ## Reproduction
 
@@ -172,7 +172,7 @@ The CI artifacts are not committed. The full artifacts are committed because the
 ## Next questions
 
 1. **D2 — Marginal Dependency Economics:** now reported in [the D2 marginal dependency report](d2-marginal-dependency-economics.md); dependencies remain deliberately uncombined.
-2. **D3 — Evolution Economics:** impose the same business changes on the equivalent applications and measure change surface, contract updates, dependency maintenance and feedback cost.
+2. **D3 — Evolution Economics:** now reported in [the D3 evolution economics report](d3-evolution-economics.md); independent patches measure implementation surface, correctness, machine feedback and dependency-update behavior.
 3. **Architecture Economics:** implement direct, composed and layered versions of order creation/transition while preserving behavior; measure modification impact, not only execution cost.
 4. **Persistence & Representation Economics:** separate SQL rows, domain objects and response representations instead of treating rows as sufficient domain evidence.
 5. **Request Lifetime & Context:** compare explicit context propagation with implicit asynchronous context under concurrent requests, transactions and tests.

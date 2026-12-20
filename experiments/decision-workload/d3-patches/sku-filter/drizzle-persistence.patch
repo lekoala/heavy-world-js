@@ -1,0 +1,72 @@
+diff --git a/src/decision-workload/drizzle-persistence/app.ts b/src/decision-workload/drizzle-persistence/app.ts
+index 5e360cc..cda9735 100644
+--- a/src/decision-workload/drizzle-persistence/app.ts
++++ b/src/decision-workload/drizzle-persistence/app.ts
+@@ -80,11 +80,13 @@ export function createDecisionApp(dbPath: string): DecisionApp {
+       if (url.pathname === '/orders' && request.method === 'GET') {
+         const status = parseStatusFilter(url.searchParams.get('status'));
+         const query = url.searchParams.get('q')?.trim() || undefined;
+-        const orders = store.listOrders({ userId: session.userId, role: session.role }, { status, query });
+-        return html(ordersPage(session, orders, { status, query }));
++        const sku = url.searchParams.get('sku')?.trim() || undefined;
++        const orders = store.listOrders({ userId: session.userId, role: session.role }, { status, query, sku });
++        return html(ordersPage(session, orders, { status, query, sku }));
+       }
+       if (url.pathname === '/orders/export.json' && request.method === 'GET') {
+-        const orders = store.listOrders({ userId: session.userId, role: session.role }, {}, null);
++        const sku = url.searchParams.get('sku')?.trim() || undefined;
++        const orders = store.listOrders({ userId: session.userId, role: session.role }, { sku }, null);
+         return json({ orders });
+       }
+       if (url.pathname === '/orders/new' && request.method === 'GET') {
+diff --git a/src/decision-workload/drizzle-persistence/store.ts b/src/decision-workload/drizzle-persistence/store.ts
+index 2d46d58..dd9abdc 100644
+--- a/src/decision-workload/drizzle-persistence/store.ts
++++ b/src/decision-workload/drizzle-persistence/store.ts
+@@ -1,5 +1,5 @@
+ import { Database } from 'bun:sqlite';
+-import { and, desc, eq, inArray, like, or } from 'drizzle-orm';
++import { and, desc, eq, inArray, like, or, sql } from 'drizzle-orm';
+ import type { SQL } from 'drizzle-orm';
+ import { drizzle } from 'drizzle-orm/bun-sqlite';
+ import { StoreError } from '../shared/store-error';
+@@ -165,7 +165,7 @@ export class OrderStore {
+     return rows as OrderRow[];
+   }
+ 
+-  listOrders(scope: OrderScope, filters: { status?: OrderStatus | undefined; query?: string | undefined }, limit: number | null = 100): OrderRecord[] {
++  listOrders(scope: OrderScope, filters: { status?: OrderStatus | undefined; query?: string | undefined; sku?: string | undefined }, limit: number | null = 100): OrderRecord[] {
+     const conditions: SQL[] = [];
+     if (scope.role !== 'admin') {
+       conditions.push(eq(orders.ownerId, scope.userId));
+@@ -181,6 +181,9 @@ export class OrderStore {
+         like(orders.customerEmail, pattern),
+       ) as SQL);
+     }
++    if (filters.sku) {
++      conditions.push(sql`EXISTS (SELECT 1 FROM ${orderItems} WHERE ${orderItems.orderId} = ${orders.id} AND ${orderItems.sku} = ${filters.sku})` as SQL);
++    }
+     const where = conditions.length > 0 ? and(...conditions) : undefined;
+     return this.mapOrders(this.orderRows(where, limit));
+   }
+diff --git a/src/decision-workload/shared/views.ts b/src/decision-workload/shared/views.ts
+index d314690..7ff3bc7 100644
+--- a/src/decision-workload/shared/views.ts
++++ b/src/decision-workload/shared/views.ts
+@@ -63,7 +63,7 @@ export function loginPage(error = ''): string {
+     <p class="muted">Fixture users: admin/admin-password and agent/agent-password.</p>`);
+ }
+ 
+-export function ordersPage(session: SessionRecord, orders: OrderRecord[], filters: { status?: OrderStatus | undefined; query?: string | undefined }, notice = ''): string {
++export function ordersPage(session: SessionRecord, orders: OrderRecord[], filters: { status?: OrderStatus | undefined; query?: string | undefined; sku?: string | undefined }, notice = ''): string {
+   const rows = orders.map((order) => `
+     <tr>
+       <td><a href="/orders/${order.id}">${escapeHtml(order.reference)}</a></td>
+@@ -79,6 +79,7 @@ export function ordersPage(session: SessionRecord, orders: OrderRecord[], filter
+     <form method="get" action="/orders" class="actions">
+       <label>Status <select name="status">${statusOptions(filters.status)}</select></label>
+       <label>Search <input name="q" value="${escapeHtml(filters.query ?? '')}"></label>
++      <label>SKU <input name="sku" value="${escapeHtml(filters.sku ?? '')}"></label>
+       <button type="submit">Filter</button>
+     </form>
+     <table>

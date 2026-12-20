@@ -62,6 +62,7 @@ const dt3 = readJson('benchmarks/results/aot-oriented-design.json');
 const dt3Factorial = readJson('benchmarks/results/aot-oriented-factorial.json');
 const developmentLoop = readJson('benchmarks/results/development-loop-economics.json');
 const decisionWorkloadD2Boundary = readJson('benchmarks/results/decision-workload-d2-boundary-diagnostics.json');
+const decisionWorkloadD3 = readJson('benchmarks/results/decision-workload-d3-evolution-economics.json');
 const decisionWorkload = Object.fromEntries(['native', 'hono', 'elysia', 'itty-routing', 'typebox-validation', 'kita-rendering', 'drizzle-persistence'].map((variant) => [
   variant,
   readJson(`benchmarks/results/decision-workload-${variant}.json`),
@@ -73,6 +74,9 @@ for (const [variant, artifact] of Object.entries(decisionWorkload)) {
 }
 if (decisionWorkloadD2Boundary.profile !== 'full') {
   throw new Error('decision workload boundary diagnostics must use the full-profile artifact');
+}
+if (decisionWorkloadD3.profile !== 'full' || decisionWorkloadD3.artifact !== 'decision-workload-d3-evolution-economics') {
+  throw new Error('decision workload D3 must use the full-profile evolution artifact');
 }
 
 const aotCold = aot.httpCold.summary;
@@ -163,6 +167,54 @@ ${d2Rows.map((row) => `<tr><td>${row.label}</td><td>${row.dependency}</td><td>${
 <p class="caption">Line counts are nonblank/non-comment application-owned lines assigned to the substituted boundary. Mechanism diagnostics are in-process microbenchmarks interleaved in alternating native-first/variant-first blocks; they isolate library cost but are not deployed application capacity measurements. Logical bytes include metadata and type artifacts.</p>
 </section>`;
 
+function d3Cell(id) {
+  return decisionWorkloadD3.cells.find((cell) => cell.id === id);
+}
+
+function d3PatchLines(cell) {
+  return `${cell.surface.addedLines}/${cell.surface.deletedLines}`;
+}
+
+function d3CellsForScenario(scenario) {
+  return decisionWorkloadD3.cells.filter((cell) => cell.scenario === scenario);
+}
+
+const d3ApplicationCells = decisionWorkloadD3.cells.filter((cell) => !cell.dependencyUpdate);
+const d3TypecheckDeltas = d3ApplicationCells.map((cell) => cell.validation.typecheck.deltaMs);
+const d3TypecheckDeltaMedian = median(d3TypecheckDeltas);
+const d3TypecheckDeltaMinimum = Math.min(...d3TypecheckDeltas);
+const d3TypecheckDeltaMaximum = Math.max(...d3TypecheckDeltas);
+const d3DeleteCells = d3CellsForScenario('delete-order');
+const d3DeleteAddedRange = `${Math.min(...d3DeleteCells.map((cell) => cell.surface.addedLines))}–${Math.max(...d3DeleteCells.map((cell) => cell.surface.addedLines))}`;
+const d3ContextualCells = d3CellsForScenario('contextual-permission');
+const d3StatusNative = d3Cell('status-history:native');
+const d3StatusKita = d3Cell('status-history:kita-rendering');
+const d3StatusDrizzle = d3Cell('status-history:drizzle-persistence');
+const d3SkuNative = d3Cell('sku-filter:native');
+const d3SkuDrizzle = d3Cell('sku-filter:drizzle-persistence');
+const d3EmailHono = d3Cell('optional-customer-email:hono');
+const d3EmailCompact = ['native', 'elysia', 'typebox-validation', 'kita-rendering'].map((variant) => d3Cell(`optional-customer-email:${variant}`));
+const d3UpdateCells = d3CellsForScenario('dependency-update');
+const d3UpdateApplicationFiles = d3UpdateCells.map((cell) => cell.surface.files.filter((file) => file.boundary !== 'dependency-manifest').length);
+const d3UpdateInstalls = d3UpdateCells.map((cell) => cell.validation.install.wallMs.toFixed(1)).join(' / ');
+const d3ContractRange = `${Math.min(...decisionWorkloadD3.cells.map((cell) => cell.validation.contract.medianMs)).toFixed(1)}–${Math.max(...decisionWorkloadD3.cells.map((cell) => cell.validation.contract.medianMs)).toFixed(1)}`;
+const d3DrizzleTypecheckRange = `${Math.min(...d3ApplicationCells.filter((cell) => cell.variant === 'drizzle-persistence').map((cell) => cell.validation.typecheck.evolvedMedianMs)).toFixed(1)}–${Math.max(...d3ApplicationCells.filter((cell) => cell.variant === 'drizzle-persistence').map((cell) => cell.validation.typecheck.evolvedMedianMs)).toFixed(1)}`;
+const d3ComparisonTable = `<section>
+<h2>D3 evolution economics evidence</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Controlled evolution</th><th>Measured implementation surface</th><th>Research reading inside the perimeter</th></tr></thead>
+<tbody>
+<tr><td>Add draft-order deletion</td><td>${d3DeleteAddedRange} added nonblank lines across seven cells; three files touched in every cell</td><td>Cost is mostly invariant propagation across composition, persistence and rendering, not route declaration speed.</td></tr>
+<tr><td>Add contextual high-value permission</td><td>Identical one-file ${d3PatchLines(d3ContextualCells[0])} patch for native, Hono and Elysia</td><td>When the guarantee is already a domain/persistence invariant, framework composition does not change the evolution patch.</td></tr>
+<tr><td>Make customer email optional</td><td>Hono/Valibot ${d3PatchLines(d3EmailHono)}; native, Elysia, TypeBox and Kita ${d3PatchLines(d3EmailCompact[0])}</td><td>Exact diagnostic preservation determines cost; compact schema patterns and explicit rule composition have different readability tradeoffs not captured by line count.</td></tr>
+<tr><td>Add transactional status history</td><td>native/Kita ${d3PatchLines(d3StatusNative)} in ${d3StatusNative.surface.filesChanged} files versus Drizzle ${d3PatchLines(d3StatusDrizzle)} in ${d3StatusDrizzle.surface.filesChanged} files</td><td>The ORM adds schema metadata, mapping and transaction-aware propagation while raw DDL and database constraints remain necessary.</td></tr>
+<tr><td>Add exact relational SKU filter</td><td>native ${d3PatchLines(d3SkuNative)} versus Drizzle ${d3PatchLines(d3SkuDrizzle)}</td><td>Physical surface is nearly identical and the Drizzle implementation still embeds a relational SQL EXISTS fragment.</td></tr>
+<tr><td>Apply real stable dependency updates</td><td>${d3UpdateApplicationFiles.join(' / ')} application files for Hono / Valibot / Elysia; only manifests and lockfiles change</td><td>Updates pass for this narrow used API surface, showing that adoption cost and maintenance cost are separate dimensions—not that every application migration is free.</td></tr>
+</tbody>
+</table></div>
+<p class="caption">Patch lines are nonblank added/deleted diff lines in independent patches against the same post-D2 baseline. They measure implementation surface, not human productivity. The paired type-check delta across application-evolution cells is median ${d3TypecheckDeltaMedian >= 0 ? '+' : ''}${d3TypecheckDeltaMedian.toFixed(1)} ms, range ${d3TypecheckDeltaMinimum.toFixed(1)}–${d3TypecheckDeltaMaximum.toFixed(1)} ms; small deltas remain noise-sensitive. Evolved Drizzle closure type-checks are ${d3DrizzleTypecheckRange} ms, scenario-contract medians are ${d3ContractRange} ms, and warm cached update installs are ${d3UpdateInstalls} ms; these are feedback-loop measurements, not throughput or clean-machine installation evidence.</p>
+</section>`;
+
 const dleTextSurface = developmentLoop.scenarios['text-output'].changeSurface;
 const dleDistribution = developmentLoop.scenarios.base.distribution;
 
@@ -248,6 +300,7 @@ const experimentLinks = {
   developmentLoop: `${repository}/blob/main/experiments/development-loop-economics/README.md`,
   decisionWorkload: `${repository}/blob/main/experiments/decision-workload/README.md`,
   decisionWorkloadD2: `${repository}/blob/main/experiments/decision-workload/d2-marginal-dependency-economics.md`,
+  decisionWorkloadD3: `${repository}/blob/main/experiments/decision-workload/d3-evolution-economics.md`,
 };
 
 function observationCard(number, title, maturity, statusClass, observation, evidence, limit, href) {
@@ -294,7 +347,7 @@ ${observationCard('03', 'Guarantees are not free', 'Synthesis · Controlled supp
 ${observationCard('04', 'Distribution is part of the design', 'Synthesis · Mixed support', 'active', 'A tool that is fast to execute is not necessarily cheap to provision, compile, install or distribute.', `The Typia/ttsc cold probe records ${gib(goBuildBytes).toFixed(2)} GiB of intermediate Go cache versus a ${mib(pluginBytes).toFixed(1)} MiB reusable transformer; in the analyzer lifecycle, the self-contained Bun AOT executable is ${mib(dleDistribution.typeScriptAotExecutableBytes).toFixed(1)} MiB versus ${mib(dleDistribution.rustExecutableBytes).toFixed(2)} MiB for Rust.`, 'Linux x86_64, logical bytes and pinned toolchains; supply-chain-safe artifact distribution remains open.', 'findings.html#distribution-is-part-of-the-design')}
 ${observationCard('05', 'Development and production have different optima', 'Synthesis · Feasibility support', 'active', 'The fastest feedback loop and the fastest execution lane can be different architectural choices.', `In the small analyzer evolution probe, the TypeScript JIT combined edit-check-test median is ${ms(developmentLoopAggregate('combinedLoop', 'typescript-jit', 'wallMs'))} versus ${ms(developmentLoopAggregate('combinedLoop', 'rust-release', 'wallMs'))} for Rust, while the runtime-only contract is ${ms(developmentLoopAggregate('contract', 'rust-release', 'wallMs'))} for Rust versus ${ms(developmentLoopAggregate('contract', 'typescript-jit', 'wallMs'))} for TypeScript JIT.`, 'One warm dependency-free single-file analyzer; no watch mode, cargo graph or human productivity measurement.', 'findings.html#development-and-production-have-different-optima')}
 ${observationCard('06', 'Compiler guidance is not a performance budget', 'Synthesis · Controlled negative evidence', 'measured', 'A compiler diagnostic can reveal specialization opportunities without proving that removing it improves measured performance.', 'In the DT3 factorial follow-up, the compiler-guided hash has no stable cross-runtime wall-time win even though byte representation robustly improves memory.', 'Specific to Bun 1.5, this analyzer and these inputs; it is evidence about evidence quality, not a general claim that compiler diagnostics are useless.', 'findings.html#compiler-guidance-is-not-a-performance-budget')}
-${observationCard('07', 'Dependencies have adoption boundaries', 'Synthesis · Controlled application-shaped support', 'measured', 'A dedicated dependency is not automatically profitable at small fixed application scale; exact guarantees and boundary size determine whether its abstraction cost is repaid.', `In D2, isolated substitutions change boundary-owned code lines by ${d2BoundaryLineSummary} for routing/validation/rendering/persistence while introducing ${d2DependencySizeSummary} of logical dependency closure. Interleaved mechanism evidence is mixed: TypeBox valid-input checking is near parity, while Drizzle list/creation mechanisms are ${decisionWorkloadD2Boundary.boundaries.persistence.list.medianRatio.toFixed(2)}×/${decisionWorkloadD2Boundary.boundaries.persistence.create.medianRatio.toFixed(2)}× native in memory.`, 'One small fixed workload; the experiment deliberately does not measure larger route/rule/template/table scaling or dependency composition.', 'findings.html#dependencies-have-adoption-boundaries')}
+${observationCard('07', 'Dependencies have adoption boundaries', 'Synthesis · Controlled application-shaped support', 'measured', 'A dedicated dependency is not automatically profitable at small fixed application scale; exact guarantees, boundary size and evolution shape determine whether its abstraction cost is repaid.', `In D2, isolated substitutions change boundary-owned code lines by ${d2BoundaryLineSummary} for routing/validation/rendering/persistence while introducing ${d2DependencySizeSummary} of logical dependency closure. In D3, transactional status history is ${d3PatchLines(d3StatusNative)} in native/Kita versus ${d3PatchLines(d3StatusDrizzle)} in Drizzle, while the contextual permission patch is identical across native, Hono and Elysia because the invariant is store-owned.`, 'One small fixed workload with independent patches; the experiment does not measure larger scaling, cumulative evolution, composed dependency interaction or human productivity.', 'findings.html#dependencies-have-adoption-boundaries')}
 </div>
 </section>
 
@@ -318,11 +371,12 @@ ${programmeCard('04', 'Developer Tooling Economics', 'Stylelint, Biome, TypeScri
 ${programmeCard('05', 'Development Loop Economics', 'Checking, compiling, testing, patching and distribution in TypeScript/Bun and Rust', 'Feasibility', 'active', [
   { label: 'Development-loop research', href: 'research/development-loop-economics.html' },
 ], 'Measures small functional evolutions of equivalent analyzers without claiming human productivity evidence.')}
-${programmeCard('06', 'Dependency & Architecture Economics', 'Decision workload, application architecture, persistence and dependency composition', 'Controlled evidence · Application-shaped contract', 'measured', [
+${programmeCard('06', 'Dependency & Architecture Economics', 'Decision workload, application architecture, persistence evolution and dependency maintenance', 'Controlled evidence · Application-shaped contract', 'measured', [
   { label: 'Dependency economics research', href: 'research/dependency-economics.html' },
   { label: 'D1 framework composition report', href: `${repository}/blob/main/experiments/decision-workload/README.md` },
   { label: 'D2 marginal dependency report', href: `${repository}/blob/main/experiments/decision-workload/d2-marginal-dependency-economics.md` },
-], 'Compares framework composition in the same order-management contract and then isolates the marginal cost of routing, validation, rendering and persistence dependencies; architecture and evolution costs remain open research questions.')}
+  { label: 'D3 evolution economics report', href: `${repository}/blob/main/experiments/decision-workload/d3-evolution-economics.md` },
+], 'Compares framework composition, isolated marginal dependencies and controlled application evolutions in the same order-management contract; scaling and composed dependency interaction remain open research questions.')}
 </div>
 </section>
 
@@ -809,13 +863,13 @@ files.set('docs/research/development-loop-economics.html', researchPage({
 
 files.set('docs/research/dependency-economics.html', researchPage({
   title: 'Dependency Economics',
-  subtitle: 'A case study of framework composition and marginal dependency adoption in the same order-management workload',
-  subjectHtml: '<p>The workload is a small server-rendered order-management application using <a href="https://bun.com/">Bun</a>, <a href="https://hono.dev/">Hono</a>, <a href="https://elysiajs.com/">Elysia</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://github.com/sinclairzx81/typebox">TypeBox</a>, <a href="https://github.com/kwhitley/itty-router">itty-router</a>, <a href="https://html.kitajs.org/">Kita HTML</a>, <a href="https://orm.drizzle.team/">Drizzle ORM</a> and <code>bun:sqlite</code>. D1 compares native, Hono and Elysia composition. D2 starts from the native baseline and substitutes one dedicated dependency at a time: routing, validation, rendering or persistence.</p>',
+  subtitle: 'A case study of framework composition, marginal dependency adoption and controlled application evolution in the same order-management workload',
+  subjectHtml: '<p>The workload is a small server-rendered order-management application using <a href="https://bun.com/">Bun</a>, <a href="https://hono.dev/">Hono</a>, <a href="https://elysiajs.com/">Elysia</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://github.com/sinclairzx81/typebox">TypeBox</a>, <a href="https://github.com/kwhitley/itty-router">itty-router</a>, <a href="https://html.kitajs.org/">Kita HTML</a>, <a href="https://orm.drizzle.team/">Drizzle ORM</a> and <code>bun:sqlite</code>. D1 compares native, Hono and Elysia composition. D2 starts from the native baseline and substitutes one dedicated dependency at a time: routing, validation, rendering or persistence. D3 applies independent controlled evolutions—CRUD addition, contextual permission, contract propagation, transactional history, relational filtering and dependency updates—against the unchanged post-D2 baseline.</p>',
   motivationTitle: 'Why dependency economics?',
   motivationHtml: '<p>The research question is not which stack or library wins a benchmark. It is when each dependency becomes profitable: what application code disappears, what dependency surface appears, which framework concepts become implicit and which correctness glue remains application-owned.</p>',
   hypothesis: 'Dependencies should remove repetitive application ownership as a boundary grows, but a small fixed contract may not cross that profitability boundary: exact mixed JSON/form semantics, canonical diagnostics, strict route shape, escaping discipline and database constraints can reintroduce application glue before any composition benefit appears.',
-  design: 'D1 implements the same fixed behavioral contract in native Bun, Hono with Valibot invoked through the Standard Schema interface, and Elysia with integrated TypeBox validation. D2 then isolates one dependency boundary at a time against the unchanged native baseline: itty-router for routing, TypeBox for validation, Kita HTML for rendering and Drizzle ORM over bun:sqlite for persistence. Structure, dependency closure, cold lifecycle, warm behavior, transactional creation, hidden concepts, contract-fit glue and request traceability are measured separately rather than collapsed into one framework score.',
-  correctness: 'All seven variants pass the same HTTP integration contract, including authentication, CSRF and alternate mutation-route spellings, scoped authorization, trimming, numeric-string normalization, ignored unknown fields, multiline customer names, malformed JSON, canonical field-specific validation diagnostics with row-count precedence, invalid-form repopulation, complete scoped export beyond the HTML list cap and multi-batch export beyond the order-item lookup batch size, error representations, state transitions, duplicate references, transaction rollback, and HTML text/attribute injection regressions. A static isolation assertion also prevents non-target D2 files from drifting away from the native baseline.',
+  design: 'D1 implements the same fixed behavioral contract in native Bun, Hono with Valibot invoked through the Standard Schema interface, and Elysia with integrated TypeBox validation. D2 then isolates one dependency boundary at a time against the unchanged native baseline: itty-router for routing, TypeBox for validation, Kita HTML for rendering and Drizzle ORM over bun:sqlite for persistence. Structure, dependency closure, cold lifecycle, warm behavior, transactional creation, hidden concepts, contract-fit glue and request traceability are measured separately rather than collapsed into one framework score. D3 then measures implementation surface, paired before/after type-check feedback, scenario correctness and dependency-update behavior separately; it does not measure human productivity.',
+  correctness: 'All seven variants pass the same HTTP integration contract, including authentication, CSRF and alternate mutation-route spellings, scoped authorization, trimming, numeric-string normalization, ignored unknown fields, multiline customer names, malformed JSON, canonical field-specific validation diagnostics with row-count precedence, invalid-form repopulation, complete scoped export beyond the HTML list cap and multi-batch export beyond the order-item lookup batch size, error representations, state transitions, duplicate references, transaction rollback, and HTML text/attribute injection regressions. A static isolation assertion also prevents non-target D2 files from drifting away from the native baseline. Every D3 cell applies cleanly, passes type checking and passes a scenario-specific HTTP contract; dependency-update cells verify the installed target package version.',
   question: 'When do HTTP composition, validation, rendering and persistence dependencies become profitable in an application-shaped workload?',
   status: 'Controlled evidence · Decision workload',
   statusClass: 'measured',
@@ -829,6 +883,10 @@ files.set('docs/research/dependency-economics.html', researchPage({
     { value: `${decisionStartup} ms`, label: 'D1 process start to health median: native / Hono / Elysia' },
     { value: `${d2StartupSummary} ms`, label: 'D2 process start to health median: itty-router / TypeBox / Kita HTML / Drizzle ORM' },
     { value: `${decisionFirstFeedback} ms`, label: 'D1 login to first correct orders page median: native / Hono / Elysia; dominated by shared Argon2id verification, not a framework ranking' },
+    { value: `${d3PatchLines(d3ContextualCells[0])}`, label: 'D3 contextual-permission nonblank patch lines, identical for native / Hono / Elysia because the invariant is store-owned' },
+    { value: `${d3PatchLines(d3StatusNative)} → ${d3PatchLines(d3StatusDrizzle)}`, label: 'D3 transactional status-history nonblank patch lines: native/Kita → Drizzle ORM' },
+    { value: `${d3PatchLines(d3SkuNative)} → ${d3PatchLines(d3SkuDrizzle)}`, label: 'D3 exact SKU-filter nonblank patch lines: native SQL → Drizzle ORM' },
+    { value: `${d3TypecheckDeltaMedian >= 0 ? '+' : ''}${d3TypecheckDeltaMedian.toFixed(1)} ms`, label: `D3 median paired type-check delta across ${d3ApplicationCells.length} application-evolution cells; small deltas remain noise-sensitive` },
   ],
   findings: [
     'The exact fixed contract can be implemented in native Bun with no external runtime dependency imports; that is local sufficiency for this workload, not a general rejection of frameworks or libraries.',
@@ -838,7 +896,12 @@ files.set('docs/research/dependency-economics.html', researchPage({
     `TypeBox expresses validation rules declaratively and remains explicitly invoked. Valid-input checking is near parity in the interleaved mechanism diagnostic, but invalid-input diagnostic generation is ${decisionWorkloadD2Boundary.boundaries.validation.invalid.medianRatio.toFixed(2)}× the native median. Exact numeric conversion and canonical field/item diagnostics stay application-owned.`,
     `Kita HTML adds typed server-side TSX composition. Rendering the same 50-order list is ${decisionWorkloadD2Boundary.boundaries.rendering.medianRatio.toFixed(2)}× the template-literal median in-process, an absolute delta of ${decisionWorkloadD2Boundary.boundaries.rendering.medianDeltaUs.toFixed(1)} µs. It does not automatically escape children or canonicalize user-controlled attribute entities, so the correctness guarantee still depends on disciplined safe leaves and explicit escapeHtml use.`,
     `Drizzle ORM has the largest measured marginal cost in this fixed workload: startup moves from ${decisionWorkload.native.cold.processStartToHealthMedianMs.toFixed(1)} ms native to ${decisionWorkload['drizzle-persistence'].cold.processStartToHealthMedianMs.toFixed(1)} ms, while interleaved in-memory mechanism diagnostics are ${decisionWorkloadD2Boundary.boundaries.persistence.list.medianRatio.toFixed(2)}× native for scoped list and ${decisionWorkloadD2Boundary.boundaries.persistence.create.medianRatio.toFixed(2)}× native for transactional creation. End-to-end file-backed mutation timings remain noisy because SQLite write/flush cost dominates; the mechanism diagnostic separates query-builder cost from that noise. Raw migration DDL and database CHECK constraints remain necessary.`,
-    'These results do not prove that the libraries are unprofitable in larger applications. They establish the initial adoption boundary; measuring how cost changes as routes, rules, templates and tables multiply requires a separate scaling/evolution experiment.',
+    'These results do not prove that the libraries are unprofitable in larger applications. They establish the initial adoption boundary; measuring how cost changes as routes, rules, templates and tables multiply requires a separate scaling experiment.',
+    'D3 shows that one additional CRUD-like mutation is dominated by invariant propagation across composition, persistence and rendering, not by route declaration alone. No composition framework removes a meaningful amount of application work at that scale.',
+    'The contextual high-value-order permission is exactly the same one-file patch in native, Hono and Elysia. Centralizing the invariant in the application-owned store neutralizes framework composition for that evolution.',
+    'Transactional status history differentiates persistence boundaries: raw SQL native/Kita requires 26 added and 3 deleted nonblank lines, while Drizzle requires 40 added and 8 deleted lines across an additional file because typed schema metadata, event mapping and transaction-aware reads must be propagated alongside raw DDL.',
+    'The exact relational SKU filter is nearly line-count parity between native SQL and Drizzle, and the Drizzle implementation still embeds a SQL EXISTS fragment. Typed composition does not eliminate relational reasoning.',
+    'Hono 5.0.3, Valibot 1.6.0 and Elysia 1.4.34 install, type-check and pass the smoke contract without application source edits in the used API surface. Dependency-adoption cost and dependency-update cost are therefore separate dimensions.',
   ],
   perimeter: [
     'Linux x86_64, Bun 1.5.0, Node.js v24.11.1 as probe host, exact pinned dependency versions recorded in package.json and artifacts.',
@@ -850,7 +913,10 @@ files.set('docs/research/dependency-economics.html', researchPage({
     'Canonical field-specific diagnostics, exact numeric normalization, strict route shape and output escaping are intentional product guarantees; an application willing to accept library-native behavior would measure a different dependency boundary.',
     'Input-shape normalization and field whitelisting are deliberately shared, so validation measurements cover rule expression, lifecycle integration and diagnostic adaptation rather than total ownership of the input boundary.',
     'Kita evidence covers synchronous non-streaming rendering without the separate scanner; TypeScript 7.0.2 remains pinned for artifact reproducibility rather than upgraded merely to satisfy the scanner peer requirement.',
-    'No application evolution or developer edit/check/test feedback cost is imposed yet; neither D1 nor D2 answers maintenance economics or dependency-version interaction.',
+    'D3 patches are independent rather than cumulative and are implemented by one agent without a human-subject protocol. Patch size is implementation-surface evidence, not productivity or cognitive-complexity measurement.',
+    'D3 machine feedback uses warm temporary workspaces. Paired type-check measurements reduce ordering bias but remain sensitive to machine noise; dependency-update type-checks are sequential because installed dependencies cannot be reverse-patched in the same node_modules.',
+    'D3 contract wall times include process startup, seeded users, Argon2id logins and multiple assertions. They are feedback-loop costs, not throughput measurements, and must not be compared across scenarios that intentionally perform different work.',
+    'Dependency-update evidence covers only the API surface used by this workload and a warm dependency cache. A zero-source-change migration here does not generalize to applications using more framework features.',
   ],
   counterexamples: [
     'Native Bun is sufficient for the fixed contract despite lacking a framework, which is evidence against automatic dependency adoption.',
@@ -858,11 +924,16 @@ files.set('docs/research/dependency-economics.html', researchPage({
     'TypeBox validation does not reduce boundary-owned lines here even though schema declaration is declarative, because exact diagnostics and conversion semantics dominate this small validation surface.',
     'Kita HTML introduces typed composition yet preserves substantial escaping responsibility; dependency adoption does not automatically transfer the security guarantee.',
     'Drizzle ORM is the most abstraction-rich persistence candidate and the clearest negative startup/footprint/mechanism-cost result in this small fixed workload, while file-backed end-to-end mutation magnitude remains unstable.',
+    'Drizzle also has the largest transactional status-history evolution patch, contradicting the assumption that the richest persistence abstraction automatically reduces evolution surface.',
+    'Hono 5 is a major-version update yet requires no application source edit for this exact narrow surface; major version numbers alone are not maintenance-cost measurements.',
+    'No small D3 application patch demonstrates a robust material paired type-check regression, so marginal machine feedback remains mostly below this environment\'s noise floor.',
   ],
   report: experimentLinks.decisionWorkload,
   artifacts: [
     { label: 'D2 report', href: experimentLinks.decisionWorkloadD2 },
     { label: 'D2 boundary diagnostics artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-d2-boundary-diagnostics.json` },
+    { label: 'D3 report', href: experimentLinks.decisionWorkloadD3 },
+    { label: 'D3 evolution artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-d3-evolution-economics.json` },
     { label: 'Native artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-native.json` },
     { label: 'Hono artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-hono.json` },
     { label: 'Elysia artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-elysia.json` },
@@ -871,12 +942,13 @@ files.set('docs/research/dependency-economics.html', researchPage({
     { label: 'Kita HTML artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-kita-rendering.json` },
     { label: 'Drizzle artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-drizzle-persistence.json` },
   ],
-  reproduction: 'make bench-decision-workload',
-  afterEvidence: d2ComparisonTable,
+  reproduction: 'make bench-decision-workload && make bench-decision-workload-d3',
+  afterEvidence: `${d2ComparisonTable}${d3ComparisonTable}`,
   next: [
     'Measure how marginal cost changes as the number of routes, validation rules, templates and tables grows; fixed-contract evidence cannot identify the crossing point of an adoption frontier.',
     'Only after the isolated contributions are understood, study a composed application and dependency interaction/version alignment explicitly.',
-    'D3 should impose identical application evolutions and measure change surface, contract updates, dependency maintenance and developer feedback cost separately.',
+    'Measure cumulative evolution sequences and merge/interaction costs; independent D3 patches deliberately cannot answer that question.',
+    'Measure scaling fronts as routes, validation rules, templates, tables and query variations multiply, including the point at which typed persistence or component composition amortizes its fixed and evolutionary cost.',
     'PostgreSQL, multi-process deployment and production asset concerns require separate transfer experiments.',
   ],
 }));
