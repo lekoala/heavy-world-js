@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, platform as osPlatform, release as osRelease, arch as osArch, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -341,7 +341,27 @@ const artifact = {
   operations: operationResults,
 };
 
-mkdirSync(dirname(outputPath()), { recursive: true });
-writeFileSync(outputPath(), `${JSON.stringify(artifact, null, 2)}\n`);
+const contractFailures = [];
+for (const operation of Object.values(operationResults)) {
+  for (const [cellId, cellResult] of Object.entries(operation.cells)) {
+    if (!cellResult.functional) contractFailures.push(`${operation.id}/${cellId} did not satisfy its process/output contract`);
+  }
+  if (operation.kind === 'analyze') {
+    const hashes = new Set(Object.values(operation.cells).flatMap((cellResult) => cellResult.summary.stdoutHashes));
+    if (hashes.size !== 1) contractFailures.push(`${operation.id} produced ${hashes.size} distinct stdout hashes across cells`);
+  }
+}
+
+const finalOutputPath = outputPath();
+mkdirSync(dirname(finalOutputPath), { recursive: true });
+const temporaryOutputPath = join(dirname(finalOutputPath), `.${process.pid}-${Date.now()}-aot-oriented-design.json.tmp`);
+writeFileSync(temporaryOutputPath, `${JSON.stringify(artifact, null, 2)}\n`);
+if (contractFailures.length > 0) {
+  rmSync(temporaryOutputPath, { force: true });
+  rmSync(inputRoot, { recursive: true, force: true });
+  console.error(`refusing to replace benchmark evidence because the output contract failed:\n- ${contractFailures.join('\n- ')}`);
+  process.exit(1);
+}
+renameSync(temporaryOutputPath, finalOutputPath);
 rmSync(inputRoot, { recursive: true, force: true });
-console.log(`wrote ${relative(root, outputPath())}`);
+console.log(`wrote ${relative(root, finalOutputPath)}`);
