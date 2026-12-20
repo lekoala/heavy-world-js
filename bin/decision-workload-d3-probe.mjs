@@ -95,7 +95,7 @@ const cells = [
 function boundaryFor(path) {
   if (path === 'package.json' || path === 'bun.lock') return 'dependency-manifest';
   if (path.includes('/app.ts') || path.includes('/server.ts')) return 'composition';
-  if (path.includes('/validation.ts')) return 'validation';
+  if (path.includes('/validation.ts') || path.includes('/order-candidate.ts') || path.includes('/order-form.ts')) return 'validation';
   if (path.includes('/views.ts') || path.includes('/views.tsx')) return 'rendering';
   if (path.includes('/store.ts') || path.includes('/schema.ts')) return 'persistence';
   if (path.includes('/types.ts')) return 'shared-contract';

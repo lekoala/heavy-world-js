@@ -202,6 +202,12 @@ async function optionalCustomerEmailScenario(agent) {
   }
   assert.equal((await validWithOmittedEmail.json()).order.customerEmail, '');
 
+  for (const [reference, customerEmail] of [['ORD-040007', true], ['ORD-040008', null], ['ORD-040009', 1]]) {
+    const nonStringEmail = await agent.createOrder(reference, { customerEmail });
+    assert.equal(nonStringEmail.status, 422);
+    assert.deepEqual((await nonStringEmail.json()).errors, ['customerEmail must be a valid email shape']);
+  }
+
   const invalidEmail = await agent.createOrder('ORD-040002', { customerEmail: 'not-an-email' });
   assert.equal(invalidEmail.status, 422);
   assert.deepEqual((await invalidEmail.json()).errors, ['customerEmail must be a valid email shape']);

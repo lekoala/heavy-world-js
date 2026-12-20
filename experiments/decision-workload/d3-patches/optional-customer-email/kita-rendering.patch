@@ -1,16 +1,44 @@
 diff --git a/src/decision-workload/kita-rendering/validation.ts b/src/decision-workload/kita-rendering/validation.ts
-index 3278efd..f30bcd5 100644
+index 3278efd..a38a2d9 100644
 --- a/src/decision-workload/kita-rendering/validation.ts
 +++ b/src/decision-workload/kita-rendering/validation.ts
-@@ -51,7 +51,7 @@ export function validateOrderInput(candidate: unknown): ValidationResult {
+@@ -10,6 +10,10 @@ function asString(value: unknown): string {
+   return typeof value === 'string' ? value.trim() : '';
+ }
+ 
++function asOptionalTrimmedString(value: unknown): string | null {
++  return typeof value === 'string' ? value.trim() : null;
++}
++
+ function asInteger(value: unknown): number | null {
+   if (typeof value === 'number' && Number.isSafeInteger(value)) {
+     return value;
+@@ -44,14 +48,14 @@ export function validateOrderInput(candidate: unknown): ValidationResult {
+   const errors: string[] = [];
+   const reference = asString(input.reference);
+   const customerName = asString(input.customerName);
+-  const customerEmail = asString(input.customerEmail);
++  const customerEmail = asOptionalTrimmedString(input.customerEmail);
+   if (!referencePattern.test(reference)) {
+     errors.push('reference must match ORD-000000');
+   }
    if (customerName.length < 2 || customerName.length > 80) {
      errors.push('customerName must contain between 2 and 80 characters');
    }
 -  if (!emailPattern.test(customerEmail)) {
-+  if (customerEmail !== '' && !emailPattern.test(customerEmail)) {
++  if (customerEmail === null || (customerEmail !== '' && !emailPattern.test(customerEmail))) {
      errors.push('customerEmail must be a valid email shape');
    }
    const items: OrderItemInput[] = input.items.map((item) => ({
+@@ -64,7 +68,7 @@ export function validateOrderInput(candidate: unknown): ValidationResult {
+     return { value: null, errors };
+   }
+   return {
+-    value: { reference, customerName, customerEmail, items },
++    value: { reference, customerName, customerEmail: customerEmail ?? '', items },
+     errors: [],
+   };
+ }
 diff --git a/src/decision-workload/kita-rendering/views.tsx b/src/decision-workload/kita-rendering/views.tsx
 index b97a80b..b37ac75 100644
 --- a/src/decision-workload/kita-rendering/views.tsx
@@ -24,3 +52,25 @@ index b97a80b..b37ac75 100644
          <label>Items <textarea name="itemsText" rows="4" required safe>{values.itemsText ?? defaultItemsText()}</textarea></label>
          <p class="muted">One item per line: sku, quantity, unit price in cents.</p>
          <button type="submit">Create draft order</button>
+diff --git a/src/decision-workload/shared/order-candidate.ts b/src/decision-workload/shared/order-candidate.ts
+index 8df25f6..740bdb6 100644
+--- a/src/decision-workload/shared/order-candidate.ts
++++ b/src/decision-workload/shared/order-candidate.ts
+@@ -1,7 +1,7 @@
+ export interface OrderCandidateShape {
+   reference: string;
+   customerName: string;
+-  customerEmail: string;
++  customerEmail: unknown;
+   items: Array<{ sku: string; quantity: unknown; unitPriceCents: unknown }>;
+ }
+ 
+@@ -19,7 +19,7 @@ export function normalizeOrderCandidate(candidate: unknown): OrderCandidateShape
+   return {
+     reference: stringCandidate(input.reference),
+     customerName: stringCandidate(input.customerName),
+-    customerEmail: stringCandidate(input.customerEmail),
++    customerEmail: input.customerEmail === undefined ? '' : input.customerEmail,
+     items: rawItems.map((entry) => {
+       const item = objectRecord(entry);
+       return {
