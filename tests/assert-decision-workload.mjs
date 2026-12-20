@@ -15,15 +15,20 @@ function check(condition, message) {
   }
 }
 
-check(contract.schemaVersion === 2, 'workload contract schema must be 2');
+check(contract.schemaVersion === 3, 'workload contract schema must be 3');
 check(contract.inputBoundary?.unknownFields?.includes('ignored'), 'contract must fix unknown-field behavior');
 check(contract.inputBoundary?.jsonNumbers?.includes('numeric strings'), 'contract must fix JSON numeric conversion behavior');
+check(contract.inputBoundary?.strings?.includes('line breaks'), 'contract must fix multiline customer-name behavior');
+check(contract.errorContract?.invalidFormInput?.includes('repopulating'), 'contract must fix invalid-form repopulation behavior');
+check(contract.errorContract?.validationDiagnostics?.includes('without additional item-level diagnostics'), 'contract must fix row-count diagnostic precedence');
 check(contract.errorContract?.missingOrWrongCsrf?.includes('403'), 'contract must fix CSRF error behavior');
 check(contract.errorContract?.malformedJson?.includes('400'), 'contract must fix malformed JSON error behavior');
 check(contract.securityBoundary?.csrf?.includes('x-csrf-token header'), 'contract must fix the JSON CSRF transport');
+check(contract.securityBoundary?.csrf?.includes('alternate route spellings'), 'contract must fix alternate-route CSRF behavior');
 check(contract.securityBoundary?.sessions?.includes('no expiration'), 'contract must disclose session expiration limits');
 check(contract.persistenceContract?.comparisonHook?.includes('rollback'), 'contract must require a reusable rollback capability');
 check(contract.representationContract?.htmlList?.includes('100 orders'), 'contract must fix the bounded HTML representation');
+check(contract.representationContract?.jsonExport?.includes('complete scoped order collection'), 'contract must fix the unbounded scoped JSON export');
 check(artifact.schemaVersion === 2, 'schemaVersion must be 2');
 check(['native', 'hono', 'elysia'].includes(artifact.variant?.key), 'artifact must identify a known decision workload variant');
 check(artifact.artifact === `decision-workload-${artifact.variant?.key}`, 'artifact identity must match its variant');

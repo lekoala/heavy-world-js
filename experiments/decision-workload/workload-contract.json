@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "name": "order-management-decision-workload",
   "purpose": "small framework-independent business workload used to compare dependency, architecture and development-loop economics",
   "actors": [
@@ -88,7 +88,7 @@
   ],
   "inputBoundary": {
     "unknownFields": "ignored and never retained in the normalized order input, including unknown item fields",
-    "strings": "leading and trailing whitespace is trimmed before validation for reference, customerName, customerEmail and item sku",
+    "strings": "leading and trailing whitespace is trimmed before validation for reference, customerName, customerEmail and item sku; internal whitespace in customerName, including line breaks, remains valid when the trimmed length is valid",
     "formNumbers": "decimal numeric strings are converted to integers before range validation",
     "jsonNumbers": "integer JSON numbers and decimal numeric strings are both accepted; boolean, fractional, null and unsafe integer values are rejected",
     "itemsText": "the browser form represents items as one CSV-shaped line per item: sku, quantity, unit price cents",
@@ -97,7 +97,7 @@
   "errorContract": {
     "invalidLogin": "401 HTML response",
     "unauthenticatedBrowserRoute": "303 redirect to /login",
-    "invalidFormInput": "422 HTML response exposing canonical field-specific validation errors without persisting any order or item",
+    "invalidFormInput": "422 HTML response exposing canonical field-specific validation errors, repopulating the submitted form values and not persisting any order or item",
     "invalidJsonInput": "422 JSON response with a canonical errors string array and no order or item persistence",
     "duplicateReference": "422 validation failure",
     "foreignOrderDetailOrTransition": "403 HTML response for an authenticated non-owner agent",
@@ -105,12 +105,12 @@
     "invalidTransition": "422 HTML response",
     "missingOrWrongCsrf": "403 response for protected mutations; browser/form mutations use HTML and JSON mutations use a JSON errors string array",
     "malformedJson": "400 JSON response with an errors string array",
-    "validationDiagnostics": "validation messages are part of the product contract: missing or wrongly typed scalar fields use the same field-specific messages as constraint failures, nested item messages carry items[index] paths, and malformed item arrays collapse to the canonical row-count error"
+    "validationDiagnostics": "validation messages are part of the product contract: missing or wrongly typed scalar fields use the same field-specific messages as constraint failures, nested item messages carry items[index] paths, and malformed or wrongly sized item arrays collapse to the canonical row-count error without additional item-level diagnostics"
   },
   "securityBoundary": {
     "sessions": "in-memory sessions with no expiration and no restart persistence; this limitation is common to every compared variant",
     "sessionCookie": "HttpOnly, SameSite=Lax, loopback-development cookie; Secure is intentionally absent because the laboratory serves plain loopback HTTP",
-    "csrf": "required for /logout, POST /orders and POST /orders/:id/transition; forms carry the token in the csrf field, JSON mutations carry it in the x-csrf-token header, and login is outside the authenticated-session CSRF boundary",
+    "csrf": "required for /logout, POST /orders and POST /orders/:id/transition; forms carry the token in the csrf field, JSON mutations carry it in the x-csrf-token header, login is outside the authenticated-session CSRF boundary, and alternate route spellings accepted by a framework must not bypass the same mutation boundary",
     "html": "every dynamic error or business value rendered into HTML must pass through escaping"
   },
   "persistenceContract": {
