@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const profileName = process.env.TOOLING_ECONOMICS_PROFILE ?? 'full';
+const bunExecutable = process.env.BUN_BIN ?? 'bun';
 const profiles = {
   ci: {
     version: 5,
@@ -182,7 +183,7 @@ const cells = [
   {
     id: 'bun-jit-stylelint',
     implementation: 'stylelint',
-    command: ['bun', join(root, 'node_modules/stylelint/bin/stylelint.mjs')],
+    command: [bunExecutable, join(root, 'node_modules/stylelint/bin/stylelint.mjs')],
   },
   {
     id: 'bun-bytecode-stylelint',
@@ -668,7 +669,7 @@ const artifact = {
   },
   toolchains: {
     node: process.version,
-    bun: (spawnSync('bun', ['--version'], { encoding: 'utf8' }).stdout ?? '').trim(),
+    bun: (spawnSync(bunExecutable, ['--version'], { encoding: 'utf8' }).stdout ?? '').trim(),
     stylelint: packageJson.devDependencies.stylelint,
     biome: packageJson.devDependencies['@biomejs/biome'],
     stylelintOrder: packageJson.devDependencies['stylelint-order'],
