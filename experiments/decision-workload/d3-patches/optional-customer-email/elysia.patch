@@ -7,7 +7,7 @@ index c1c33e4..b18f4fe 100644
    reference: trimmedPattern('^\\s*ORD-[0-9]{6}\\s*$', orderValidationMessages.reference),
    customerName: trimmedPattern('^\\s*\\S[\\s\\S]{0,78}\\S\\s*$', orderValidationMessages.customerName),
 -  customerEmail: trimmedPattern('^\\s*[^@\\s]+@[^@\\s]+\\.[^@\\s]+\\s*$', orderValidationMessages.customerEmail),
-+  customerEmail: trimmedPattern('^\\s*([^@\\s]+@[^@\\s]+\\.[^@\\s]+)?\\s*$', orderValidationMessages.customerEmail),
++  customerEmail: trimmedPattern('^\\s*$|^\\s*[^@\\s]+@[^@\\s]+\\.[^@\\s]+\\s*$', orderValidationMessages.customerEmail),
    items: t.Array(orderItemSchema, {
      minItems: 1,
      maxItems: 5,
