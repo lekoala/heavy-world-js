@@ -53,7 +53,7 @@ The probe separates three evidence classes:
 2. **Cold lifecycle** — process start to `/health`, credential verification, first post-login HTML orders page and their composition.
 3. **Warm behavior** — explicit warmup, median HTML-list rendering and JSON export across small/standard/large seeded datasets, transactional creation from an independent standard-dataset copy, simple concurrent reads and resident memory after warmup.
 
-Correctness is behavioral, not benchmark-shaped. `tests/decision-workload-contract.mjs --variant=<native|hono|elysia>` starts the real server and verifies authentication failure, cookie attributes, CSRF refusal for form/JSON/logout mutations including alternate trailing-slash spellings, input trimming, numeric conversion, ignored unknown fields, multiline customer names inside the length contract, malformed/validation error shapes, row-count diagnostic precedence, invalid-form value repopulation, scoped visibility, complete JSON export beyond the 100-row HTML cap, role-dependent transitions, filtering, duplicate-reference refusal and transaction rollback. The rollback proof is deliberately outside HTTP validation. Its common capability lives in `scripts/lib/order-transaction-probe.ts`: each persistence implementation must expose a narrow test hook that proves the expected failure happened at item insertion after parent insertion, then prove that neither parent nor item survives. The current adapter triggers and recognizes that failure through the SQL item quantity constraint without making the whole store abstract.
+Correctness is behavioral, not benchmark-shaped. `tests/decision-workload-contract.mjs --variant=<native|hono|elysia>` starts the real server and verifies authentication failure, cookie attributes, CSRF refusal for form/JSON/logout mutations including alternate trailing-slash spellings, input trimming, numeric conversion, ignored unknown fields, multiline customer names inside the length contract, malformed/validation error shapes, row-count diagnostic precedence, invalid-form value repopulation, scoped visibility, complete JSON export beyond the 100-row HTML cap, multi-batch scoped export beyond the order-item lookup batch size, role-dependent transitions, filtering, duplicate-reference refusal and transaction rollback. The rollback proof is deliberately outside HTTP validation. Its common capability lives in `scripts/lib/order-transaction-probe.ts`: each persistence implementation must expose a narrow test hook that proves the expected failure happened at item insertion after parent insertion, then prove that neither parent nor item survives. The current adapter triggers and recognizes that failure through the SQL item quantity constraint without making the whole store abstract.
 
 Validation diagnostics are deliberately contractual product behavior rather than incidental native-baseline copy. The application exposes stable, field-specific messages in HTML and JSON, including `items[index]` paths; missing or wrongly typed scalar fields use the same messages as constraint failures, and malformed or wrongly sized item arrays collapse to the canonical row-count error without additional item-level diagnostics. This strict guarantee is representative of applications that need stable user-facing or API error contracts. If an application can accept framework-native diagnostics and coercion behavior, dependency economics may differ; that looser contract is outside D1.
 
@@ -74,9 +74,9 @@ They were produced on Linux x86_64 with Bun 1.5.0 and Node.js v24.11.1 as probe 
 | measure | native | Hono | Elysia |
 |---|---:|---:|---:|
 | implementation files in local import closure | 10 | 10 | 10 |
-| application-owned total lines | 824 | 844 | 883 |
-| application-owned nonblank/non-comment lines | 753 | 756 | 794 |
-| shared application infrastructure lines | 551 | 551 | 551 |
+| application-owned total lines | 830 | 850 | 889 |
+| application-owned nonblank/non-comment lines | 758 | 761 | 799 |
+| shared application infrastructure lines | 557 | 557 | 557 |
 | marginal variant implementation lines | 273 | 293 | 332 |
 | marginal variant nonblank/non-comment lines | 254 | 257 | 295 |
 | external runtime dependency imports | 0 | 2 (`hono`, `valibot`) | 2 (`elysia`, `@sinclair/typebox`) |
@@ -102,10 +102,10 @@ The dependency footprint is not a dependency-owned code-line count. Installed pa
 
 | measure, median | native | Hono | Elysia |
 |---|---:|---:|---:|
-| process start to `/health` | 24.79 ms | 31.14 ms | 63.19 ms |
-| login including Argon2id credential verification | 231.56 ms | 180.57 ms | 189.83 ms |
-| first HTML orders page after login | 3.13 ms | 2.34 ms | 2.19 ms |
-| login to first correct business page | 236.92 ms | 183.46 ms | 191.94 ms |
+| process start to `/health` | 21.84 ms | 35.69 ms | 60.15 ms |
+| login including Argon2id credential verification | 238.12 ms | 223.09 ms | 186.49 ms |
+| first HTML orders page after login | 2.97 ms | 2.71 ms | 2.33 ms |
+| login to first correct business page | 241.63 ms | 227.13 ms | 188.82 ms |
 
 Framework/module loading is visible in process start: native is fastest, Hono adds a moderate cost and Elysia adds a larger cost in this small application. The post-startup credential path tells a different lifecycle story: Argon2id verification dominates it completely. In this run the same shared credential path even has a higher sequential median in the native artifact than in the framework artifacts; that inversion is not evidence that Hono accelerates Argon2id. It is a warning that run-to-run noise on this machine is larger than framework dispatch differences once credential verification dominates. Moving work earlier is not automatically user-visible; the frequency and position of that work in the lifecycle matter.
 
@@ -113,17 +113,17 @@ Framework/module loading is visible in process start: native is fastest, Hono ad
 
 | operation and dataset, median | native | Hono | Elysia |
 |---|---:|---:|---:|
-| HTML order list, 5 seeded agent orders | 0.38 ms | 0.55 ms | 0.50 ms |
-| HTML order list, 50 seeded agent orders | 0.54 ms | 0.74 ms | 0.77 ms |
-| HTML order list, 200 seeded agent orders | 0.73 ms | 1.12 ms | 0.94 ms |
-| scoped JSON export, 5 seeded agent orders | 0.39 ms | 0.48 ms | 0.45 ms |
-| scoped JSON export, 50 seeded agent orders | 0.52 ms | 0.70 ms | 0.62 ms |
-| scoped JSON export, 200 seeded agent orders | 0.99 ms | 1.35 ms | 1.40 ms |
-| transactional order creation, standard dataset | 1.77 ms | 4.63 ms | 2.45 ms |
-| resident memory after warmup | 49.2 MiB | 53.8 MiB | 57.6 MiB |
-| simple concurrent-read median batch | 60.17 ms | 83.63 ms | 86.30 ms |
+| HTML order list, 5 seeded agent orders | 0.46 ms | 0.49 ms | 0.49 ms |
+| HTML order list, 50 seeded agent orders | 0.85 ms | 0.66 ms | 0.54 ms |
+| HTML order list, 200 seeded agent orders | 1.13 ms | 0.82 ms | 0.77 ms |
+| scoped JSON export, 5 seeded agent orders | 0.45 ms | 0.32 ms | 0.41 ms |
+| scoped JSON export, 50 seeded agent orders | 0.93 ms | 0.57 ms | 0.51 ms |
+| scoped JSON export, 200 seeded agent orders | 1.25 ms | 1.08 ms | 1.12 ms |
+| transactional order creation, standard dataset | 2.70 ms | 1.57 ms | 1.89 ms |
+| resident memory after warmup | 50.2 MiB | 55.4 MiB | 59.0 MiB |
+| simple concurrent-read median batch | 79.94 ms | 57.85 ms | 63.36 ms |
 
-The JSON export is intentionally unbounded, so the 200-order measurement exports the complete scoped collection rather than the 100-row HTML page window. Warm differences are small in absolute terms for single reads, but they are not uniformly overlapping in this run: native has lower large-dataset and concurrent-read medians, while round medians still show visible noise and occasional inversions in small datasets. Because variants were measured sequentially, these differences are hypothesis-generating rather than a throughput ranking. The stronger structural observation is that framework adoption does not remove the dominant business work: persistence, serialization, authorization and rendering remain shared.
+The JSON export is intentionally unbounded, so the 200-order measurement exports the complete scoped collection rather than the 100-row HTML page window. In this sequential run the warm ordering often favors the framework variants over native even though startup ordering is reversed. That inversion is not evidence that a framework accelerates the shared store, renderer or serializer; it demonstrates how sensitive these small measurements are to run conditions and dispatch-specific effects. All three implementations nevertheless remain in the same sub-millisecond-to-low-millisecond operating range for the measured representations. The stronger structural observation is that framework adoption does not remove the dominant business work: persistence, serialization, authorization and rendering remain shared.
 
 ## Hidden framework concepts and traceability
 
