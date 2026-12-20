@@ -1,0 +1,113 @@
+# Decision Workload — native Bun baseline
+
+This experiment establishes the shared business workload used by the next Dependency Economics, Architecture Economics, Development Loop Economics, Persistence & Representation Economics and Request Lifetime probes. It is not itself proof that native Bun, a composed dependency set or a framework is the best answer.
+
+The broader research question is: **how much infrastructure is actually necessary to build a correct, understandable, performant and evolvable business application?**
+
+## Concrete subject
+
+The reference workload is a deliberately small order-management application. It uses only technologies that can be compared across variants without changing the business contract:
+
+- session authentication;
+- CSRF-protected mutations;
+- owner-scoped permissions;
+- validated order creation inside one SQL transaction;
+- a draft/submitted/confirmed state transition with role-dependent permission;
+- a filterable HTML list;
+- an HTML detail page;
+- a scoped JSON export;
+- integration tests exercising externally visible behavior.
+
+The complete behavior contract is recorded in [`workload-contract.json`](workload-contract.json). The native baseline implements it with `Bun.serve`, `bun:sqlite`, manual routing, manual validation, in-memory sessions, template-literal HTML and explicit escaping. It has no external runtime dependency imports.
+
+## Why a reference workload?
+
+The existing Heavy World JS probes isolate mechanisms: validation lifecycle, compiler provisioning, rendering and AOT transfer. Those mechanisms do not by themselves answer which costs matter when an application must remain maintainable for years.
+
+This workload is intentionally small enough to reimplement and rich enough to expose cross-cutting infrastructure. It creates a common level 2/3 evidence support: variants can be compared without allowing each implementation to choose a different product, authorization model or correctness contract.
+
+A framework being already adequate is a successful outcome. This baseline is therefore measurement infrastructure, not the seed of another framework.
+
+## Measurement contract
+
+The probe separates three evidence classes:
+
+1. **Structure** — implementation files, lines, internal imports, external runtime dependencies, runtime builtins and route inventory.
+2. **Cold lifecycle** — process start to `/health`, credential verification, first post-login HTML orders page and their composition.
+3. **Warm behavior** — median HTML-list rendering, JSON export, transactional creation, simple concurrent reads and resident memory after warmup.
+
+Correctness is behavioral, not benchmark-shaped. `tests/decision-workload-native-contract.mjs` starts the real server and verifies authentication failure, CSRF refusal, validation refusal, scoped visibility, role-dependent transitions, filtering, JSON export shape, duplicate-reference refusal and transaction rollback. The rollback proof is deliberately outside HTTP validation: it inserts a parent order followed by a constraint-violating item and verifies that neither row survives.
+
+All measurements are single-process local loopback evidence on one machine. They are comparative support for later variants, not deployed-system capacity evidence.
+
+## Native baseline evidence
+
+The full artifact is [`benchmarks/results/decision-workload-native.json`](../../benchmarks/results/decision-workload-native.json), produced on Linux x86_64 with Bun 1.5.0 and Node.js v24.11.1 used as the probe host.
+
+### Structure
+
+| measure | native baseline |
+|---|---:|
+| implementation files | 7 |
+| total lines | 789 |
+| nonblank/non-comment lines | 713 |
+| contract routes | 10 |
+| external runtime dependency imports | 0 |
+| runtime builtins | `bun:sqlite` |
+
+This is the first useful baseline observation: the narrow business contract can be implemented without external runtime dependencies, but correctness infrastructure is not free. Authentication, CSRF, validation, authorization, persistence, transaction handling, representation and escaping account for most of the application surface. The count is not yet a condemnation of the native style; it is the baseline against which composed and framework variants must demonstrate what they remove, move or obscure.
+
+### Cold lifecycle
+
+| measure | median |
+|---|---:|
+| process start to `/health` | 20.03 ms |
+| login including Argon2id credential verification | 167.27 ms |
+| first HTML orders page after login | 1.37 ms |
+| login to first correct business page | 168.66 ms |
+
+The database is provisioned before process startup so these measurements represent application start rather than repeated user-seed provisioning. The large first-feedback component is deliberately not hidden: password verification is a security cost, and the first business page itself is fast after authentication. The measurement separates those two effects rather than reporting a single misleading startup number. Raw samples remain noisy on the shared measurement machine; the artifact preserves them rather than hiding that variability behind the medians.
+
+### Warm behavior
+
+| operation | median |
+|---|---:|
+| authenticated HTML order list | 0.57 ms |
+| scoped JSON export | 0.52 ms |
+| transactional order creation | 2.24 ms |
+
+A simple ten-worker concurrent read path completed 200 requests in 120.87 ms (1,655 requests/s in this local profile). Resident memory after warmup was 45.0 MiB. These numbers are baseline lifecycle/context evidence only; they do not establish production capacity or a framework ranking.
+
+## Interpretation inside the perimeter
+
+The native baseline demonstrates **local sufficiency**, not general superiority. For this small contract, Bun's runtime primitives and SQLite builtin are enough to produce correct behavior with no external runtime dependency imports. That makes the marginal adoption cost of routing, validation, HTML, context and persistence libraries visible in later variants.
+
+At the same time, the 789-line implementation shows where native composition may become expensive: not in server startup, but in manually maintaining cross-cutting correctness. The next comparison must therefore measure more than throughput. It must compare application-code volume, concepts to master, dependency graph size, startup, first correct feedback, ability to follow a request to its response and the cost of a realistic business change.
+
+## Validity perimeter and limitations
+
+- One Linux x86_64 machine, 8 logical CPUs, Bun 1.5.0, Node.js v24.11.1 as probe host.
+- SQLite is used because the workload is small and embeddable. Concurrency and transaction conclusions must not be transferred to PostgreSQL or multi-process deployment without a separate experiment.
+- Sessions are in-memory and users are fixture accounts. The workload exercises authentication mechanics but is not an authentication product design.
+- HTML is intentionally minimal. Browser asset pipeline, accessibility completeness and design-system evolution are outside the measured contract.
+- Structural line counts are simple physical counts, not a perfect complexity measure. They are useful only because later variants implement the same contract.
+- The baseline is a direct native implementation, not a deliberately obfuscated strawman; nevertheless, a different competent programmer might organize the same dependencies differently. Architecture Economics must separate that concern explicitly.
+- No comparative conclusion about composed or framework implementations is available yet.
+
+## Reproduction
+
+```sh
+make test-decision-workload      # behavioral contract only
+make bench-decision-workload-ci  # CI-sized measurement artifact
+make bench-decision-workload     # full local artifact
+```
+
+The CI artifact is not committed. The full artifact is committed because it is the published baseline evidence.
+
+## Next questions
+
+1. **Dependency Economics:** implement the same contract with dedicated routing/validation/HTML/persistence libraries and with Hono/Elysia-style frameworks; compare structure, concepts, lifecycle and request-to-response traceability.
+2. **Architecture Economics:** implement direct, composed and layered versions of order creation/transition while preserving behavior; measure modification impact, not only execution cost.
+3. **Development Loop Economics:** measure edit → check → run → first correct feedback for each variant, including typechecking and test feedback.
+4. **Persistence & Representation Economics:** separate SQL rows, domain objects and response representations instead of treating rows as sufficient domain evidence.
+5. **Request Lifetime & Context:** compare explicit context propagation with implicit asynchronous context under concurrent requests, transactions and tests.
