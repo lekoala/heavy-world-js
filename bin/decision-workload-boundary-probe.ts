@@ -289,16 +289,16 @@ async function measurePersistence() {
       8,
       ci ? 15 : 30,
     );
-    let sequence = 1000;
+    const sequences = { native: 1000, variant: 1000 };
     const create = await measurePair(
       'single-order transactional creation through direct store calls in memory',
       () => {
-        sequence += 1;
-        stores.native.createOrder(scopes.native, { ...orderInput, reference: reference(sequence) });
+        sequences.native += 1;
+        stores.native.createOrder(scopes.native, { ...orderInput, reference: reference(sequences.native) });
       },
       () => {
-        sequence += 1;
-        stores.variant.createOrder(scopes.variant, { ...orderInput, reference: reference(sequence) });
+        sequences.variant += 1;
+        stores.variant.createOrder(scopes.variant, { ...orderInput, reference: reference(sequences.variant) });
       },
       ci ? 60 : 120,
       8,
