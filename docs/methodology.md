@@ -24,6 +24,22 @@ Each research page should make these sections explicit:
 8. **Reproduction** — commands and artifact identity.
 9. **Next questions** — uncertainties that remain open.
 
+## Editorial rule
+
+**Generalize the questions, particularize the evidence.**
+
+Every experiment page should distinguish:
+
+| Element | Editorial role |
+|---|---|
+| Title | The general phenomenon under study. |
+| Subtitle | The concrete technologies actually measured. |
+| Introduction | The problem those technologies attempt to solve. |
+| Results | What was measured in this exact toolchain and environment. |
+| Conclusion | What may be transferable, and what remains specific to the measured versions and perimeter. |
+
+Independence does not require anonymity. Naming and linking the measured projects makes the evidence more precise, easier to audit and easier for upstream maintainers to discuss.
+
 ## Measurement rules
 
 - Canonical correctness is checked outside the measured path.

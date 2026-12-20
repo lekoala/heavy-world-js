@@ -219,7 +219,7 @@ ${researchCard('05', 'Rendering Economics', 'Where should representation work ha
 <p><a href="methodology.html">Methodology</a> · <a href="findings.html">Findings</a> · <a href="${repository}">GitHub repository ↗</a></p>
 </footer>`;
 
-function researchPage({ title, question, hypothesis, design, correctness, status, statusClass, evidence, findings, perimeter, counterexamples, report, artifact, artifacts, reproduction, next, afterEvidence = '' }) {
+function researchPage({ title, subtitle = '', subjectHtml = '', motivationTitle = '', motivationHtml = '', question, hypothesis, design, correctness, status, statusClass, evidence, findings, perimeter, counterexamples, report, artifact, artifacts, reproduction, next, afterEvidence = '' }) {
   const evidenceHtml = evidence.map((item) => `<div class="evidence"><strong>${escapeHtml(item.value)}</strong><span>${escapeHtml(item.label)}</span></div>`).join('\n');
   const list = (items) => `<ul>${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
   const artifactLinks = (artifacts ?? [{ label: 'Raw artifact', href: artifact }]).map((item) => `<a href="${item.href}">${item.label} ↗</a>`).join(' · ');
@@ -227,8 +227,19 @@ function researchPage({ title, question, hypothesis, design, correctness, status
 ${docsTopbar('../index.html', '../')}
 <span class="status ${statusClass}">${escapeHtml(status)}</span>
 <h1>${escapeHtml(title)}</h1>
+${subtitle ? `<p class="subjectline">${escapeHtml(subtitle)}</p>` : ''}
 <p>${escapeHtml(question)}</p>
 </section>
+
+${subjectHtml ? `<section>
+<h2>Concrete subject</h2>
+${subjectHtml}
+</section>` : ''}
+
+${motivationHtml ? `<section>
+<h2>${escapeHtml(motivationTitle || 'Why this subject?')}</h2>
+${motivationHtml}
+</section>` : ''}
 
 <section>
 <h2>Research question</h2>
@@ -287,12 +298,12 @@ ${list(next.map(escapeHtml))}
 }
 
 const compilerVisual = `<section>
-<h2>Intermediate state vs executable</h2>
+<h2>Go compilation cache vs reusable transformer</h2>
 <div class="big-visual">
 <p class="muted">Single cold observation, in logical bytes.</p>
 <div class="compare">
-  <div>Intermediate Go cache<strong>${gib(goBuildBytes).toFixed(2)} GiB</strong></div>
-  <div>Transformer executable<strong>${mib(pluginBytes).toFixed(1)} MiB</strong></div>
+  <div>Go compilation cache<strong>${gib(goBuildBytes).toFixed(2)} GiB</strong><span>Intermediate artifacts produced while building the native Typia transformer.</span></div>
+  <div>ttsc-typia executable<strong>${mib(pluginBytes).toFixed(1)} MiB</strong><span>The resulting reusable native transformer.</span></div>
 </div>
 <div class="sizebar" role="img" aria-label="The intermediate cache is about ${cacheRatio.toFixed(0)} times larger than the executable"><div class="executable"></div></div>
 <div class="legend"><span><i class="cache"></i>Intermediate cache</span><span><i class="exe"></i>Executable</span></div>
@@ -342,6 +353,8 @@ files.set('docs/index.html', pageShell('Heavy World JS — The economics of movi
 
 files.set('docs/research/aot-runtime-shift.html', researchPage({
   title: 'AOT Runtime Shift',
+  subtitle: 'A case study of Node.js 24, Bun 1.5 bundles and Bun standalone executables',
+  subjectHtml: '<p>The experiment compares a shared application bundle under <a href="https://nodejs.org/">Node.js</a> and <a href="https://bun.com/">Bun</a> with a Bun-compiled standalone executable. It does not measure TypeScript or application frameworks in general.</p>',
   hypothesis: 'Moving application code into a Bun-compiled executable shifts part of module loading and preparation away from process startup, without necessarily improving steady-state execution.',
   design: 'Run the same typed, dynamic and normalized workloads through a shared bundle in Node.js, Bun JIT and a Bun-compiled executable; measure cold CLI and HTTP startup separately from warm throughput.',
   correctness: 'Canonical stdout or HTTP response bytes must be byte-identical across cells before timings are compared; dynamic and normalized controls prevent treating one favorable workload as universal.',
@@ -378,6 +391,8 @@ files.set('docs/research/aot-runtime-shift.html', researchPage({
 
 files.set('docs/research/runtime-shift-transfer.html', researchPage({
   title: 'Runtime Shift Transfer',
+  subtitle: 'A case study of Bun.serve, Hono and Elysia under direct, bundled and AOT execution',
+  subjectHtml: '<p>The experiment compares equivalent endpoints implemented with native <a href="https://bun.com/docs/runtime/http/server">Bun.serve</a>, <a href="https://hono.dev/">Hono</a> and <a href="https://elysiajs.com/">Elysia</a>. The transfer target is framework dispatch and packaging, not the full feature surface of those frameworks.</p>',
   hypothesis: 'The startup movement survives representative framework boundaries, while framework-specific initialization and warm execution may weaken or reverse the effect.',
   design: 'Implement the same intentionally small HTTP contract in native Bun, Hono and Elysia, then compare direct TypeScript, bundled and AOT execution under pinned dependency versions.',
   correctness: 'Equivalent route responses must be byte-identical and non-200 responses rejected; framework-specific features and additional optimizations remain outside the compared contract.',
@@ -414,6 +429,8 @@ files.set('docs/research/runtime-shift-transfer.html', researchPage({
 
 files.set('docs/research/type-validation-economics.html', researchPage({
   title: 'Type & Validation Economics',
+  subtitle: 'A case study of TypeBox, Zod, Valibot, ArkType and Typia validation lifecycles',
+  subjectHtml: '<p>The experiment compares <a href="https://github.com/sinclairzx81/typebox">TypeBox</a>, <a href="https://zod.dev/">Zod</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://arktype.io/">ArkType</a> and <a href="https://typia.io/">Typia</a> against one explicit order-payload contract. TypeScript annotations remain a deliberately unsafe control, not evidence of runtime validation.</p>',
   hypothesis: 'Runtime validation cost depends on where schema preparation, first use and repeated validation happen, and semantic guarantees differ even when acceptance verdicts appear similar.',
   design: 'First compare validators against one shared positive/negative corpus, then measure preparation, cold process startup, first valid/invalid validation and warm repeated validation across build modes.',
   correctness: 'Validators are compared through declared target verdicts, returned-value behavior, object identity and mutation observations; TypeScript is retained only as a deliberately unsafe control.',
@@ -455,6 +472,10 @@ files.set('docs/research/type-validation-economics.html', researchPage({
 
 files.set('docs/research/compiler-provisioning-tax.html', researchPage({
   title: 'Compiler Provisioning Tax',
+  subtitle: 'A case study of Typia, ttsc and TypeScript-Go',
+  subjectHtml: '<p><a href="https://typia.io/">Typia</a> generates runtime validators directly from TypeScript types. In the native toolchain studied here, this requires a transformer executable built through <a href="https://ttsc.dev/">ttsc</a> with Go and linked against substantial parts of <a href="https://github.com/microsoft/typescript-go">TypeScript-Go</a>.</p><p>This experiment investigates the cost of provisioning that transformer, rather than the runtime performance of the validators it generates.</p>',
+  motivationTitle: 'Why Typia?',
+  motivationHtml: '<p>Typia is architecturally interesting because it avoids maintaining TypeScript types and runtime validation schemas as two separate sources of truth. That benefit is precisely why its toolchain provisioning cost deserves measurement: the API simplicity does not by itself reveal the cost of manufacturing the transformer.</p>',
   hypothesis: 'Most of the measured multi-gibibyte cache is intermediate compiler construction state rather than a recurring validator artifact, so cache admission may replace repeated local compiler builds.',
   design: 'Create isolated package, module and build caches for a truly cold provisioning observation, then transplant exactly keyed plugin artifacts into fresh projects and measure first/subsequent validator generation.',
   correctness: 'The plugin cache key and generated validator must be identical, no Go build cache may be repopulated, and the empty-cache offline Bun negative control must fail rather than silently using the host cache.',
@@ -494,6 +515,8 @@ files.set('docs/research/compiler-provisioning-tax.html', researchPage({
 
 files.set('docs/research/rendering-economics.html', researchPage({
   title: 'Rendering Economics',
+  subtitle: 'A case study of string, array, tagged-template and generator rendering under Node.js and Bun',
+  subjectHtml: '<p>The experiment compares hand-written composition strategies under <a href="https://nodejs.org/">Node.js</a> and <a href="https://bun.com/">Bun</a>. It studies rendering mechanics only; it is not a benchmark of a framework template engine.</p>',
   hypothesis: 'Composition shape, escaping guarantees, materialization strategy and streaming lifecycle have separable costs; streaming is expected to trade lifecycle and first-chunk availability rather than universally improve throughput.',
   design: 'Compare byte-identical escaped rendering strategies under Node.js and Bun across plain and replacement-heavy ASCII-only documents, with a deliberately insecure trusted control and batched producer-side first-byte measurements.',
   correctness: 'Escaped strategies must produce byte-identical canonical HTML for the same workload; the trusted control is allowed to diverge precisely because it omits the escaping guarantee and exposes raw script-shaped input.',

@@ -21,7 +21,18 @@
   </div>
 <span class="status measured">Level 1 · Probe</span>
 <h1>Compiler Provisioning Tax</h1>
+<p class="subjectline">A case study of Typia, ttsc and TypeScript-Go</p>
 <p>What does it cost to manufacture the transformer before it can generate application validators?</p>
+</section>
+
+<section>
+<h2>Concrete subject</h2>
+<p><a href="https://typia.io/">Typia</a> generates runtime validators directly from TypeScript types. In the native toolchain studied here, this requires a transformer executable built through <a href="https://ttsc.dev/">ttsc</a> with Go and linked against substantial parts of <a href="https://github.com/microsoft/typescript-go">TypeScript-Go</a>.</p><p>This experiment investigates the cost of provisioning that transformer, rather than the runtime performance of the validators it generates.</p>
+</section>
+
+<section>
+<h2>Why Typia?</h2>
+<p>Typia is architecturally interesting because it avoids maintaining TypeScript types and runtime validation schemas as two separate sources of truth. That benefit is precisely why its toolchain provisioning cost deserves measurement: the API simplicity does not by itself reveal the cost of manufacturing the transformer.</p>
 </section>
 
 <section>
@@ -54,12 +65,12 @@
 <p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
 </section>
 <section>
-<h2>Intermediate state vs executable</h2>
+<h2>Go compilation cache vs reusable transformer</h2>
 <div class="big-visual">
 <p class="muted">Single cold observation, in logical bytes.</p>
 <div class="compare">
-  <div>Intermediate Go cache<strong>2.68 GiB</strong></div>
-  <div>Transformer executable<strong>31.9 MiB</strong></div>
+  <div>Go compilation cache<strong>2.68 GiB</strong><span>Intermediate artifacts produced while building the native Typia transformer.</span></div>
+  <div>ttsc-typia executable<strong>31.9 MiB</strong><span>The resulting reusable native transformer.</span></div>
 </div>
 <div class="sizebar" role="img" aria-label="The intermediate cache is about 86 times larger than the executable"><div class="executable"></div></div>
 <div class="legend"><span><i class="cache"></i>Intermediate cache</span><span><i class="exe"></i>Executable</span></div>
