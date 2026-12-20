@@ -7,12 +7,92 @@ import { fileURLToPath } from 'node:url';
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const ci = process.argv.includes('--ci');
-const coldIterations = ci ? 5 : 11;
+const coldIterations = ci ? 7 : 31;
 const warmIterations = ci ? 25 : 100;
 const mutationIterations = ci ? 15 : 60;
 const artifactPath = process.argv.includes('--artifact')
   ? process.argv[process.argv.indexOf('--artifact') + 1]
   : join(root, 'benchmarks/results/decision-workload-native.json');
+
+
+const sharedConcepts = [
+  { concept: 'HTTP server lifecycle', implementation: 'Bun.serve fetch handler' },
+  { concept: 'session authentication', implementation: 'shared in-memory session ids plus HttpOnly cookie' },
+  { concept: 'credential verification', implementation: 'Bun.password Argon2id hashes' },
+  { concept: 'mutation protection', implementation: 'per-session CSRF token' },
+  { concept: 'authorization', implementation: 'explicit owner/admin checks' },
+  { concept: 'persistence', implementation: 'shared SQL schema and parameterized statements through bun:sqlite' },
+  { concept: 'transaction boundary', implementation: 'shared bun:sqlite transaction callback' },
+  { concept: 'HTML rendering', implementation: 'shared template literals with explicit escaping' },
+  { concept: 'JSON representation', implementation: 'explicit serialized order objects' },
+];
+
+const variantDefinitions = {
+  native: {
+    serverArgs: ['src/decision-workload/native/server.ts'],
+    directory: 'src/decision-workload/native',
+    description: 'Bun.serve, manual routing and manual validation over the shared application modules',
+    concepts: [
+      { concept: 'route dispatch', implementation: 'manual pathname and regex branches' },
+      { concept: 'input validation', implementation: 'manual field and item validation' },
+    ],
+    hiddenFramework: [],
+    hiddenFrameworkNote: 'empty for the native baseline because no framework supplies application behavior by convention',
+    traces: {
+      createOrder: ['native/app.ts', 'native/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
+      listOrdersHtml: ['native/app.ts', 'shared/store.ts', 'shared/views.ts', 'shared/types.ts'],
+      transitionOrder: ['native/app.ts', 'shared/store.ts', 'shared/types.ts'],
+      exportOrdersJson: ['native/app.ts', 'shared/store.ts', 'shared/types.ts'],
+    },
+  },
+  hono: {
+    serverArgs: ['src/decision-workload/hono/server.ts'],
+    directory: 'src/decision-workload/hono',
+    description: 'Bun.serve, Hono routing/middleware composition and Valibot Standard Schema validation over the shared application modules',
+    concepts: [
+      { concept: 'route dispatch', implementation: 'Hono route declarations, parameters and middleware composition' },
+      { concept: 'input validation', implementation: 'a Valibot schema invoked through the Standard Schema interface from application-controlled parsing, with canonical diagnostic adaptation because the contract mixes JSON and form representations' },
+    ],
+    hiddenFramework: [
+      { concept: 'route/context dispatch', implementation: 'Hono matches parameterized routes and constructs the context object' },
+    ],
+    hiddenFrameworkNote: 'Hono supplies routing/context mechanics; body parsing and validation error representation remain application-controlled in this contract',
+    traces: {
+      createOrder: ['hono/app.ts', 'hono/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
+      listOrdersHtml: ['hono/app.ts', 'shared/store.ts', 'shared/views.ts', 'shared/types.ts'],
+      transitionOrder: ['hono/app.ts', 'shared/store.ts', 'shared/types.ts'],
+      exportOrdersJson: ['hono/app.ts', 'shared/store.ts', 'shared/types.ts'],
+    },
+  },
+  elysia: {
+    serverArgs: ['src/decision-workload/elysia/server.ts'],
+    directory: 'src/decision-workload/elysia',
+    description: 'Bun.serve, Elysia route/lifecycle composition and integrated TypeBox validation over the shared application modules',
+    concepts: [
+      { concept: 'route dispatch', implementation: 'Elysia route declarations, lifecycle hooks and context composition' },
+      { concept: 'input validation', implementation: 'integrated TypeBox body schema, with application transform and validation-error glue for mixed form/JSON adaptation, numeric-string normalization and canonical diagnostics' },
+    ],
+    hiddenFramework: [
+      { concept: 'body parsing', implementation: 'Elysia parses JSON and urlencoded form bodies before route code' },
+      { concept: 'schema validation lifecycle', implementation: 'Elysia applies TypeBox body schemas and produces validation errors before the handler' },
+      { concept: 'route/context dispatch', implementation: 'Elysia matches parameterized routes, injects derived context properties and constructs the context object' },
+    ],
+    hiddenFrameworkNote: 'these are framework-supplied mechanics made explicit for comparison; they are not automatically counted as application-owned lines',
+    traces: {
+      createOrder: ['elysia/app.ts', 'elysia/validation.ts', 'shared/order-candidate.ts', 'shared/order-form.ts', 'shared/store.ts', 'shared/types.ts'],
+      listOrdersHtml: ['elysia/app.ts', 'shared/store.ts', 'shared/views.ts', 'shared/types.ts'],
+      transitionOrder: ['elysia/app.ts', 'shared/store.ts', 'shared/types.ts'],
+      exportOrdersJson: ['elysia/app.ts', 'shared/store.ts', 'shared/types.ts'],
+    },
+  },
+};
+
+const variantArg = process.argv.find((argument) => argument.startsWith('--variant='));
+const variantName = variantArg ? variantArg.slice('--variant='.length) : 'native';
+const variant = variantDefinitions[variantName];
+if (!variant) {
+  throw new Error(`unknown decision workload variant: ${variantName}`);
+}
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -101,11 +181,68 @@ function dependencyInventory(externalImports) {
   };
 }
 
+function importSpecifiers(source) {
+  return [
+    ...source.matchAll(/^import\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gms),
+    ...source.matchAll(/^import\s+(?!type\b)['"]([^'"]+)['"]/gms),
+    ...source.matchAll(/^export\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gms),
+    ...source.matchAll(/^import\s+type\b[^;]*?from\s+['"]([^'"]+)['"]/gms),
+    ...source.matchAll(/^export\s+type\b[^;]*?from\s+['"]([^'"]+)['"]/gms),
+  ].map((match) => match[1]);
+}
+
+function runtimeImportSpecifiers(source) {
+  return [
+    ...source.matchAll(/^import\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gms),
+    ...source.matchAll(/^import\s+(?!type\b)['"]([^'"]+)['"]/gms),
+    ...source.matchAll(/^export\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gms),
+  ].map((match) => match[1]);
+}
+
+function resolveRelativeImport(file, specifier) {
+  const target = join(dirname(file), specifier);
+  return target.endsWith('.ts') ? target : `${target}.ts`;
+}
+
+function implementationFiles(directory) {
+  const pending = walk(directory).sort();
+  const files = new Set(pending);
+  for (let index = 0; index < pending.length; index += 1) {
+    const file = pending[index];
+    const source = readFileSync(file, 'utf8');
+    for (const specifier of importSpecifiers(source)) {
+      if (!specifier.startsWith('.')) {
+        continue;
+      }
+      const target = resolveRelativeImport(file, specifier);
+      if (existsSync(target) && !files.has(target)) {
+        files.add(target);
+        pending.push(target);
+      }
+    }
+  }
+  return [...files].sort();
+}
+
+function traceabilityInventory() {
+  return Object.fromEntries(Object.entries(variant.traces).map(([operation, files]) => [operation, {
+    files,
+    fileCount: files.length,
+  }]));
+}
+
 function structuralInventory() {
-  const directory = join(root, 'src/decision-workload/native');
-  const files = walk(directory).sort();
+  const directory = join(root, variant.directory);
+  const sharedDirectory = join(root, 'src/decision-workload/shared');
+  const files = implementationFiles(directory);
   let totalLines = 0;
   let codeLines = 0;
+  let sharedFiles = 0;
+  let sharedTotalLines = 0;
+  let sharedCodeLines = 0;
+  let variantFiles = 0;
+  let variantTotalLines = 0;
+  let variantCodeLines = 0;
   const internalImports = new Set();
   const externalImports = new Set();
   const externalTypeImports = new Set();
@@ -113,17 +250,25 @@ function structuralInventory() {
   for (const file of files) {
     const source = readFileSync(file, 'utf8');
     const lines = source.split(/\r?\n/);
-    totalLines += lines.length;
-    codeLines += lines.filter((line) => line.trim() && !line.trim().startsWith('//')).length;
-    const importSpecifiers = [
-      ...source.matchAll(/^import\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gm),
-      ...source.matchAll(/^import\s+(?!type\b)['"]([^'"]+)['"]/gm),
-      ...source.matchAll(/^export\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gm),
-    ];
-    for (const match of importSpecifiers) {
-      const specifier = match[1];
+    if (lines.at(-1) === '') {
+      lines.pop();
+    }
+    const fileTotalLines = lines.length;
+    const fileCodeLines = lines.filter((line) => line.trim() && !line.trim().startsWith('//')).length;
+    totalLines += fileTotalLines;
+    codeLines += fileCodeLines;
+    if (file.startsWith(sharedDirectory)) {
+      sharedFiles += 1;
+      sharedTotalLines += fileTotalLines;
+      sharedCodeLines += fileCodeLines;
+    } else {
+      variantFiles += 1;
+      variantTotalLines += fileTotalLines;
+      variantCodeLines += fileCodeLines;
+    }
+    for (const specifier of runtimeImportSpecifiers(source)) {
       if (specifier.startsWith('.')) {
-        internalImports.add(relative(directory, join(dirname(file), specifier)));
+        internalImports.add(relative(root, resolveRelativeImport(file, specifier)));
       } else if (specifier.startsWith('bun:')) {
         runtimeBuiltins.add(specifier);
       } else {
@@ -131,8 +276,8 @@ function structuralInventory() {
       }
     }
     const typeSpecifiers = [
-      ...source.matchAll(/^import\s+type\b[^;]*?from\s+['"]([^'"]+)['"]/gm),
-      ...source.matchAll(/^export\s+type\b[^;]*?from\s+['"]([^'"]+)['"]/gm),
+      ...source.matchAll(/^import\s+type\b[^;]*?from\s+['"]([^'"]+)['"]/gms),
+      ...source.matchAll(/^export\s+type\b[^;]*?from\s+['"]([^'"]+)['"]/gms),
     ];
     for (const match of typeSpecifiers) {
       const specifier = match[1];
@@ -142,10 +287,20 @@ function structuralInventory() {
     }
   }
   return {
-    inventoryMode: 'static application-owned source inventory; concept and request-trace inventories are declarative baseline metadata, not automatic framework tracing',
+    inventoryMode: 'static application-owned source inventory closed over local relative imports; concept and request-trace inventories are declarative variant metadata, not automatic framework tracing',
     implementationFiles: files.length,
+    implementationFileList: files.map((file) => relative(root, file)),
     totalLines,
     codeLines,
+    composition: {
+      sharedFiles,
+      sharedTotalLines,
+      sharedCodeLines,
+      variantFiles,
+      variantTotalLines,
+      variantCodeLines,
+      measurementNote: 'shared lines are common application-owned infrastructure reused by every variant; variant lines are the marginal composition code for this implementation style',
+    },
     codeOwnership: {
       applicationOwnedFiles: files.length,
       applicationOwnedTotalLines: totalLines,
@@ -161,42 +316,13 @@ function structuralInventory() {
     dependencyFootprint: dependencyInventory(externalImports),
     routeInventory: JSON.parse(readFileSync(join(root, 'experiments/decision-workload/workload-contract.json'), 'utf8')).routes.length,
     concepts: {
-      inventoryMode: 'declarative baseline metadata; not automatic framework tracing',
-      explicit: conceptInventory(),
-      hiddenFramework: [],
-      hiddenFrameworkNote: 'empty for the native baseline because no framework supplies application behavior by convention; future variants must declare rather than omit such concepts',
+      inventoryMode: 'declarative variant metadata; not automatic framework tracing',
+      explicit: [...sharedConcepts, ...variant.concepts],
+      hiddenFramework: variant.hiddenFramework,
+      hiddenFrameworkNote: variant.hiddenFrameworkNote,
     },
     requestTraceability: traceabilityInventory(),
   };
-}
-
-function conceptInventory() {
-  return [
-    { concept: 'HTTP server lifecycle', implementation: 'Bun.serve fetch handler' },
-    { concept: 'route dispatch', implementation: 'manual pathname and regex branches' },
-    { concept: 'session authentication', implementation: 'in-memory session ids plus HttpOnly cookie' },
-    { concept: 'credential verification', implementation: 'Bun.password Argon2id hashes' },
-    { concept: 'mutation protection', implementation: 'per-session CSRF token' },
-    { concept: 'input validation', implementation: 'manual field and item validation' },
-    { concept: 'authorization', implementation: 'explicit owner/admin checks' },
-    { concept: 'persistence', implementation: 'SQL schema and parameterized statements through bun:sqlite' },
-    { concept: 'transaction boundary', implementation: 'bun:sqlite transaction callback' },
-    { concept: 'HTML rendering', implementation: 'template literals with explicit escaping' },
-    { concept: 'JSON representation', implementation: 'explicit serialized order objects' },
-  ];
-}
-
-function traceabilityInventory() {
-  const traces = {
-    createOrder: ['app.ts', 'validation.ts', 'store.ts', 'types.ts'],
-    listOrdersHtml: ['app.ts', 'store.ts', 'views.ts', 'types.ts'],
-    transitionOrder: ['app.ts', 'store.ts', 'types.ts'],
-    exportOrdersJson: ['app.ts', 'store.ts', 'types.ts'],
-  };
-  return Object.fromEntries(Object.entries(traces).map(([operation, files]) => [operation, {
-    files,
-    fileCount: files.length,
-  }]));
 }
 
 async function waitForServer(child) {
@@ -220,7 +346,7 @@ async function waitForServer(child) {
 }
 
 async function startServer(dbPath) {
-  const child = spawn('bun', ['src/decision-workload/native/server.ts'], {
+  const child = spawn('bun', variant.serverArgs, {
     cwd: root,
     env: { ...process.env, DECISION_WORKLOAD_PORT: '0', DECISION_WORKLOAD_DB: dbPath },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -246,7 +372,7 @@ function rssMiB(pid) {
   }
 }
 
-async function login(baseUrl, username, password) {
+async function loginOnly(baseUrl, username, password) {
   const loginResponse = await fetch(`${baseUrl}/login`, {
     method: 'POST',
     redirect: 'manual',
@@ -255,7 +381,11 @@ async function login(baseUrl, username, password) {
   if (loginResponse.status !== 303) {
     throw new Error(`login failed with ${loginResponse.status}`);
   }
-  const cookie = (loginResponse.headers.get('set-cookie') ?? '').split(';')[0];
+  return (loginResponse.headers.get('set-cookie') ?? '').split(';')[0];
+}
+
+async function login(baseUrl, username, password) {
+  const cookie = await loginOnly(baseUrl, username, password);
   const form = await fetch(`${baseUrl}/orders/new`, { headers: { cookie } });
   const html = await form.text();
   const csrf = /name="csrf" value="([^"]+)"/.exec(html)?.[1];
@@ -316,10 +446,10 @@ async function measureColdStart(tempRoot) {
     startupSamples.push(now() - started);
     const feedbackStarted = now();
     const loginStarted = now();
-    const client = await login(server.baseUrl, 'agent', 'agent-password');
+    const cookie = await loginOnly(server.baseUrl, 'agent', 'agent-password');
     loginSamples.push(now() - loginStarted);
     const ordersStarted = now();
-    const response = await fetch(`${server.baseUrl}/orders`, { headers: headers(client) });
+    const response = await fetch(`${server.baseUrl}/orders`, { headers: { cookie } });
     const html = await response.text();
     if (response.status !== 200 || !html.includes('<h1>Orders</h1>')) {
       throw new Error('first business feedback did not render the order list');
@@ -497,7 +627,7 @@ async function measureConcurrentRead(tempRoot, standardOrders) {
       return now() - started;
     }
     await batch();
-    const measuredBatches = ci ? 3 : 7;
+    const measuredBatches = ci ? 3 : 11;
     const batchTotalsMs = [];
     for (let index = 0; index < measuredBatches; index += 1) {
       batchTotalsMs.push(await batch());
@@ -534,7 +664,7 @@ async function measureWarm(tempRoot) {
     transactionalCreate,
     concurrentRead,
     residentSetAfterWarmupMiB: concurrentRead.residentSetAfterWarmupMiB,
-    measurementNote: 'single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples, and these are comparative rather than deployed-system capacity evidence',
+    measurementNote: 'single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples; variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are not a framework ranking and these are comparative rather than deployed-system capacity evidence',
   };
 }
 
@@ -546,7 +676,7 @@ async function main() {
     const warm = await measureWarm(tempRoot);
     const artifact = {
       schemaVersion: 2,
-      artifact: 'decision-workload-native',
+      artifact: `decision-workload-${variantName}`,
       generatedAt: new Date().toISOString(),
       profile: ci ? 'ci' : 'full',
       runtime: {
@@ -557,8 +687,8 @@ async function main() {
         logicalCpus: cpus().length,
       },
       variant: {
-        key: 'native',
-        description: 'Bun.serve, bun:sqlite, manual routing, validation, sessions, CSRF and HTML escaping',
+        key: variantName,
+        description: variant.description,
       },
       structure,
       cold,

@@ -1,38 +1,9 @@
-import { expiredSessionCookie, sessionCookie, sessionCookieId, SessionStore } from './auth';
-import { OrderStore, StoreError } from './store';
-import type { OrderStatus, SessionRecord } from './types';
+import { expiredSessionCookie, sessionCookie, sessionCookieId, SessionStore } from '../shared/auth';
+import { OrderStore, StoreError } from '../shared/store';
+import type { OrderStatus, SessionRecord } from '../shared/types';
 import { orderInputFromForm, parseStatusFilter, validateOrderInput } from './validation';
-import { escapeHtml, layout, loginPage, newOrderPage, orderDetailPage, ordersPage } from './views';
-
-function html(body: string, status = 200, headers: Record<string, string> = {}): Response {
-  return new Response(body, {
-    status,
-    headers: { 'content-type': 'text/html; charset=utf-8', ...headers },
-  });
-}
-
-function json(value: unknown, status = 200): Response {
-  return Response.json(value, { status });
-}
-
-function redirect(location: string, headers: Record<string, string> = {}): Response {
-  return new Response(null, { status: 303, headers: { location, ...headers } });
-}
-
-function storeStatus(error: StoreError): number {
-  if (error.code === 'not-found') {
-    return 404;
-  }
-  if (error.code === 'forbidden') {
-    return 403;
-  }
-  return 422;
-}
-
-function formString(form: FormData, key: string): string {
-  const value = form.get(key);
-  return typeof value === 'string' ? value : '';
-}
+import { escapeHtml, layout, loginPage, newOrderPage, orderDetailPage, ordersPage } from '../shared/views';
+import { formString, html, json, redirect, storeStatus } from '../shared/http';
 
 export interface DecisionApp {
   fetch: (request: Request) => Promise<Response>;
@@ -112,7 +83,7 @@ export function createDecisionApp(dbPath: string): DecisionApp {
         return html(ordersPage(session, orders, { status, query }));
       }
       if (url.pathname === '/orders/export.json' && request.method === 'GET') {
-        const orders = store.listOrders({ userId: session.userId, role: session.role }, {});
+        const orders = store.listOrders({ userId: session.userId, role: session.role }, {}, null);
         return json({ orders });
       }
       if (url.pathname === '/orders/new' && request.method === 'GET') {

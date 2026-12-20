@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 2,
+  "artifact": "decision-workload-hono",
+  "generatedAt": "2026-12-20T14:37:13.741Z",
+  "profile": "full",
+  "runtime": {
+    "bunVersion": "1.5.0",
+    "nodeVersion": "v24.11.1",
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpus": 8
+  },
+  "variant": {
+    "key": "hono",
+    "description": "Bun.serve, Hono routing/middleware composition and Valibot Standard Schema validation over the shared application modules"
+  },
+  "structure": {
+    "inventoryMode": "static application-owned source inventory closed over local relative imports; concept and request-trace inventories are declarative variant metadata, not automatic framework tracing",
+    "implementationFiles": 10,
+    "implementationFileList": [
+      "src/decision-workload/hono/app.ts",
+      "src/decision-workload/hono/server.ts",
+      "src/decision-workload/hono/validation.ts",
+      "src/decision-workload/shared/auth.ts",
+      "src/decision-workload/shared/http.ts",
+      "src/decision-workload/shared/order-candidate.ts",
+      "src/decision-workload/shared/order-form.ts",
+      "src/decision-workload/shared/store.ts",
+      "src/decision-workload/shared/types.ts",
+      "src/decision-workload/shared/views.ts"
+    ],
+    "totalLines": 850,
+    "codeLines": 761,
+    "composition": {
+      "sharedFiles": 7,
+      "sharedTotalLines": 557,
+      "sharedCodeLines": 504,
+      "variantFiles": 3,
+      "variantTotalLines": 293,
+      "variantCodeLines": 257,
+      "measurementNote": "shared lines are common application-owned infrastructure reused by every variant; variant lines are the marginal composition code for this implementation style"
+    },
+    "codeOwnership": {
+      "applicationOwnedFiles": 10,
+      "applicationOwnedTotalLines": 850,
+      "applicationOwnedCodeLines": 761,
+      "dependencyOwnedRuntimeImportCount": 2,
+      "dependencyOwnedCodeLines": null,
+      "measurementNote": "application-owned line counts do not include code moved into dependencies; zero is meaningful only when there are no external runtime imports, while null means not yet measured"
+    },
+    "internalImportCount": 8,
+    "runtimeBuiltins": [
+      "bun:sqlite"
+    ],
+    "externalRuntimeDependencies": [
+      "hono",
+      "valibot"
+    ],
+    "externalTypeDependencies": [],
+    "dependencyFootprint": {
+      "directPackages": [
+        "hono",
+        "valibot"
+      ],
+      "transitivePackageCount": 0,
+      "packageCount": 2,
+      "missingPackages": [],
+      "packages": {
+        "hono": {
+          "version": "4.13.24",
+          "files": 577,
+          "logicalBytes": 1321013
+        },
+        "valibot": {
+          "version": "1.5.0",
+          "files": 9,
+          "logicalBytes": 1865457
+        }
+      },
+      "totalFiles": 586,
+      "totalLogicalBytes": 3186470,
+      "measurementNote": "production dependency closure inferred from declared package dependencies and installed package footprint; peer, optional and type-only capabilities are outside this closure; the footprint includes metadata, documentation and type artifacts, so it is not a dependency-owned application-code line count"
+    },
+    "routeInventory": 10,
+    "concepts": {
+      "inventoryMode": "declarative variant metadata; not automatic framework tracing",
+      "explicit": [
+        {
+          "concept": "HTTP server lifecycle",
+          "implementation": "Bun.serve fetch handler"
+        },
+        {
+          "concept": "session authentication",
+          "implementation": "shared in-memory session ids plus HttpOnly cookie"
+        },
+        {
+          "concept": "credential verification",
+          "implementation": "Bun.password Argon2id hashes"
+        },
+        {
+          "concept": "mutation protection",
+          "implementation": "per-session CSRF token"
+        },
+        {
+          "concept": "authorization",
+          "implementation": "explicit owner/admin checks"
+        },
+        {
+          "concept": "persistence",
+          "implementation": "shared SQL schema and parameterized statements through bun:sqlite"
+        },
+        {
+          "concept": "transaction boundary",
+          "implementation": "shared bun:sqlite transaction callback"
+        },
+        {
+          "concept": "HTML rendering",
+          "implementation": "shared template literals with explicit escaping"
+        },
+        {
+          "concept": "JSON representation",
+          "implementation": "explicit serialized order objects"
+        },
+        {
+          "concept": "route dispatch",
+          "implementation": "Hono route declarations, parameters and middleware composition"
+        },
+        {
+          "concept": "input validation",
+          "implementation": "a Valibot schema invoked through the Standard Schema interface from application-controlled parsing, with canonical diagnostic adaptation because the contract mixes JSON and form representations"
+        }
+      ],
+      "hiddenFramework": [
+        {
+          "concept": "route/context dispatch",
+          "implementation": "Hono matches parameterized routes and constructs the context object"
+        }
+      ],
+      "hiddenFrameworkNote": "Hono supplies routing/context mechanics; body parsing and validation error representation remain application-controlled in this contract"
+    },
+    "requestTraceability": {
+      "createOrder": {
+        "files": [
+          "hono/app.ts",
+          "hono/validation.ts",
+          "shared/order-candidate.ts",
+          "shared/order-form.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 6
+      },
+      "listOrdersHtml": {
+        "files": [
+          "hono/app.ts",
+          "shared/store.ts",
+          "shared/views.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 4
+      },
+      "transitionOrder": {
+        "files": [
+          "hono/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 3
+      },
+      "exportOrdersJson": {
+        "files": [
+          "hono/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 3
+      }
+    }
+  },
+  "cold": {
+    "iterations": 31,
+    "processStartToHealthMedianMs": 35.69438699999955,
+    "loginMedianMs": 223.08876200000032,
+    "firstOrdersHtmlAfterLoginMedianMs": 2.7144119999993563,
+    "loginToFirstOrdersHtmlMedianMs": 227.1302619999999,
+    "startupSamplesMs": [
+      71.933968,
+      27.77253399999995,
+      30.226284000000078,
+      67.06599400000005,
+      57.96223699999973,
+      41.71823099999983,
+      29.265292000000045,
+      30.786035000000084,
+      36.178601999999955,
+      32.05428800000027,
+      37.54936400000042,
+      35.283480000000054,
+      29.778973999998925,
+      106.8421529999996,
+      105.09965999999986,
+      44.01204499999949,
+      52.93532100000084,
+      28.251829999999245,
+      47.68466399999852,
+      52.93380900000011,
+      25.19533600000068,
+      30.9711470000002,
+      37.56858699999793,
+      44.55457999999999,
+      34.21414200000072,
+      35.69438699999955,
+      32.34334899999885,
+      27.52081399999952,
+      29.782397999999375,
+      27.35871000000043,
+      57.51242099999945
+    ],
+    "loginSamplesMs": [
+      209.72587,
+      222.63046199999985,
+      227.19091099999991,
+      288.408856,
+      323.46840699999984,
+      219.83740599999965,
+      275.29830200000015,
+      261.74951500000043,
+      250.352621,
+      223.08876200000032,
+      230.33722599999965,
+      221.6940029999987,
+      194.13533300000017,
+      325.671604000001,
+      298.9546190000001,
+      395.84442800000033,
+      201.37531200000012,
+      211.89233500000046,
+      264.3316169999998,
+      220.69204700000046,
+      247.60683400000016,
+      198.44025899999906,
+      211.97315999999773,
+      169.993349999997,
+      236.30278100000214,
+      194.3435239999999,
+      212.5570489999991,
+      203.81101599999965,
+      218.03596399999878,
+      262.0854780000009,
+      288.57015899999897
+    ],
+    "firstOrdersHtmlAfterLoginSamplesMs": [
+      4.3632089999999835,
+      4.4882769999999255,
+      3.0667540000001736,
+      3.478857000000062,
+      4.199076999999761,
+      3.0557380000000194,
+      2.0792499999997744,
+      1.9949939999996786,
+      1.9328400000003967,
+      2.111439000000246,
+      3.2346499999994194,
+      2.426762000000963,
+      2.48454799999854,
+      2.413086000000476,
+      7.708838999998989,
+      2.7144119999993563,
+      2.6845460000004095,
+      3.2848119999998744,
+      4.57665199999974,
+      2.310726000001523,
+      2.531076999999641,
+      3.804207999997743,
+      2.0921420000013313,
+      2.2793480000000272,
+      1.9337090000008175,
+      1.82628399999885,
+      3.554534999999305,
+      2.927199000001565,
+      7.3021760000010545,
+      2.0928119999989576,
+      3.6641559999989113
+    ],
+    "firstCorrectFeedbackSamplesMs": [
+      214.09390199999996,
+      227.1302619999999,
+      230.25975500000004,
+      291.88983499999995,
+      327.6711379999997,
+      222.8963649999996,
+      277.3797769999992,
+      263.74629000000004,
+      252.2866750000003,
+      225.20187600000008,
+      233.57355800000005,
+      224.12241299999914,
+      196.62150600000132,
+      328.08638099999916,
+      306.6669090000014,
+      398.56059900000037,
+      204.06172999999944,
+      215.1796549999999,
+      268.91055499999857,
+      223.00501000000077,
+      250.1396679999998,
+      202.2472540000017,
+      214.0669560000024,
+      172.27468900000167,
+      238.23763399999734,
+      196.17181899999923,
+      216.11365899999873,
+      206.7401409999984,
+      225.34097699999984,
+      264.1806639999995,
+      292.2360119999976
+    ]
+  },
+  "warm": {
+    "datasets": {
+      "small": {
+        "seededAgentOrders": 5
+      },
+      "standard": {
+        "seededAgentOrders": 50
+      },
+      "large": {
+        "seededAgentOrders": 200
+      }
+    },
+    "representation": {
+      "small": {
+        "seededAgentOrders": 5,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.5155500000018947,
+            0.48503100000198174,
+            0.33182550000128685
+          ],
+          "medianMs": 0.48503100000198174,
+          "minRoundMedianMs": 0.33182550000128685,
+          "maxRoundMedianMs": 0.5155500000018947
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.46250850000069477,
+            0.3208149999991292,
+            0.28873249999742256
+          ],
+          "medianMs": 0.3208149999991292,
+          "minRoundMedianMs": 0.28873249999742256,
+          "maxRoundMedianMs": 0.46250850000069477
+        }
+      },
+      "standard": {
+        "seededAgentOrders": 50,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.6637085000002116,
+            0.6709825000016281,
+            0.5533064999999624
+          ],
+          "medianMs": 0.6637085000002116,
+          "minRoundMedianMs": 0.5533064999999624,
+          "maxRoundMedianMs": 0.6709825000016281
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.594837999999072,
+            0.5703360000006796,
+            0.5181995000002644
+          ],
+          "medianMs": 0.5703360000006796,
+          "minRoundMedianMs": 0.5181995000002644,
+          "maxRoundMedianMs": 0.594837999999072
+        }
+      },
+      "large": {
+        "seededAgentOrders": 200,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.8842919999988226,
+            0.8225000000020373,
+            0.7562325000017154
+          ],
+          "medianMs": 0.8225000000020373,
+          "minRoundMedianMs": 0.7562325000017154,
+          "maxRoundMedianMs": 0.8842919999988226
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            1.0810665000008157,
+            1.150417999999263,
+            0.9409560000003694
+          ],
+          "medianMs": 1.0810665000008157,
+          "minRoundMedianMs": 0.9409560000003694,
+          "maxRoundMedianMs": 1.150417999999263
+        }
+      }
+    },
+    "representationProtocol": "three rotated rounds; dataset order rotates each round and HTML/JSON measurement order alternates each round",
+    "transactionalCreate": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "growthNote": "each creation intentionally persists; samples therefore include the incremental growth of a small standard dataset, while read/export measurements use independent unmodified copies",
+      "warmupIterations": 10,
+      "warmupNote": "the measured process is warmed with non-mutating reads on its initial standard dataset; creation requests are not prewarmed because every successful creation mutates that dataset",
+      "iterations": 60,
+      "medianMs": 1.570653000000675,
+      "minMs": 1.2054390000012063,
+      "maxMs": 104.90952200000174
+    },
+    "concurrentRead": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "concurrency": 10,
+      "requestsPerBatch": 200,
+      "totalRequests": 200,
+      "measuredBatches": 11,
+      "warmupBatch": true,
+      "batchTotalsMs": [
+        71.31290000000081,
+        95.22388399999909,
+        72.47182199999952,
+        61.89484399999856,
+        57.85311499999807,
+        52.88267300000007,
+        49.09488000000056,
+        49.45380699999805,
+        52.43672599999991,
+        50.98953099999926,
+        89.77179700000124
+      ],
+      "totalMs": 57.85311499999807,
+      "throughputRequestsPerSecond": 3457.0307925512166,
+      "residentSetAfterWarmupMiB": 55.41015625
+    },
+    "residentSetAfterWarmupMiB": 55.41015625,
+    "measurementNote": "single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples; variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are not a framework ranking and these are comparative rather than deployed-system capacity evidence"
+  }
+}

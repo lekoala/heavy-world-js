@@ -45,7 +45,7 @@ The generated pages must remain reproducible from `scripts/build-public-pages.mj
 | Validation lifecycle | `make bench-type-validation-t2-ci` | `make bench-type-validation-t2` |
 | Compiler provisioning | `make bench-compiler-provisioning-ci` | `make bench-compiler-provisioning` |
 | Rendering Economics | `make bench-rendering-ci` | `make bench-rendering` |
-| Decision Workload | `make bench-decision-workload-ci` | `make bench-decision-workload` |
+| Dependency Economics D1 | `make bench-decision-workload-ci` | `make bench-decision-workload` |
 | Developer Tooling DT1 | `make bench-tooling-ci` | `make bench-tooling` |
 | DT3 AOT-oriented design | `make bench-aot-oriented-ci` | `make bench-aot-oriented` |
 | DT3 factorial follow-up | `make bench-aot-factorial-ci` | `make bench-aot-factorial` |

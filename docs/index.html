@@ -54,7 +54,7 @@
 <span class="status measured">Synthesis · Controlled support</span>
 <h3>Guarantees are not free</h3>
 <p>Validation, escaping and equivalence checking are workload, not annotation overhead that disappears automatically.</p>
-<p class="support"><strong>Evidence:</strong> Structural hashing used only to verify analyzer equivalence accounts for 20–40% of measured Bun wall time in the DT3 diagnostic; validator verdicts can hide different object identity and mutation guarantees.</p>
+<p class="support"><strong>Evidence:</strong> Structural hashing used only to verify analyzer equivalence accounts for 20–40% of measured Bun wall time in the DT3 diagnostic; in D1, canonical validation diagnostics require application-owned adaptation even when schema validation is integrated; validator verdicts can hide different object identity and mutation guarantees.</p>
 <p class="limit"><strong>Limit:</strong> The cost depends on the exact guarantee; TypeScript types, runtime validators and output-equivalence hashes are not interchangeable.</p>
 <div class="meta">03 · <a href="findings.html#guarantees-are-not-free">Inspect the supporting research</a></div>
 </div>
@@ -124,11 +124,11 @@
 <div class="meta">05 · <a href="research/development-loop-economics.html">Development-loop research</a></div>
 </div>
 <div class="card programme">
-<span class="status active">Measurement support prepared</span>
+<span class="status measured">Controlled evidence · Application-shaped contract</span>
 <h3>Dependency &amp; Architecture Economics</h3>
 <p class="subjects">Decision workload, application architecture, persistence and dependency composition</p>
-<p>The native Bun baseline exists as common evidence infrastructure; comparative dependency and architecture results are the next research focus, not a published conclusion.</p>
-<div class="meta">06 · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/README.md">Decision workload report</a></div>
+<p>Compares the same order-management contract in native Bun, Hono and Elysia; architecture and evolution costs remain open research questions.</p>
+<div class="meta">06 · <a href="research/dependency-economics.html">Dependency economics research</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/README.md">Decision workload report</a></div>
 </div>
 </div>
 </section>

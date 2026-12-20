@@ -20,6 +20,8 @@ interface ItemRow {
   unit_price_cents: number;
 }
 
+const itemLookupBatchSize = 500;
+
 export class StoreError extends Error {
   constructor(
     readonly code: 'duplicate-reference' | 'not-found' | 'forbidden' | 'invalid-transition',
@@ -129,11 +131,15 @@ export class OrderStore {
       return [];
     }
     const ids = rows.map((row) => row.id);
-    const placeholders = ids.map(() => '?').join(', ');
-    const itemRows = this.db.query(`
-      SELECT order_id, sku, quantity, unit_price_cents
-      FROM order_items WHERE order_id IN (${placeholders}) ORDER BY order_id, position
-    `).all(...ids) as Array<ItemRow & { order_id: number }>;
+    const itemRows: Array<ItemRow & { order_id: number }> = [];
+    for (let offset = 0; offset < ids.length; offset += itemLookupBatchSize) {
+      const batchIds = ids.slice(offset, offset + itemLookupBatchSize);
+      const placeholders = batchIds.map(() => '?').join(', ');
+      itemRows.push(...this.db.query(`
+        SELECT order_id, sku, quantity, unit_price_cents
+        FROM order_items WHERE order_id IN (${placeholders}) ORDER BY order_id, position
+      `).all(...batchIds) as Array<ItemRow & { order_id: number }>);
+    }
     const itemsByOrder = new Map<number, OrderItemInput[]>();
     for (const itemRow of itemRows) {
       const items = itemsByOrder.get(itemRow.order_id) ?? [];
@@ -155,7 +161,7 @@ export class OrderStore {
     `;
   }
 
-  listOrders(scope: OrderScope, filters: { status?: OrderStatus | undefined; query?: string | undefined }): OrderRecord[] {
+  listOrders(scope: OrderScope, filters: { status?: OrderStatus | undefined; query?: string | undefined }, limit: number | null = 100): OrderRecord[] {
     const where: string[] = [];
     const parameters: Array<string | number> = [];
     if (scope.role !== 'admin') {
@@ -171,7 +177,10 @@ export class OrderStore {
       const pattern = `%${filters.query}%`;
       parameters.push(pattern, pattern, pattern);
     }
-    const sql = `${this.orderBaseQuery()}${where.length > 0 ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY orders.id DESC LIMIT 100`;
+    if (limit !== null) {
+      parameters.push(limit);
+    }
+    const sql = `${this.orderBaseQuery()}${where.length > 0 ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY orders.id DESC${limit === null ? '' : ' LIMIT ?'}`;
     const rows = this.db.query(sql).all(...parameters) as OrderRow[];
     return this.mapOrders(rows);
   }

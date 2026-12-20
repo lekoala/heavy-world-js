@@ -16,6 +16,18 @@ const variants = {
     rollbackCommand: 'bun',
     rollbackArgs: ['scripts/assert-order-transaction.ts'],
   },
+  hono: {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/hono/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts'],
+  },
+  elysia: {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/elysia/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts'],
+  },
 };
 
 const variantArg = process.argv.find((argument) => argument.startsWith('--variant='));
@@ -102,6 +114,10 @@ class Client {
   }
 }
 
+function htmlValidationErrors(html) {
+  return [...html.matchAll(/<li>([^<]+)<\/li>/g)].map((match) => match[1]);
+}
+
 function orderFields(reference, overrides = {}) {
   return {
     reference,
@@ -113,8 +129,8 @@ function orderFields(reference, overrides = {}) {
   };
 }
 
-async function expectOrderTransactionRollback() {
-  const child = spawn(variant.rollbackCommand, [...variant.rollbackArgs, join(tempRoot, 'rollback.sqlite')], {
+async function runCommand(command, args) {
+  const child = spawn(command, args, {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -123,6 +139,10 @@ async function expectOrderTransactionRollback() {
   child.stderr.on('data', (chunk) => { output += chunk.toString(); });
   const exitCode = await new Promise((resolve) => child.once('exit', resolve));
   assert.equal(exitCode, 0, output);
+}
+
+async function expectOrderTransactionRollback() {
+  await runCommand(variant.rollbackCommand, [...variant.rollbackArgs, join(tempRoot, 'rollback.sqlite')]);
 }
 
 async function main() {
@@ -160,6 +180,13 @@ async function main() {
   const missingCsrf = await agent.postForm('/orders', orderFields('ORD-000100'));
   assert.equal(missingCsrf.status, 403);
 
+  const alternateCreateMissingCsrf = await agent.postForm('/orders/', orderFields('ORD-000900'));
+  assert.ok([403, 404].includes(alternateCreateMissingCsrf.status), `alternate create path returned ${alternateCreateMissingCsrf.status}`);
+  const alternateLogoutMissingCsrf = await agent.postForm('/logout/', {});
+  assert.ok([403, 404].includes(alternateLogoutMissingCsrf.status), `alternate logout path returned ${alternateLogoutMissingCsrf.status}`);
+  const stillAuthenticated = await agent.get('/orders');
+  assert.equal(stillAuthenticated.status, 200);
+
   const invalid = await agent.postForm('/orders', orderFields('bad-reference', {
     customerEmail: 'not-an-email',
     itemsText: 'bad, 0, -1',
@@ -167,9 +194,14 @@ async function main() {
   }));
   assert.equal(invalid.status, 422);
   const invalidHtml = await invalid.text();
-  assert.match(invalidHtml, /reference must match/);
-  assert.match(invalidHtml, /customerEmail must be valid|customerEmail must be a valid/);
-  assert.match(invalidHtml, /quantity must be an integer/);
+  assert.deepEqual(htmlValidationErrors(invalidHtml), [
+    'reference must match ORD-000000',
+    'customerEmail must be a valid email shape',
+    'items[0].sku must match SKU-000000',
+    'items[0].quantity must be an integer from 1 through 100',
+    'items[0].unitPriceCents must be an integer from 0 through 10000000',
+  ]);
+  assert.match(invalidHtml, /<textarea name="itemsText" rows="4" required>bad, 0, -1<\/textarea>/);
 
   const created = await agent.postForm('/orders', orderFields('ORD-000101', { csrf: agent.csrf }));
   assert.equal(created.status, 303);
@@ -201,6 +233,24 @@ async function main() {
   const adminExport = await adminExportResponse.json();
   assert.deepEqual(adminExport.orders.map((order) => order.reference), ['ORD-000200', 'ORD-000101']);
 
+  const exportBeforeBulkResponse = await agent.get('/orders/export.json');
+  const exportBeforeBulk = await exportBeforeBulkResponse.json();
+  for (let referenceNumber = 500; referenceNumber <= 600; referenceNumber += 1) {
+    const reference = `ORD-${String(referenceNumber).padStart(6, '0')}`;
+    const response = await agent.postJson('/orders', {
+      reference,
+      customerName: 'Bulk Export',
+      customerEmail: 'bulk@example.com',
+      items: [{ sku: 'SKU-000001', quantity: 1, unitPriceCents: 100 }],
+    });
+    assert.equal(response.status, 201, `${reference} should be created`);
+  }
+  const completeExportResponse = await agent.get('/orders/export.json');
+  const completeExport = await completeExportResponse.json();
+  assert.equal(completeExport.orders.length, exportBeforeBulk.orders.length + 101);
+  assert.equal(completeExport.orders.some((order) => order.reference === 'ORD-000101'), true);
+  assert.equal(completeExport.orders.some((order) => order.reference === 'ORD-000500'), true);
+  assert.equal(completeExport.orders.some((order) => order.reference === 'ORD-000600'), true);
 
   const jsonBoundary = await agent.postJson('/orders', {
     reference: '  ORD-000300  ',
@@ -220,6 +270,15 @@ async function main() {
   assert.equal(Object.hasOwn(jsonBoundaryBody.order, 'unknownTopLevel'), false);
   assert.equal(Object.hasOwn(jsonBoundaryBody.order.items[0], 'unknownItemField'), false);
 
+  const multilineName = await agent.postJson('/orders', {
+    reference: 'ORD-000302',
+    customerName: 'Ada\nLovelace',
+    customerEmail: 'multiline@example.com',
+    items: [{ sku: 'SKU-000001', quantity: 1, unitPriceCents: 100 }],
+  });
+  assert.equal(multilineName.status, 201);
+  assert.equal((await multilineName.json()).order.customerName, 'Ada\nLovelace');
+
   const invalidJson = await agent.postJson('/orders', {
     reference: 'ORD-000399',
     customerName: 'Invalid Json',
@@ -228,8 +287,10 @@ async function main() {
   });
   assert.equal(invalidJson.status, 422);
   const invalidJsonBody = await invalidJson.json();
-  assert.ok(Array.isArray(invalidJsonBody.errors));
-  assert.ok(invalidJsonBody.errors.every((error) => typeof error === 'string'));
+  assert.deepEqual(invalidJsonBody.errors, [
+    'items[0].quantity must be an integer from 1 through 100',
+    'items[0].unitPriceCents must be an integer from 0 through 10000000',
+  ]);
 
   const malformedJson = await fetch(`${baseUrl}/orders`, {
     method: 'POST',
@@ -248,6 +309,9 @@ async function main() {
     items: [{ sku: 'SKU-000001', quantity: '9007199254740993', unitPriceCents: 100 }],
   });
   assert.equal(unsafeIntegerJson.status, 422);
+  assert.deepEqual((await unsafeIntegerJson.json()).errors, [
+    'items[0].quantity must be an integer from 1 through 100',
+  ]);
 
   const booleanNumberJson = await agent.postJson('/orders', {
     reference: 'ORD-000396',
@@ -256,6 +320,77 @@ async function main() {
     items: [{ sku: 'SKU-000001', quantity: true, unitPriceCents: 100 }],
   });
   assert.equal(booleanNumberJson.status, 422);
+  assert.deepEqual((await booleanNumberJson.json()).errors, [
+    'items[0].quantity must be an integer from 1 through 100',
+  ]);
+
+  const oversizedItems = [
+    { sku: 'bad', quantity: 0, unitPriceCents: -1 },
+    ...Array.from({ length: 5 }, () => ({ sku: 'SKU-000001', quantity: 1, unitPriceCents: 100 })),
+  ];
+  const canonicalValidationCases = [
+    {
+      body: {},
+      errors: [
+        'reference must match ORD-000000',
+        'customerName must contain between 2 and 80 characters',
+        'customerEmail must be a valid email shape',
+        'items must contain between 1 and 5 rows',
+      ],
+    },
+    {
+      body: {
+        reference: 'ORD-000395',
+        customerName: 'String Items',
+        customerEmail: 'string-items@example.com',
+        items: 'bad',
+      },
+      errors: ['items must contain between 1 and 5 rows'],
+    },
+    {
+      body: {
+        reference: 'ORD-000393',
+        customerName: 'Oversized Items',
+        customerEmail: 'oversized@example.com',
+        items: oversizedItems,
+      },
+      errors: ['items must contain between 1 and 5 rows'],
+    },
+    {
+      body: {
+        reference: 'ORD-000394',
+        customerName: 'Null Item',
+        customerEmail: 'null-item@example.com',
+        items: [null],
+      },
+      errors: [
+        'items[0].sku must match SKU-000000',
+        'items[0].quantity must be an integer from 1 through 100',
+        'items[0].unitPriceCents must be an integer from 0 through 10000000',
+      ],
+    },
+    {
+      body: {
+        reference: 12,
+        customerName: null,
+        customerEmail: false,
+        items: [{ sku: 1, quantity: true, unitPriceCents: {} }],
+      },
+      errors: [
+        'reference must match ORD-000000',
+        'customerName must contain between 2 and 80 characters',
+        'customerEmail must be a valid email shape',
+        'items[0].sku must match SKU-000000',
+        'items[0].quantity must be an integer from 1 through 100',
+        'items[0].unitPriceCents must be an integer from 0 through 10000000',
+      ],
+    },
+  ];
+  for (const testCase of canonicalValidationCases) {
+    const response = await agent.postJson('/orders', testCase.body);
+    assert.equal(response.status, 422);
+    assert.deepEqual((await response.json()).errors, testCase.errors);
+  }
 
   const jsonWithoutCsrf = await fetch(`${baseUrl}/orders`, {
     method: 'POST',
@@ -297,6 +432,8 @@ async function main() {
   const logoutWithoutCsrf = await agent.postForm('/logout', {});
   assert.equal(logoutWithoutCsrf.status, 403);
 
+  const alternateTransitionMissingCsrf = await agent.postForm(`${agentOrderPath}/transition/`, { action: 'submit' });
+  assert.ok([403, 404].includes(alternateTransitionMissingCsrf.status), `alternate transition path returned ${alternateTransitionMissingCsrf.status}`);
   const submit = await agent.postForm(`${agentOrderPath}/transition`, { csrf: agent.csrf, action: 'submit' });
   assert.equal(submit.status, 303);
   const confirmAsAgent = await agent.postForm(`${agentOrderPath}/transition`, { csrf: agent.csrf, action: 'confirm' });
@@ -309,6 +446,15 @@ async function main() {
   const filteredHtml = await filtered.text();
   assert.match(filteredHtml, /ORD-000101/);
   assert.doesNotMatch(filteredHtml, /ORD-000200/);
+
+  const exportCountBeforeChunkedSeed = boundaryExport.orders.length;
+  await runCommand('bun', ['scripts/provision-decision-workload-db.ts', dbPath, '501']);
+  const chunkedExportResponse = await agent.get('/orders/export.json');
+  assert.equal(chunkedExportResponse.status, 200);
+  const chunkedExport = await chunkedExportResponse.json();
+  assert.equal(chunkedExport.orders.length, exportCountBeforeChunkedSeed + 501);
+  assert.equal(chunkedExport.orders.some((order) => order.reference === 'ORD-100000'), true);
+  assert.equal(chunkedExport.orders.some((order) => order.reference === 'ORD-100500'), true);
 
   await expectOrderTransactionRollback();
   console.log(`decision workload contract passed for variant ${variantName}`);

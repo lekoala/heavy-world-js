@@ -33,7 +33,7 @@ These are observations inside explicit validity perimeters, not universal laws.
 | [Compiler Provisioning Tax](experiments/compiler-provisioning-tax/README.md) | Typia, `ttsc`, TypeScript-Go and isolated cache layers | Feasibility |
 | [Rendering Economics](experiments/rendering-economics/README.md) | String, array, tagged-template and generator rendering under Node.js and Bun | Controlled evidence · isolated mechanics |
 | [Development Loop Economics](experiments/development-loop-economics/README.md) | Equivalent analyzer evolution in TypeScript/Bun and release Rust | Feasibility |
-| [Decision Workload](experiments/decision-workload/README.md) | Native Bun order-management baseline for dependency and architecture research | Measurement support prepared |
+| [Dependency Economics](experiments/decision-workload/README.md) | The same order-management contract in native Bun, Hono and Elysia | Controlled evidence · application-shaped contract |
 
 ## Research principles
 
@@ -75,4 +75,4 @@ Raw artifacts live under `benchmarks/results/`; detailed reports live under `exp
 
 ## Status
 
-The repository contains controlled isolation evidence, some framework-transfer evidence and feasibility probes. It does not yet contain application-level evidence for these conclusions. The next major research direction is Dependency & Architecture Economics using the Decision Workload as common evidence infrastructure.
+The repository contains controlled isolation evidence, some framework-transfer evidence and feasibility probes. It does not yet contain evidence from production-real applications for these conclusions. The next major research direction is marginal and evolutionary Dependency Economics using the Decision Workload as common evidence infrastructure.

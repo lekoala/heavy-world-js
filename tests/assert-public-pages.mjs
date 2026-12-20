@@ -31,6 +31,7 @@ const required = [
   'docs/research/rendering-economics.html',
   'docs/research/developer-tooling-economics.html',
   'docs/research/development-loop-economics.html',
+  'docs/research/dependency-economics.html',
 ];
 for (const path of required) {
   check(existsSync(join(root, path)), `${path} must exist`);
@@ -72,7 +73,7 @@ for (const expected of ['Generalize the questions, particularize the evidence', 
 }
 
 const findings = read('docs/findings.md');
-for (const expected of ['## Costs move across lifecycle phases', '## Representation matters', '## Guarantees are not free', '## Distribution is part of the design', '## Development and production have different optima', '## Compiler guidance is not a performance budget', 'Research programme maturity', 'Measurement support prepared']) {
+for (const expected of ['## Costs move across lifecycle phases', '## Representation matters', '## Guarantees are not free', '## Distribution is part of the design', '## Development and production have different optima', '## Compiler guidance is not a performance budget', 'Research programme maturity', 'Controlled evidence · application-shaped contract']) {
   check(findings.includes(expected), `findings must include ${expected}`);
 }
 
@@ -94,6 +95,11 @@ check(!readme.includes('make bench-aot-oriented-ci'), 'README must not keep the 
 const developmentLoop = read('docs/research/development-loop-economics.html');
 for (const expected of ['A case study of evolving the same CSS analyzer in TypeScript/Bun and release Rust', 'Feasibility · Development loop', '161.6 ms vs 451.9 ms', '623.3 ms', '5.3 ms vs 86.9 ms', '68.9 MiB vs 0.36 MiB', 'not general developer productivity', 'make bench-development-loop']) {
   check(developmentLoop.includes(expected), `development loop page must include ${expected}`);
+}
+
+const dependency = read('docs/research/dependency-economics.html');
+for (const expected of ['A case study of the same order-management workload in native Bun, Hono and Elysia', 'Controlled evidence · Decision workload', 'Valibot', 'TypeBox', 'mixed form/JSON adaptation', 'separate sequential probe executions', 'make bench-decision-workload']) {
+  check(dependency.includes(expected), `dependency economics page must include ${expected}`);
 }
 
 const rendering = read('docs/research/rendering-economics.html');

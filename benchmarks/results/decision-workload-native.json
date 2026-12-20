@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "artifact": "decision-workload-native",
-  "generatedAt": "2026-12-20T07:31:21.391Z",
+  "generatedAt": "2026-12-20T14:36:44.353Z",
   "profile": "full",
   "runtime": {
     "bunVersion": "1.5.0",
@@ -12,22 +12,43 @@
   },
   "variant": {
     "key": "native",
-    "description": "Bun.serve, bun:sqlite, manual routing, validation, sessions, CSRF and HTML escaping"
+    "description": "Bun.serve, manual routing and manual validation over the shared application modules"
   },
   "structure": {
-    "inventoryMode": "static application-owned source inventory; concept and request-trace inventories are declarative baseline metadata, not automatic framework tracing",
-    "implementationFiles": 7,
-    "totalLines": 801,
-    "codeLines": 725,
+    "inventoryMode": "static application-owned source inventory closed over local relative imports; concept and request-trace inventories are declarative variant metadata, not automatic framework tracing",
+    "implementationFiles": 10,
+    "implementationFileList": [
+      "src/decision-workload/native/app.ts",
+      "src/decision-workload/native/server.ts",
+      "src/decision-workload/native/validation.ts",
+      "src/decision-workload/shared/auth.ts",
+      "src/decision-workload/shared/http.ts",
+      "src/decision-workload/shared/order-candidate.ts",
+      "src/decision-workload/shared/order-form.ts",
+      "src/decision-workload/shared/store.ts",
+      "src/decision-workload/shared/types.ts",
+      "src/decision-workload/shared/views.ts"
+    ],
+    "totalLines": 830,
+    "codeLines": 758,
+    "composition": {
+      "sharedFiles": 7,
+      "sharedTotalLines": 557,
+      "sharedCodeLines": 504,
+      "variantFiles": 3,
+      "variantTotalLines": 273,
+      "variantCodeLines": 254,
+      "measurementNote": "shared lines are common application-owned infrastructure reused by every variant; variant lines are the marginal composition code for this implementation style"
+    },
     "codeOwnership": {
-      "applicationOwnedFiles": 7,
-      "applicationOwnedTotalLines": 801,
-      "applicationOwnedCodeLines": 725,
+      "applicationOwnedFiles": 10,
+      "applicationOwnedTotalLines": 830,
+      "applicationOwnedCodeLines": 758,
       "dependencyOwnedRuntimeImportCount": 0,
       "dependencyOwnedCodeLines": 0,
       "measurementNote": "application-owned line counts do not include code moved into dependencies; zero is meaningful only when there are no external runtime imports, while null means not yet measured"
     },
-    "internalImportCount": 5,
+    "internalImportCount": 8,
     "runtimeBuiltins": [
       "bun:sqlite"
     ],
@@ -45,19 +66,15 @@
     },
     "routeInventory": 10,
     "concepts": {
-      "inventoryMode": "declarative baseline metadata; not automatic framework tracing",
+      "inventoryMode": "declarative variant metadata; not automatic framework tracing",
       "explicit": [
         {
           "concept": "HTTP server lifecycle",
           "implementation": "Bun.serve fetch handler"
         },
         {
-          "concept": "route dispatch",
-          "implementation": "manual pathname and regex branches"
-        },
-        {
           "concept": "session authentication",
-          "implementation": "in-memory session ids plus HttpOnly cookie"
+          "implementation": "shared in-memory session ids plus HttpOnly cookie"
         },
         {
           "concept": "credential verification",
@@ -68,127 +85,213 @@
           "implementation": "per-session CSRF token"
         },
         {
-          "concept": "input validation",
-          "implementation": "manual field and item validation"
-        },
-        {
           "concept": "authorization",
           "implementation": "explicit owner/admin checks"
         },
         {
           "concept": "persistence",
-          "implementation": "SQL schema and parameterized statements through bun:sqlite"
+          "implementation": "shared SQL schema and parameterized statements through bun:sqlite"
         },
         {
           "concept": "transaction boundary",
-          "implementation": "bun:sqlite transaction callback"
+          "implementation": "shared bun:sqlite transaction callback"
         },
         {
           "concept": "HTML rendering",
-          "implementation": "template literals with explicit escaping"
+          "implementation": "shared template literals with explicit escaping"
         },
         {
           "concept": "JSON representation",
           "implementation": "explicit serialized order objects"
+        },
+        {
+          "concept": "route dispatch",
+          "implementation": "manual pathname and regex branches"
+        },
+        {
+          "concept": "input validation",
+          "implementation": "manual field and item validation"
         }
       ],
       "hiddenFramework": [],
-      "hiddenFrameworkNote": "empty for the native baseline because no framework supplies application behavior by convention; future variants must declare rather than omit such concepts"
+      "hiddenFrameworkNote": "empty for the native baseline because no framework supplies application behavior by convention"
     },
     "requestTraceability": {
       "createOrder": {
         "files": [
-          "app.ts",
-          "validation.ts",
-          "store.ts",
-          "types.ts"
+          "native/app.ts",
+          "native/validation.ts",
+          "shared/order-candidate.ts",
+          "shared/order-form.ts",
+          "shared/store.ts",
+          "shared/types.ts"
         ],
-        "fileCount": 4
+        "fileCount": 6
       },
       "listOrdersHtml": {
         "files": [
-          "app.ts",
-          "store.ts",
-          "views.ts",
-          "types.ts"
+          "native/app.ts",
+          "shared/store.ts",
+          "shared/views.ts",
+          "shared/types.ts"
         ],
         "fileCount": 4
       },
       "transitionOrder": {
         "files": [
-          "app.ts",
-          "store.ts",
-          "types.ts"
+          "native/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
         ],
         "fileCount": 3
       },
       "exportOrdersJson": {
         "files": [
-          "app.ts",
-          "store.ts",
-          "types.ts"
+          "native/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
         ],
         "fileCount": 3
       }
     }
   },
   "cold": {
-    "iterations": 11,
-    "processStartToHealthMedianMs": 12.37501999999995,
-    "loginMedianMs": 136.54069299999992,
-    "firstOrdersHtmlAfterLoginMedianMs": 1.4527490000000398,
-    "loginToFirstOrdersHtmlMedianMs": 137.73393499999997,
+    "iterations": 31,
+    "processStartToHealthMedianMs": 21.838761999999406,
+    "loginMedianMs": 238.11532100000022,
+    "firstOrdersHtmlAfterLoginMedianMs": 2.9671109999999317,
+    "loginToFirstOrdersHtmlMedianMs": 241.63242600000012,
     "startupSamplesMs": [
-      43.103403999999955,
-      16.74159199999997,
-      11.123807999999826,
-      16.68771199999992,
-      13.164350000000013,
-      12.37501999999995,
-      12.045199000000139,
-      10.32502199999999,
-      11.787919999999758,
-      13.818578999999772,
-      10.770158000000265
+      67.34009199999991,
+      17.031604000000016,
+      45.95581399999992,
+      41.57592300000033,
+      33.49089700000013,
+      28.649473999999827,
+      62.37814799999978,
+      16.658712999999807,
+      27.290063999999802,
+      13.74992199999997,
+      35.00646700000107,
+      36.3188140000002,
+      34.04027099999985,
+      17.3744829999996,
+      20.558719000000565,
+      30.038023999999496,
+      36.245960000000196,
+      16.577203000000736,
+      20.551390999999057,
+      21.117075000000114,
+      31.896919000000707,
+      18.30100599999787,
+      21.838761999999406,
+      15.430683999999019,
+      18.64306000000215,
+      16.806736999998975,
+      22.093549999997776,
+      21.798941000000923,
+      37.747841000000335,
+      14.948326000001543,
+      20.376948000000993
     ],
     "loginSamplesMs": [
-      126.49074399999995,
-      119.12318900000002,
-      116.86283299999991,
-      136.54069299999992,
-      139.0702060000001,
-      139.04405300000008,
-      122.28647300000011,
-      117.99852499999997,
-      139.53325499999983,
-      157.01834099999996,
-      175.60164499999973
+      281.38636099999997,
+      242.04964599999994,
+      318.32552399999986,
+      306.0680040000002,
+      259.813357,
+      238.11532100000022,
+      278.9619709999997,
+      292.0872500000005,
+      252.49379299999964,
+      266.3864989999993,
+      205.68415200000163,
+      252.795349,
+      209.86104499999965,
+      225.61730399999942,
+      249.29567300000053,
+      188.9655760000005,
+      250.60335300000042,
+      236.3618150000002,
+      201.6760149999991,
+      230.08760500000062,
+      197.20554099999936,
+      224.02922399999807,
+      231.30215599999792,
+      196.2654279999988,
+      187.68541600000026,
+      205.52727400000003,
+      207.72423999999955,
+      263.78654800000004,
+      285.90487999999823,
+      291.23162100000263,
+      188.43226499999946
     ],
     "firstOrdersHtmlAfterLoginSamplesMs": [
-      4.17614100000003,
-      1.6485079999999925,
-      2.060574000000088,
-      1.1906710000000658,
-      1.4527490000000398,
-      1.8877950000000965,
-      1.2046500000001288,
-      0.9394299999999021,
-      1.338212999999996,
-      2.2334100000002763,
-      1.1151810000001205
+      3.8436649999999872,
+      2.453399999999874,
+      14.213220000000092,
+      3.9955270000000382,
+      5.7829719999999725,
+      3.5019430000002103,
+      3.3438280000000304,
+      9.165412999999717,
+      2.68237500000032,
+      7.187587999998868,
+      4.0492859999994835,
+      3.2335890000013023,
+      1.910331999999471,
+      2.5673900000001595,
+      2.3058010000004288,
+      2.9671109999999317,
+      2.283806999999797,
+      2.687444000001051,
+      2.2566490000008343,
+      4.303446999998414,
+      10.96113399999922,
+      1.9146060000020952,
+      2.24992900000143,
+      2.02913400000034,
+      1.8673490000001038,
+      2.771967999997287,
+      2.726373000001331,
+      2.7764399999978195,
+      9.29736199999752,
+      4.066201999998157,
+      8.005075000000943
     ],
     "firstCorrectFeedbackSamplesMs": [
-      130.66998,
-      120.7735879999999,
-      118.9254219999998,
-      137.73393499999997,
-      140.52528299999994,
-      140.9341370000002,
-      123.49291900000026,
-      118.93941300000006,
-      140.87280199999987,
-      159.25322800000004,
-      176.72963100000015
+      285.233211,
+      244.5058479999998,
+      332.541166,
+      310.06730100000004,
+      265.59916200000043,
+      241.63242600000012,
+      282.30899299999965,
+      301.25498999999945,
+      255.17769900000076,
+      273.57740899999953,
+      209.7356520000012,
+      256.03114300000016,
+      211.77319400000124,
+      228.1896880000004,
+      251.6030580000006,
+      191.93463800000063,
+      252.88870700000007,
+      239.0514089999997,
+      203.93486200000007,
+      234.393422000001,
+      208.1683979999998,
+      225.9468799999995,
+      233.55406899999798,
+      198.2963830000008,
+      189.55478399999993,
+      208.301023,
+      210.4527249999992,
+      266.5647280000012,
+      295.2050040000031,
+      295.30024200000116,
+      196.43943500000023
     ]
   },
   "warm": {
@@ -211,26 +314,26 @@
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.4045654999999897,
-            0.17751250000037544,
-            0.2550919999994221
+            0.783907499999259,
+            0.45913300000029267,
+            0.38813649999974587
           ],
-          "medianMs": 0.2550919999994221,
-          "minRoundMedianMs": 0.17751250000037544,
-          "maxRoundMedianMs": 0.4045654999999897
+          "medianMs": 0.45913300000029267,
+          "minRoundMedianMs": 0.38813649999974587,
+          "maxRoundMedianMs": 0.783907499999259
         },
         "exportJson": {
           "warmupIterations": 10,
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.3616154999999708,
-            0.18792450000000827,
-            0.18061049999960233
+            0.6014259999992646,
+            0.44522199999846634,
+            0.45004449999942153
           ],
-          "medianMs": 0.18792450000000827,
-          "minRoundMedianMs": 0.18061049999960233,
-          "maxRoundMedianMs": 0.3616154999999708
+          "medianMs": 0.45004449999942153,
+          "minRoundMedianMs": 0.44522199999846634,
+          "maxRoundMedianMs": 0.6014259999992646
         }
       },
       "standard": {
@@ -240,26 +343,26 @@
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.5846660000001975,
-            0.4746124999996937,
-            0.4430884999992486
+            0.9775559999998222,
+            0.804204000000027,
+            0.8536805000003369
           ],
-          "medianMs": 0.4746124999996937,
-          "minRoundMedianMs": 0.4430884999992486,
-          "maxRoundMedianMs": 0.5846660000001975
+          "medianMs": 0.8536805000003369,
+          "minRoundMedianMs": 0.804204000000027,
+          "maxRoundMedianMs": 0.9775559999998222
         },
         "exportJson": {
           "warmupIterations": 10,
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.4271195000001171,
-            0.5232569999998304,
-            0.2921329999999216
+            0.9113904999976512,
+            0.9275324999998702,
+            0.9269684999981109
           ],
-          "medianMs": 0.4271195000001171,
-          "minRoundMedianMs": 0.2921329999999216,
-          "maxRoundMedianMs": 0.5232569999998304
+          "medianMs": 0.9269684999981109,
+          "minRoundMedianMs": 0.9113904999976512,
+          "maxRoundMedianMs": 0.9275324999998702
         }
       },
       "large": {
@@ -269,26 +372,26 @@
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.7818864999999278,
-            0.7209990000005746,
-            0.6479925000003277
+            1.130614499999865,
+            1.3612935000019206,
+            0.7765530000015133
           ],
-          "medianMs": 0.7209990000005746,
-          "minRoundMedianMs": 0.6479925000003277,
-          "maxRoundMedianMs": 0.7818864999999278
+          "medianMs": 1.130614499999865,
+          "minRoundMedianMs": 0.7765530000015133,
+          "maxRoundMedianMs": 1.3612935000019206
         },
         "exportJson": {
           "warmupIterations": 10,
           "iterationsPerRound": 100,
           "rounds": 3,
           "roundMediansMs": [
-            0.692661500000213,
-            0.6561844999996538,
-            0.611980499999845
+            1.2485319999977946,
+            1.770570000002408,
+            1.0016945000006672
           ],
-          "medianMs": 0.6561844999996538,
-          "minRoundMedianMs": 0.611980499999845,
-          "maxRoundMedianMs": 0.692661500000213
+          "medianMs": 1.2485319999977946,
+          "minRoundMedianMs": 1.0016945000006672,
+          "maxRoundMedianMs": 1.770570000002408
         }
       }
     },
@@ -300,9 +403,9 @@
       "warmupIterations": 10,
       "warmupNote": "the measured process is warmed with non-mutating reads on its initial standard dataset; creation requests are not prewarmed because every successful creation mutates that dataset",
       "iterations": 60,
-      "medianMs": 1.6054530000010345,
-      "minMs": 0.9875059999994846,
-      "maxMs": 19.57361900000069
+      "medianMs": 2.6999644999996235,
+      "minMs": 1.412410999997519,
+      "maxMs": 27.277719999998226
     },
     "concurrentRead": {
       "dataset": "standard-copy",
@@ -310,22 +413,26 @@
       "concurrency": 10,
       "requestsPerBatch": 200,
       "totalRequests": 200,
-      "measuredBatches": 7,
+      "measuredBatches": 11,
       "warmupBatch": true,
       "batchTotalsMs": [
-        56.94849500000055,
-        51.52789499999926,
-        42.82992999999988,
-        59.45789900000091,
-        45.25895600000149,
-        58.8259479999997,
-        47.19364900000073
+        87.8335960000004,
+        140.22598100000323,
+        79.936311999998,
+        90.22437000000355,
+        68.91374100000394,
+        54.73858299999847,
+        55.526088000005984,
+        66.69300300000032,
+        85.20028699999966,
+        69.50986299999931,
+        86.58293199999753
       ],
-      "totalMs": 51.52789499999926,
-      "throughputRequestsPerSecond": 3881.392787343688,
-      "residentSetAfterWarmupMiB": 46.1171875
+      "totalMs": 79.936311999998,
+      "throughputRequestsPerSecond": 2501.991835700464,
+      "residentSetAfterWarmupMiB": 50.16015625
     },
-    "residentSetAfterWarmupMiB": 46.1171875,
-    "measurementNote": "single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples, and these are comparative rather than deployed-system capacity evidence"
+    "residentSetAfterWarmupMiB": 50.16015625,
+    "measurementNote": "single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples; variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are not a framework ranking and these are comparative rather than deployed-system capacity evidence"
   }
 }
