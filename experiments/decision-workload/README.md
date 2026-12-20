@@ -53,11 +53,11 @@ The probe separates three evidence classes:
 2. **Cold lifecycle** — process start to `/health`, credential verification, first post-login HTML orders page and their composition.
 3. **Warm behavior** — explicit warmup, median HTML-list rendering and JSON export across small/standard/large seeded datasets, transactional creation from an independent standard-dataset copy, simple concurrent reads and resident memory after warmup.
 
-Correctness is behavioral, not benchmark-shaped. `tests/decision-workload-contract.mjs --variant=<native|hono|elysia>` starts the real server and verifies authentication failure, cookie attributes, CSRF refusal for form/JSON/logout mutations, input trimming, numeric conversion, ignored unknown fields, boolean and unsafe-number rejection, malformed/validation error shapes, scoped visibility, role-dependent transitions, filtering, JSON export shape, duplicate-reference refusal and transaction rollback. The rollback proof is deliberately outside HTTP validation. Its common capability lives in `scripts/lib/order-transaction-probe.ts`: each persistence implementation must expose a narrow test hook that proves the expected failure happened at item insertion after parent insertion, then prove that neither parent nor item survives. The current adapter triggers and recognizes that failure through the SQL item quantity constraint without making the whole store abstract.
+Correctness is behavioral, not benchmark-shaped. `tests/decision-workload-contract.mjs --variant=<native|hono|elysia>` starts the real server and verifies authentication failure, cookie attributes, CSRF refusal for form/JSON/logout mutations including alternate trailing-slash spellings, input trimming, numeric conversion, ignored unknown fields, multiline customer names inside the length contract, malformed/validation error shapes, row-count diagnostic precedence, invalid-form value repopulation, scoped visibility, complete JSON export beyond the 100-row HTML cap, role-dependent transitions, filtering, duplicate-reference refusal and transaction rollback. The rollback proof is deliberately outside HTTP validation. Its common capability lives in `scripts/lib/order-transaction-probe.ts`: each persistence implementation must expose a narrow test hook that proves the expected failure happened at item insertion after parent insertion, then prove that neither parent nor item survives. The current adapter triggers and recognizes that failure through the SQL item quantity constraint without making the whole store abstract.
 
-Validation diagnostics are deliberately contractual product behavior rather than incidental native-baseline copy. The application exposes stable, field-specific messages in HTML and JSON, including `items[index]` paths; missing or wrongly typed scalar fields use the same messages as constraint failures, and malformed item arrays collapse to the canonical row-count error. This strict guarantee is representative of applications that need stable user-facing or API error contracts. If an application can accept framework-native diagnostics and coercion behavior, dependency economics may differ; that looser contract is outside D1.
+Validation diagnostics are deliberately contractual product behavior rather than incidental native-baseline copy. The application exposes stable, field-specific messages in HTML and JSON, including `items[index]` paths; missing or wrongly typed scalar fields use the same messages as constraint failures, and malformed or wrongly sized item arrays collapse to the canonical row-count error without additional item-level diagnostics. This strict guarantee is representative of applications that need stable user-facing or API error contracts. If an application can accept framework-native diagnostics and coercion behavior, dependency economics may differ; that looser contract is outside D1.
 
-All measurements are single-process local loopback evidence on one Linux x86_64 machine. Variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are noise-sensitive. They are comparative evidence inside this protocol, not deployed-system capacity evidence and not a framework ranking.
+All measurements are single-process local loopback evidence on one Linux x86_64 machine. Variants are measured in separate sequential probe executions rather than interleaved rounds, so warm timing differences are noise-sensitive. They are comparative evidence inside this protocol, not deployed-system capacity evidence and not a framework ranking.
 
 ## Evidence
 
@@ -74,11 +74,11 @@ They were produced on Linux x86_64 with Bun 1.5.0 and Node.js v24.11.1 as probe 
 | measure | native | Hono | Elysia |
 |---|---:|---:|---:|
 | implementation files in local import closure | 10 | 10 | 10 |
-| application-owned total lines | 821 | 838 | 874 |
-| application-owned nonblank/non-comment lines | 750 | 750 | 785 |
-| shared application infrastructure lines | 548 | 548 | 548 |
-| marginal variant implementation lines | 273 | 290 | 326 |
-| marginal variant nonblank/non-comment lines | 254 | 254 | 289 |
+| application-owned total lines | 824 | 844 | 883 |
+| application-owned nonblank/non-comment lines | 753 | 756 | 794 |
+| shared application infrastructure lines | 551 | 551 | 551 |
+| marginal variant implementation lines | 273 | 293 | 332 |
+| marginal variant nonblank/non-comment lines | 254 | 257 | 295 |
 | external runtime dependency imports | 0 | 2 (`hono`, `valibot`) | 2 (`elysia`, `@sinclair/typebox`) |
 | inferred production dependency closure | 0 packages | 2 packages | 6 packages |
 | installed production-package logical footprint | 0 MiB | 3.04 MiB | 3.09 MiB |
@@ -90,11 +90,11 @@ The per-file shape is more informative than the total:
 
 | implementation surface | native | Hono | Elysia |
 |---|---:|---:|---:|
-| application composition file | 169 lines | 183 lines | 227 lines |
-| validation file | 83 lines | 86 lines | 78 lines |
+| application composition file | 169 lines | 183 lines | 233 lines |
+| validation file | 83 lines | 89 lines | 78 lines |
 | server entrypoint | 21 lines | 21 lines | 21 lines |
 
-Once canonical input-shape normalization is shared, the validation files themselves are close: 83 lines manually, 86 with Valibot through the Standard Schema interface and 78 with TypeBox/Elysia. Schema validation can express the rule set compactly, but canonical diagnostic adaptation consumes much of that advantage in this contract. The larger difference appears around the schema: Hono's application-controlled parsing and error representation return responsibility to the composition file, while Elysia requires the largest composition file for mixed form/JSON adaptation, numeric-string normalization, CSRF pre-validation, validation-shape normalization, validation-error mapping and store-error mapping. This is not a criticism of either framework; it is evidence that schema concision and contract-fit glue are different costs.
+Once canonical input-shape normalization is shared, the validation files themselves remain compact: 83 lines manually, 89 with Valibot through the Standard Schema interface and 78 with TypeBox/Elysia. Schema validation can express the rule set compactly, but canonical diagnostic precedence consumes part of that advantage in this contract. Hono is slightly larger than native because exact row-count precedence must be imposed around schema validation. The larger difference appears around the schema: Hono's application-controlled parsing and error representation return responsibility to the composition file, while Elysia requires the largest composition file for mixed form/JSON adaptation, numeric-string normalization, CSRF pre-validation, strict route matching, validation-shape normalization, invalid-form input preservation, validation-error mapping and store-error mapping. This is not a criticism of either framework; it is evidence that schema concision and contract-fit glue are different costs.
 
 The dependency footprint is not a dependency-owned code-line count. Installed package logical bytes include metadata, documentation and type artifacts. They are still relevant distribution and maintenance surface. The native variant has zero external runtime dependency imports; Hono closes over two direct packages; Elysia closes over six packages because TypeBox and small internal dependencies are part of its production closure.
 
@@ -102,10 +102,10 @@ The dependency footprint is not a dependency-owned code-line count. Installed pa
 
 | measure, median | native | Hono | Elysia |
 |---|---:|---:|---:|
-| process start to `/health` | 17.39 ms | 24.11 ms | 52.66 ms |
-| login including Argon2id credential verification | 202.21 ms | 165.96 ms | 168.55 ms |
-| first HTML orders page after login | 2.18 ms | 1.88 ms | 2.12 ms |
-| login to first correct business page | 204.79 ms | 168.07 ms | 171.03 ms |
+| process start to `/health` | 24.79 ms | 31.14 ms | 63.19 ms |
+| login including Argon2id credential verification | 231.56 ms | 180.57 ms | 189.83 ms |
+| first HTML orders page after login | 3.13 ms | 2.34 ms | 2.19 ms |
+| login to first correct business page | 236.92 ms | 183.46 ms | 191.94 ms |
 
 Framework/module loading is visible in process start: native is fastest, Hono adds a moderate cost and Elysia adds a larger cost in this small application. The post-startup credential path tells a different lifecycle story: Argon2id verification dominates it completely. In this run the same shared credential path even has a higher sequential median in the native artifact than in the framework artifacts; that inversion is not evidence that Hono accelerates Argon2id. It is a warning that run-to-run noise on this machine is larger than framework dispatch differences once credential verification dominates. Moving work earlier is not automatically user-visible; the frequency and position of that work in the lifecycle matter.
 
@@ -113,17 +113,17 @@ Framework/module loading is visible in process start: native is fastest, Hono ad
 
 | operation and dataset, median | native | Hono | Elysia |
 |---|---:|---:|---:|
-| HTML order list, 5 seeded agent orders | 0.39 ms | 0.35 ms | 0.47 ms |
-| HTML order list, 50 seeded agent orders | 0.64 ms | 0.54 ms | 0.59 ms |
-| HTML order list, 200 seeded agent orders | 0.89 ms | 0.78 ms | 0.74 ms |
-| scoped JSON export, 5 seeded agent orders | 0.31 ms | 0.31 ms | 0.28 ms |
-| scoped JSON export, 50 seeded agent orders | 0.61 ms | 0.51 ms | 0.56 ms |
-| scoped JSON export, 200 seeded agent orders | 0.82 ms | 0.66 ms | 0.67 ms |
-| transactional order creation, standard dataset | 1.47 ms | 1.38 ms | 1.38 ms |
-| resident memory after warmup | 50.0 MiB | 54.6 MiB | 58.9 MiB |
-| simple concurrent-read median batch | 49.09 ms | 51.04 ms | 49.01 ms |
+| HTML order list, 5 seeded agent orders | 0.38 ms | 0.55 ms | 0.50 ms |
+| HTML order list, 50 seeded agent orders | 0.54 ms | 0.74 ms | 0.77 ms |
+| HTML order list, 200 seeded agent orders | 0.73 ms | 1.12 ms | 0.94 ms |
+| scoped JSON export, 5 seeded agent orders | 0.39 ms | 0.48 ms | 0.45 ms |
+| scoped JSON export, 50 seeded agent orders | 0.52 ms | 0.70 ms | 0.62 ms |
+| scoped JSON export, 200 seeded agent orders | 0.99 ms | 1.35 ms | 1.40 ms |
+| transactional order creation, standard dataset | 1.77 ms | 4.63 ms | 2.45 ms |
+| resident memory after warmup | 49.2 MiB | 53.8 MiB | 57.6 MiB |
+| simple concurrent-read median batch | 60.17 ms | 83.63 ms | 86.30 ms |
 
-Warm differences are small because the variants share the same store, HTML rendering and response representations. The variants overlap and sometimes invert across medians, including the concurrent-read batch where Elysia is marginally fastest in this run. These are sequential single-machine measurements with visible noise. They must not be read as a throughput ranking. The stronger structural observation is that framework adoption does not remove the dominant business work: persistence, serialization, authorization and rendering remain shared.
+The JSON export is intentionally unbounded, so the 200-order measurement exports the complete scoped collection rather than the 100-row HTML page window. Warm differences are small in absolute terms for single reads, but they are not uniformly overlapping in this run: native has lower large-dataset and concurrent-read medians, while round medians still show visible noise and occasional inversions in small datasets. Because variants were measured sequentially, these differences are hypothesis-generating rather than a throughput ranking. The stronger structural observation is that framework adoption does not remove the dominant business work: persistence, serialization, authorization and rendering remain shared.
 
 ## Hidden framework concepts and traceability
 
@@ -131,13 +131,15 @@ The probe records declarative concept and request-trace inventories rather than 
 
 Native has no hidden framework concepts beyond `Bun.serve` dispatch: routing, body parsing and validation are visible application code. Hono supplies route/context dispatch, while body parsing and validation error representation remain application-controlled for this contract. Elysia supplies body parsing, schema-validation lifecycle and route/context dispatch. Those are real framework services; they are also concepts a maintainer must understand when behavior moves out of the visible handler.
 
+The behavioral hardening loop exposed why dependency economics cannot be measured by happy-path code volume alone. Elysia's default loose path matching initially let trailing-slash spellings reach mutation handlers while the exact-path CSRF gate did not; strict path matching now makes that boundary explicit. Its validation-error value did not retain the representation-specific `itemsText` needed to repopulate an invalid form, so the variant carries explicit preservation glue. Neither schema pipeline encoded the product's row-count diagnostic precedence, so Hono and Elysia reshape oversized candidates before item-level validation. TypeBox regular-expression semantics also required an explicit character class before internal line breaks in customer names matched the length-only contract. These are contract-fit costs, not claims that the frameworks are defective.
+
 Creation touches 6 files in every variant once canonical shape normalization and form-row parsing are counted as shared behavior. List, transition and export touch the same number across variants. This is not proof that one is easier to debug; it is a baseline for the later Architecture Economics and Request Lifetime probes.
 
 ## Interpretation inside the perimeter
 
 1. **Native primitives are locally sufficient.** For this fixed small contract, `Bun.serve` plus manual composition can implement the behavior with zero external runtime dependency imports. That is a boundary result: dependency adoption is not automatic merely because an application has routes and validation.
-2. **Hono's value is incremental composition, not automatic contract ownership or initial code reduction.** It does not reduce marginal nonblank/non-comment lines in this exact contract (254 in both native and Hono), because parsing, Standard Schema invocation and error representation remain application-controlled. Its cost is a two-package production closure and a measurable startup increase; its potential payoff is compositional clarity and later evolution, which D1 does not yet measure.
-3. **Elysia's integrated validation is powerful but not free of adaptation cost.** Its validation file is the smallest, yet exact error shape, mixed representations and numeric normalization push glue into application lifecycle code. Its hidden framework services must be counted as concepts even when they reduce visible code.
+2. **Hono's value is incremental composition, not automatic contract ownership or initial code reduction.** It does not reduce marginal nonblank/non-comment lines in this exact contract (257 versus 254 native), because parsing, Standard Schema invocation, diagnostic precedence and error representation remain application-controlled. Its cost is a two-package production closure and a measurable startup increase; its potential payoff is compositional clarity and later evolution, which D1 does not yet measure.
+3. **Elysia's integrated validation is powerful but not free of adaptation cost.** Its validation file is the smallest, yet exact error shape, mixed representations, numeric normalization, input repopulation, row-count precedence and character semantics push glue into application lifecycle code. Its hidden framework services must be counted as concepts even when they reduce visible code.
 4. **Lifecycle placement matters.** Startup cost rises with framework loading, but first correct feedback is dominated by credential verification. Warm CRUD-like behavior remains dominated by shared application work rather than framework dispatch.
 5. **The result is a dependency-boundary map, not a winner.** Hono may be attractive when lightweight composition and explicit control are desired. Elysia may be attractive when its validation and inference model matches the application contract. Native remains credible when the contract is small and explicit ownership is acceptable. D1 does not decide the general boundary; it makes the variables measurable.
 
@@ -149,7 +151,7 @@ Creation touches 6 files in every variant once canonical shape normalization and
 - HTML is intentionally minimal. Browser asset pipeline, accessibility completeness and design-system evolution are outside the measured contract.
 - Structural line counts are physical application-owned source counts, not cognitive complexity, total cost of ownership or dependency-owned application logic. The concept/request inventories are declarative, not automatically traced.
 - The implementations aim to be competent and idiomatic, but a different programmer could organize them differently. Architecture Economics must separate implementation style from dependency choice.
-- Variants are measured in separate sequential executions. Small warm timing differences are noise-sensitive and must not be treated as a framework ranking.
+- Variants are measured in separate sequential executions. Warm timing differences are noise-sensitive and must not be treated as a framework ranking.
 - Canonical input-shape normalization and field whitelisting are deliberately shared. D1 therefore measures validation-rule expression, lifecycle integration and diagnostic adaptation, not whether a schema library could own the entire input-normalization boundary; that belongs to a dedicated validation dependency experiment.
 - No evolution is imposed yet. D1 cannot answer maintenance cost; it only prepares the common application baseline needed to measure it. Developer edit/check/test feedback is likewise not measured here: cold startup is lifecycle evidence, not a DX proxy, and must remain a separate cost in D3.
 
