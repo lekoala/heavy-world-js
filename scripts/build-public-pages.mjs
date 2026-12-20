@@ -60,6 +60,7 @@ const rendering = readJson('benchmarks/results/rendering-economics.json');
 const tooling = readJson('benchmarks/results/tooling-economics.json');
 const dt3 = readJson('benchmarks/results/aot-oriented-design.json');
 const dt3Factorial = readJson('benchmarks/results/aot-oriented-factorial.json');
+const developmentLoop = readJson('benchmarks/results/development-loop-economics.json');
 
 const aotCold = aot.httpCold.summary;
 const transferCold = transfer.httpCold.summary;
@@ -82,6 +83,15 @@ const aotRepresentationEffectRssKiB = dt3Factorial.factorialEffects['corpus-x4']
 const aotRepresentationEffectRssNegativeCount = dt3Factorial.factorialEffects['corpus-x4']['bun-aot'].metrics.maxRssKiB.representationMainEffect.negativeCount;
 const dt3FactorialAotRepetitionCount = dt3Factorial.factorialEffects['corpus-x4']['bun-aot'].repetitionCount;
 const hashDiagnosticShares = Object.entries(dt3FactorialHash).filter(([cellId]) => cellId.startsWith('bun-')).map(([, cell]) => cell.deltaSummary.wallMs.median / cell.withHashSummary.wallMs.median);
+
+function developmentLoopAggregate(operation, lane, metric) {
+  const samples = Object.values(developmentLoop.scenarios).flatMap((scenario) => scenario.operations[operation][lane].samples);
+  if (metric === 'totalCpuMs') return median(samples.map((sample) => sample.userCpuMs + sample.systemCpuMs));
+  return median(samples.map((sample) => sample[metric]));
+}
+
+const dleTextSurface = developmentLoop.scenarios['text-output'].changeSurface;
+const dleDistribution = developmentLoop.scenarios.base.distribution;
 
 function renderingStrategy(runtime, key) {
   return rendering.runtimes[runtime].strategies[key];
@@ -161,6 +171,7 @@ const experimentLinks = {
   tooling: `${repository}/blob/main/experiments/developer-tooling-economics/README.md`,
   toolingDt3: `${repository}/blob/main/experiments/developer-tooling-economics/dt3-aot-oriented-design.md`,
   toolingDt3Factorial: `${repository}/blob/main/experiments/developer-tooling-economics/dt3-factorial-follow-up.md`,
+  developmentLoop: `${repository}/blob/main/experiments/development-loop-economics/README.md`,
 };
 
 const indexBody = `<section class="hero">
@@ -200,6 +211,7 @@ ${researchCard('03', 'Type & Validation Economics', 'What do runtime guarantees 
 ${researchCard('04', 'Compiler Provisioning Tax', 'What does it cost to manufacture the toolchain before it can produce application artifacts?', 'Level 1 · Probe', 'measured', 'research/compiler-provisioning-tax.html')}
 ${researchCard('05', 'Rendering Economics', 'Where should representation work happen: composition, escaping, materialization or streaming?', 'Level 1 · Feasibility', 'measured', 'research/rendering-economics.html')}
 ${researchCard('06', 'Developer Tooling Economics', 'When do runtime substitution, AOT-oriented design and native implementation change CLI cost?', 'Level 1 · Measured', 'measured', 'research/developer-tooling-economics.html')}
+${researchCard('07', 'Development Loop Economics', 'What does a small functional evolution cost in TypeScript and Rust validation loops?', 'Level 1 · Feasibility', 'measured', 'research/development-loop-economics.html')}
 </div>
 </section>
 
@@ -623,6 +635,57 @@ files.set('docs/research/developer-tooling-economics.html', researchPage({
     'Development Loop Economics: measure the cost of building, evolving, compiling and distributing tools before further runtime microbenchmarks.',
     'Content Mapping Economics: evaluate typed integration of external representations without code generation.',
     'DT4: isolate plugin and dynamic-code extensibility costs rather than treating extensibility as a packaging footnote.',
+  ],
+}));
+
+
+files.set('docs/research/development-loop-economics.html', researchPage({
+  title: 'Development Loop Economics',
+  subtitle: 'A case study of evolving the same CSS analyzer in TypeScript/Bun and release Rust',
+  subjectHtml: '<p>The experiment evolves the dependency-free DT3 CSS structural analyzer in two languages. TypeScript runs directly under <a href="https://bun.com/">Bun</a> or is compiled with Bun AOT; Rust is compiled with <a href="https://www.rust-lang.org/">rustc</a>. The measured object is the validation loop, not general developer productivity.</p>',
+  motivationTitle: 'Why development loops?',
+  motivationHtml: '<p>DT3 showed that runtime performance alone cannot choose a tooling implementation language. The next architectural cost is how often a developer must check, compile, test and redistribute the tool while evolving it.</p>',
+  hypothesis: 'Direct TypeScript should reduce edit-check-test wall time, while Rust should retain execution and distribution advantages; Bun AOT should behave as a distribution lane rather than a free inner loop.',
+  design: 'Apply three independent functional changes in both languages: an additive empty-rule diagnostic, whitespace-aware important declaration detection and a configured text output mode. Measure preparation, behavioral contract execution and their combined loop with rotated lane order.',
+  correctness: 'Before timing, stdout bytes and exit codes must be identical across TypeScript JIT, TypeScript AOT and Rust for every contract input. A deliberately invalid counter mutation verifies that both type systems reject the same kind of error before execution.',
+  question: 'What does a small functional evolution cost in TypeScript and Rust validation loops?',
+  status: 'Level 1 · Feasibility',
+  statusClass: 'measured',
+  evidence: [
+    { value: `${ms(developmentLoopAggregate('combinedLoop', 'typescript-jit', 'wallMs'))} vs ${ms(developmentLoopAggregate('combinedLoop', 'rust-release', 'wallMs'))}`, label: 'median combined edit-check-test loop: TypeScript JIT lane vs Rust lane' },
+    { value: ms(developmentLoopAggregate('combinedLoop', 'typescript-aot', 'wallMs')), label: 'median combined loop when Bun AOT compiles before the same contract' },
+    { value: `${ms(developmentLoopAggregate('contract', 'rust-release', 'wallMs'))} vs ${ms(developmentLoopAggregate('contract', 'typescript-jit', 'wallMs'))}`, label: 'runtime-only behavioral contract: Rust vs TypeScript JIT' },
+    { value: `${mib(dleDistribution.typeScriptAotExecutableBytes).toFixed(1)} MiB vs ${mib(dleDistribution.rustExecutableBytes).toFixed(2)} MiB`, label: 'self-contained Bun AOT executable vs Rust executable, base scenario' },
+    { value: `+${dleTextSurface.typeScript.linesAdded}/-${dleTextSurface.typeScript.linesDeleted} vs +${dleTextSurface.rust.linesAdded}/-${dleTextSurface.rust.linesDeleted}`, label: 'text-output patch surface: TypeScript vs Rust changed lines' },
+  ],
+  findings: [
+    'The fastest measured inner loop and the fastest execution lane are different: direct TypeScript minimizes edit-check-test wall time, while Rust minimizes runtime wall and memory.',
+    'Bun AOT compilation dominates a one-edit validation loop; its startup advantage is useful when the produced executable is reused, not when it is rebuilt after every edit.',
+    'Small additive and rule-modification patches have similar surface in the two implementations, while the output/configuration patch is larger in Rust in this analyzer.',
+    'Both TypeScript and Rust reject the injected numeric/string counter error before execution.',
+    'No evolution introduced an external runtime dependency or crate, so ecosystem acquisition cost remains outside this probe.',
+  ],
+  perimeter: [
+    'Linux x86_64, Bun 1.5.0, direct single-file rustc compilation and the pinned dependency-free DT3 analyzer.',
+    'Warm single-machine loops without watch mode, incremental compiler state, cargo dependency graphs or remote CI cache behavior.',
+    'Human implementation time and cognitive complexity are qualitative only; patch size is not a productivity measurement.',
+    'The text-output scenario intentionally adds two contract invocations, so cross-scenario loop growth is descriptive rather than a controlled scaling law.',
+  ],
+  counterexamples: [
+    'Rust wins runtime execution but loses the measured inner-loop wall comparison to direct TypeScript.',
+    'Bun AOT improves startup after compilation but is the slowest lane when compilation is part of every edit cycle.',
+    'The tiny TypeScript source distribution is not self-contained: it requires Bun or another compatible runtime to already exist.',
+  ],
+  report: experimentLinks.developmentLoop,
+  artifacts: [
+    { label: 'Raw measurement artifact', href: `${repository}/blob/main/benchmarks/results/development-loop-economics.json` },
+    { label: 'Build artifact', href: `${repository}/blob/main/benchmarks/results/development-loop-economics-build.json` },
+  ],
+  reproduction: 'make bench-development-loop',
+  next: [
+    'Measure incremental/watch-mode loops and cargo or package-graph effects before transferring to larger tools.',
+    'Measure ecosystem-mediated evolution separately, where TypeScript dependencies or Rust crates are actually introduced.',
+    'Content Mapping Economics remains the next typing-oriented study rather than an additional runtime microbenchmark.',
   ],
 }));
 

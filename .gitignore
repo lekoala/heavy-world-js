@@ -25,3 +25,6 @@ benchmarks/results/ci-aot-oriented-design-build.json
 artifacts-dt3-factorial/
 benchmarks/results/ci-aot-oriented-factorial.json
 benchmarks/results/ci-aot-oriented-factorial-build.json
+artifacts-dle/
+benchmarks/results/ci-development-loop-economics.json
+benchmarks/results/ci-development-loop-economics-build.json

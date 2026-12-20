@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development Loop Economics — Heavy World JS</title>
+<meta name="description" content="What does a small functional evolution cost in TypeScript and Rust validation loops?">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main>
+<section class="research-hero">
+<div class="topbar">
+    <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      <a href="../overview.html">Overview</a>
+      <a href="../methodology.html">Methodology</a>
+      <a href="../findings.html">Findings</a>
+      <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
+    </nav>
+  </div>
+<span class="status measured">Level 1 · Feasibility</span>
+<h1>Development Loop Economics</h1>
+<p class="subjectline">A case study of evolving the same CSS analyzer in TypeScript/Bun and release Rust</p>
+<p>What does a small functional evolution cost in TypeScript and Rust validation loops?</p>
+</section>
+
+<section>
+<h2>Concrete subject</h2>
+<p>The experiment evolves the dependency-free DT3 CSS structural analyzer in two languages. TypeScript runs directly under <a href="https://bun.com/">Bun</a> or is compiled with Bun AOT; Rust is compiled with <a href="https://www.rust-lang.org/">rustc</a>. The measured object is the validation loop, not general developer productivity.</p>
+</section>
+
+<section>
+<h2>Why development loops?</h2>
+<p>DT3 showed that runtime performance alone cannot choose a tooling implementation language. The next architectural cost is how often a developer must check, compile, test and redistribute the tool while evolving it.</p>
+</section>
+
+<section>
+<h2>Research question</h2>
+<p>What does a small functional evolution cost in TypeScript and Rust validation loops?</p>
+</section>
+
+<section>
+<h2>Hypothesis</h2>
+<p>Direct TypeScript should reduce edit-check-test wall time, while Rust should retain execution and distribution advantages; Bun AOT should behave as a distribution lane rather than a free inner loop.</p>
+</section>
+
+<section>
+<h2>Experimental design</h2>
+<p>Apply three independent functional changes in both languages: an additive empty-rule diagnostic, whitespace-aware important declaration detection and a configured text output mode. Measure preparation, behavioral contract execution and their combined loop with rotated lane order.</p>
+</section>
+
+<section>
+<h2>Correctness contract</h2>
+<p>Before timing, stdout bytes and exit codes must be identical across TypeScript JIT, TypeScript AOT and Rust for every contract input. A deliberately invalid counter mutation verifies that both type systems reject the same kind of error before execution.</p>
+</section>
+
+<section>
+<h2>Evidence</h2>
+<div class="evidence-grid">
+<div class="evidence"><strong>161.6 ms vs 451.9 ms</strong><span>median combined edit-check-test loop: TypeScript JIT lane vs Rust lane</span></div>
+<div class="evidence"><strong>623.3 ms</strong><span>median combined loop when Bun AOT compiles before the same contract</span></div>
+<div class="evidence"><strong>5.3 ms vs 86.9 ms</strong><span>runtime-only behavioral contract: Rust vs TypeScript JIT</span></div>
+<div class="evidence"><strong>68.9 MiB vs 0.36 MiB</strong><span>self-contained Bun AOT executable vs Rust executable, base scenario</span></div>
+<div class="evidence"><strong>+44/-6 vs +67/-28</strong><span>text-output patch surface: TypeScript vs Rust changed lines</span></div>
+</div>
+<p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+
+
+<section>
+<h2>Findings</h2>
+<ul><li>The fastest measured inner loop and the fastest execution lane are different: direct TypeScript minimizes edit-check-test wall time, while Rust minimizes runtime wall and memory.</li><li>Bun AOT compilation dominates a one-edit validation loop; its startup advantage is useful when the produced executable is reused, not when it is rebuilt after every edit.</li><li>Small additive and rule-modification patches have similar surface in the two implementations, while the output/configuration patch is larger in Rust in this analyzer.</li><li>Both TypeScript and Rust reject the injected numeric/string counter error before execution.</li><li>No evolution introduced an external runtime dependency or crate, so ecosystem acquisition cost remains outside this probe.</li></ul>
+</section>
+
+<section>
+<h2>Validity perimeter</h2>
+<ul><li>Linux x86_64, Bun 1.5.0, direct single-file rustc compilation and the pinned dependency-free DT3 analyzer.</li><li>Warm single-machine loops without watch mode, incremental compiler state, cargo dependency graphs or remote CI cache behavior.</li><li>Human implementation time and cognitive complexity are qualitative only; patch size is not a productivity measurement.</li><li>The text-output scenario intentionally adds two contract invocations, so cross-scenario loop growth is descriptive rather than a controlled scaling law.</li></ul>
+</section>
+
+<section>
+<h2>Counterexamples and negative controls</h2>
+<ul><li>Rust wins runtime execution but loses the measured inner-loop wall comparison to direct TypeScript.</li><li>Bun AOT improves startup after compilation but is the slowest lane when compilation is part of every edit cycle.</li><li>The tiny TypeScript source distribution is not self-contained: it requires Bun or another compatible runtime to already exist.</li></ul>
+</section>
+
+<section>
+<h2>Reproduction</h2>
+<p><code>make bench-development-loop</code></p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/development-loop-economics/README.md">Experiment report ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/development-loop-economics.json">Raw measurement artifact ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/development-loop-economics-build.json">Build artifact ↗</a> · <a href="../index.html">All research pages</a></p>
+</section>
+
+<section>
+<h2>Next questions</h2>
+<ul><li>Measure incremental/watch-mode loops and cargo or package-graph effects before transferring to larger tools.</li><li>Measure ecosystem-mediated evolution separately, where TypeScript dependencies or Rust crates are actually introduced.</li><li>Content Mapping Economics remains the next typing-oriented study rather than an additional runtime microbenchmark.</li></ul>
+</section>
+</main>
+</body>
+</html>

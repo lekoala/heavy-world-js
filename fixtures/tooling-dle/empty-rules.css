@@ -1,0 +1,9 @@
+.empty {}
+.also-empty {
+  /* nothing here */
+}
+.nonempty { color: red; }
+.parent {
+  color: blue;
+  .child {}
+}
