@@ -160,17 +160,22 @@ function diffSurface(basePath, evolvedPath) {
   if (basePath === evolvedPath) {
     return { filesChanged: 0, linesAdded: 0, linesDeleted: 0, patchBytes: 0 };
   }
-  const patch = spawnSync('git', ['diff', '--no-index', '--', basePath, evolvedPath], { cwd: root, encoding: 'utf8' });
-  const numstat = spawnSync('git', ['diff', '--no-index', '--numstat', '--', basePath, evolvedPath], { cwd: root, encoding: 'utf8' });
+  const patch = spawnSync('git', ['diff', '--no-ext-diff', '--no-index', '--', basePath, evolvedPath], { cwd: root, encoding: 'utf8' });
+  const numstat = spawnSync('git', ['diff', '--no-ext-diff', '--no-index', '--numstat', '--', basePath, evolvedPath], { cwd: root, encoding: 'utf8' });
   if (![0, 1].includes(patch.status) || ![0, 1].includes(numstat.status)) {
     throw new Error(`git diff --no-index failed for ${evolvedPath}`);
   }
   const first = (numstat.stdout ?? '').trim().split('\n')[0] ?? '';
   const [added, deleted] = first.split('\t').map((part) => Number.parseInt(part, 10));
+  const linesAdded = Number.isFinite(added) ? added : 0;
+  const linesDeleted = Number.isFinite(deleted) ? deleted : 0;
+  if ((patch.stdout ?? '').length === 0 && (linesAdded > 0 || linesDeleted > 0)) {
+    throw new Error(`git diff --no-index produced counts but no patch for ${evolvedPath}`);
+  }
   return {
     filesChanged: patch.stdout.length === 0 ? 0 : 1,
-    linesAdded: Number.isFinite(added) ? added : 0,
-    linesDeleted: Number.isFinite(deleted) ? deleted : 0,
+    linesAdded,
+    linesDeleted,
     patchBytes: Buffer.byteLength(patch.stdout ?? '', 'utf8'),
   };
 }
