@@ -89,10 +89,10 @@ The end-to-end artifacts were produced on Linux x86_64 with Bun 1.5.0 and Node.j
 
 | substituted boundary | boundary-owned lines | production closure | start-to-health | interleaved mechanism diagnostic |
 |---|---:|---:|---:|---|
-| itty-router routing | 162 → 194 (+32) | 1 package, 0.039 MiB logical bytes | 13.6 → 14.5 ms | health-route dispatch 1.28 → 2.47 µs (+1.19 µs, 1.93×) |
-| TypeBox validation | 76 → 84 (+8) | 1 package, 1.819 MiB logical bytes | 13.6 → 31.8 ms | valid input 0.39 → 0.38 µs (-0.01 µs, 0.97×); invalid diagnostics 0.32 → 4.46 µs (+4.14 µs, 14.04×) |
-| Kita HTML rendering | 114 → 155 (+41) | 2 packages, 1.572 MiB logical bytes | 13.6 → 15.4 ms | 50-order list rendering 58.96 → 83.42 µs (+24.46 µs, 1.41×) |
-| Drizzle ORM persistence | 225 → 284 (+59) | 1 package, 10.031 MiB logical bytes | 13.6 → 31.9 ms | scoped list 161.03 → 610.92 µs (+449.89 µs, 3.79×); transactional creation 75.68 → 487.17 µs (+411.48 µs, 6.44×) |
+| itty-router routing | 162 → 194 (+32) | 1 package, 0.039 MiB logical bytes | 13.6 → 14.5 ms | health-route dispatch 1.28 → 2.53 µs (+1.24 µs, 1.97×) |
+| TypeBox validation | 76 → 84 (+8) | 1 package, 1.819 MiB logical bytes | 13.6 → 31.8 ms | valid input 0.41 → 0.37 µs (-0.04 µs, 0.91×); invalid diagnostics 0.31 → 4.88 µs (+4.57 µs, 15.64×) |
+| Kita HTML rendering | 114 → 155 (+41) | 2 packages, 1.572 MiB logical bytes | 13.6 → 15.4 ms | 50-order list rendering 55.00 → 81.81 µs (+26.80 µs, 1.49×) |
+| Drizzle ORM persistence | 225 → 284 (+59) | 1 package, 10.031 MiB logical bytes | 13.6 → 31.9 ms | scoped list 104.75 → 378.46 µs (+273.71 µs, 3.61×); transactional creation 33.88 → 274.78 µs (+240.90 µs, 8.11×) |
 
 The line counts are physical nonblank/non-comment lines assigned to the substituted boundary. The mechanism timings are medians across eight alternating blocks, with each block itself represented by the mean per-operation cost of repeated operations. They include the same fixture/assertion harness on both sides, so they are comparative mechanism evidence rather than bare library microbenchmarks.
 
@@ -104,7 +104,7 @@ No isolated dependency reduces boundary-owned physical lines at this fixed appli
 
 **Validation.** TypeBox valid-input checking is near parity with the manual validator in the interleaved diagnostic. Invalid-input diagnostic generation is much more expensive, although still measured in microseconds for this small schema. Exact numeric conversion, whitelisted input shape and canonical diagnostics remain application-owned. This is a mixed result: schema/rule expression has low valid-path mechanism cost here, but exact contract fit is not free.
 
-**Rendering.** Kita HTML adds typed server-side TSX composition but the same logical 50-order list is about 1.41× the template-literal median, an absolute difference around 24 microseconds in this fixture. Children still are not escaped by default and dynamic attributes require explicit entity escaping for canonical round-trip behavior; correctness depends on disciplined nearest-leaf `safe` use and explicit escaping in mixed content and attributes. The plausible adoption boundary is a larger component graph where type checking and composition outweigh fixed overhead and escaping discipline.
+**Rendering.** Kita HTML adds typed server-side TSX composition but the same logical 50-order list is about 1.49× the template-literal median, an absolute difference around 27 microseconds in this fixture. Children still are not escaped by default and dynamic attributes require explicit entity escaping for canonical round-trip behavior; correctness depends on disciplined nearest-leaf `safe` use and explicit escaping in mixed content and attributes. The plausible adoption boundary is a larger component graph where type checking and composition outweigh fixed overhead and escaping discipline.
 
 **Persistence.** Drizzle has the largest measured marginal cost: the largest logical closure in this experiment, materially slower startup and hundreds of microseconds of additional mechanism cost in both measured in-memory operations. Its typed query composition and mapping may still become profitable when tables, joins and query variations multiply. For the fixed small SQLite workload, raw SQL plus explicit migration DDL remains sufficient and cheaper.
 

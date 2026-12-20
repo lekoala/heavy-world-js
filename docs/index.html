@@ -86,7 +86,7 @@
 <span class="status measured">Synthesis · Controlled application-shaped support</span>
 <h3>Dependencies have adoption boundaries</h3>
 <p>A dedicated dependency is not automatically profitable at small fixed application scale; exact guarantees and boundary size determine whether its abstraction cost is repaid.</p>
-<p class="support"><strong>Evidence:</strong> In D2, isolated substitutions change boundary-owned code lines by +32 / +8 / +41 / +59 for routing/validation/rendering/persistence while introducing 0.039 MiB / 1.82 MiB / 1.57 MiB / 10.03 MiB of logical dependency closure. Interleaved mechanism evidence is mixed: TypeBox valid-input checking is near parity, while Drizzle list/creation mechanisms are 3.79×/6.44× native in memory.</p>
+<p class="support"><strong>Evidence:</strong> In D2, isolated substitutions change boundary-owned code lines by +32 / +8 / +41 / +59 for routing/validation/rendering/persistence while introducing 0.039 MiB / 1.82 MiB / 1.57 MiB / 10.03 MiB of logical dependency closure. Interleaved mechanism evidence is mixed: TypeBox valid-input checking is near parity, while Drizzle list/creation mechanisms are 3.61×/8.11× native in memory.</p>
 <p class="limit"><strong>Limit:</strong> One small fixed workload; the experiment deliberately does not measure larger route/rule/template/table scaling or dependency composition.</p>
 <div class="meta">07 · <a href="findings.html#dependencies-have-adoption-boundaries">Inspect the supporting research</a></div>
 </div>
