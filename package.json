@@ -19,7 +19,10 @@
     "bench:rendering": "make bench-rendering",
     "bench:rendering:ci": "make bench-rendering-ci",
     "docs:build": "make docs",
-    "docs:check": "make check-public-pages"
+    "docs:check": "make check-public-pages",
+    "test:decision-workload": "make test-decision-workload",
+    "bench:decision-workload": "make bench-decision-workload",
+    "bench:decision-workload:ci": "make bench-decision-workload-ci"
   },
   "engines": {
     "node": ">=24",

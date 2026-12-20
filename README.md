@@ -85,6 +85,12 @@ The rendering probe isolates template composition, escaping, materialization and
 
 Its central result is lifecycle-shaped: escaping cost is strongly input-shaped, concatenation is not universally worse than array joining, and streaming is primarily a first-byte/memory-lifetime trade rather than a throughput trick. The probe measures in-memory production only, not HTTP backpressure or real framework rendering.
 
+### Decision Workload — native baseline infrastructure
+
+The decision workload establishes a small framework-independent order-management application as a common evidence support for dependency, architecture, development-loop, persistence and request-context experiments. The first implementation is a native Bun baseline using `Bun.serve`, `bun:sqlite`, manual validation, sessions, CSRF, HTML escaping and SQL transactions.
+
+This is measurement infrastructure rather than a comparative result: it demonstrates local sufficiency of the native primitives for the narrow contract and records the structural/lifecycle baseline that later composed and framework variants must beat, match or legitimately reject.
+
 ### Public research pages
 
 The `docs/` site is the public research surface for Heavy World JS. Generated experiment pages are produced from committed artifacts by `scripts/build-public-pages.mjs`; editorial overview, methodology and findings pages remain deliberately small. The site uses static HTML, CSS and Markdown only, with no server runtime or JavaScript framework.
@@ -114,10 +120,13 @@ make bench-compiler-provisioning-ci # CI-sized compiler provisioning probe
 make bench-compiler-provisioning  # full compiler provisioning probe, including cold install
 make bench-rendering-ci     # CI-sized rendering economics probe
 make bench-rendering        # full rendering economics probe
+make test-decision-workload  # behavioral decision-workload contract
+make bench-decision-workload-ci # CI-sized native decision-workload probe
+make bench-decision-workload   # full native decision-workload probe
 ```
 
 Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifact is intentionally not committed.
 
 ## Status
 
-The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md), [experiments/type-validation-economics](experiments/type-validation-economics/README.md), [experiments/compiler-provisioning-tax](experiments/compiler-provisioning-tax/README.md), and [experiments/rendering-economics](experiments/rendering-economics/README.md) for the current findings and validity perimeters.
+The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md), [experiments/type-validation-economics](experiments/type-validation-economics/README.md), [experiments/compiler-provisioning-tax](experiments/compiler-provisioning-tax/README.md), and [experiments/rendering-economics](experiments/rendering-economics/README.md) and [experiments/decision-workload](experiments/decision-workload/README.md) for the current findings and validity perimeters.

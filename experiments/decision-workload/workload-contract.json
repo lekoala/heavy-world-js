@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "name": "order-management-decision-workload",
+  "purpose": "small framework-independent business workload used to compare dependency, architecture and development-loop economics",
+  "actors": [
+    { "username": "admin", "role": "admin", "password": "admin-password" },
+    { "username": "agent", "role": "agent", "password": "agent-password" }
+  ],
+  "capabilities": [
+    "session authentication",
+    "CSRF-protected mutations",
+    "owner-scoped order visibility",
+    "validated order creation in one SQL transaction",
+    "draft to submitted transition by owner or administrator",
+    "submitted to confirmed transition by administrator only",
+    "filterable HTML order list",
+    "HTML order detail",
+    "scoped JSON export"
+  ],
+  "routes": [
+    { "method": "GET", "path": "/health", "kind": "operational" },
+    { "method": "GET", "path": "/login", "kind": "browser" },
+    { "method": "POST", "path": "/login", "kind": "browser" },
+    { "method": "POST", "path": "/logout", "kind": "browser" },
+    { "method": "GET", "path": "/orders", "kind": "html" },
+    { "method": "GET", "path": "/orders/new", "kind": "html" },
+    { "method": "POST", "path": "/orders", "kind": "mutation" },
+    { "method": "GET", "path": "/orders/:id", "kind": "html" },
+    { "method": "POST", "path": "/orders/:id/transition", "kind": "mutation" },
+    { "method": "GET", "path": "/orders/export.json", "kind": "json" }
+  ],
+  "invariants": [
+    "order references match ORD-000000 and are unique",
+    "an order has one through five items",
+    "item quantities are integers from one through one hundred",
+    "item unit prices are integer cents from zero through ten million",
+    "failed item insertion rolls back the parent order",
+    "agents only list, read and export their own orders",
+    "administrators can read all orders but only administrators can confirm"
+  ]
+}

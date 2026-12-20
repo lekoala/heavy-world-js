@@ -1,4 +1,4 @@
-.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering docs check-public-pages ci clean
+.PHONY: check build build-aot build-transfer build-validation build-validation-ci build-validation-full bench-aot-ci bench-aot bench-transfer-ci bench-transfer bench-type-validation-t1 bench-type-validation-t2-ci bench-type-validation-t2 bench-compiler-provisioning-ci bench-compiler-provisioning bench-rendering-ci bench-rendering bench-decision-workload-ci bench-decision-workload test-decision-workload docs check-public-pages ci clean
 
 check:
 	bun check --no-script src
@@ -19,6 +19,11 @@ check:
 	node --check tests/assert-compiler-provisioning-tax.mjs
 	node --check bin/rendering-economics-probe.mjs
 	node --check tests/assert-rendering-economics.mjs
+	node --check bin/decision-workload-probe.mjs
+	node --check tests/assert-decision-workload.mjs
+	node --check tests/decision-workload-native-contract.mjs
+	bun check --no-script scripts/provision-decision-workload-db.ts
+	bun check --no-script scripts/assert-order-transaction.ts
 	node --check scripts/build-public-pages.mjs
 	node --check tests/assert-public-pages.mjs
 
@@ -78,6 +83,17 @@ bench-rendering:
 	RENDERING_PROBE_PROFILE=full node bin/rendering-economics-probe.mjs --output benchmarks/results/rendering-economics.json
 	node tests/assert-rendering-economics.mjs benchmarks/results/rendering-economics.json
 
+test-decision-workload:
+	node tests/decision-workload-native-contract.mjs
+
+bench-decision-workload-ci: test-decision-workload
+	node bin/decision-workload-probe.mjs --ci --artifact benchmarks/results/ci-decision-workload-native.json
+	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-native.json
+
+bench-decision-workload: test-decision-workload
+	node bin/decision-workload-probe.mjs --artifact benchmarks/results/decision-workload-native.json
+	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-native.json
+
 bench-type-validation-t1:
 	bun src/type-validation/t1-probe.ts --output benchmarks/results/type-validation-t1.json
 	node tests/assert-type-validation-t1.mjs benchmarks/results/type-validation-t1.json
@@ -89,7 +105,7 @@ check-public-pages:
 	node scripts/build-public-pages.mjs --check
 	node tests/assert-public-pages.mjs
 
-ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci
+ci: check check-public-pages bench-aot-ci bench-transfer-ci bench-type-validation-t1 bench-type-validation-t2-ci bench-compiler-provisioning-ci bench-rendering-ci bench-decision-workload-ci
 
 clean:
 	rm -rf dist artifacts dist-transfer artifacts-transfer dist-validation artifacts-validation generated-validation

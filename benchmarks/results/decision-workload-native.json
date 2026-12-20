@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "artifact": "decision-workload-native",
+  "generatedAt": "2026-12-20T06:20:26.346Z",
+  "profile": "full",
+  "runtime": {
+    "bunVersion": "1.5.0",
+    "nodeVersion": "v24.11.1",
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpus": 8
+  },
+  "variant": {
+    "key": "native",
+    "description": "Bun.serve, bun:sqlite, manual routing, validation, sessions, CSRF and HTML escaping"
+  },
+  "structure": {
+    "implementationFiles": 7,
+    "totalLines": 789,
+    "codeLines": 713,
+    "internalImportCount": 6,
+    "runtimeBuiltins": [
+      "bun:sqlite"
+    ],
+    "externalRuntimeDependencies": [],
+    "routeInventory": 10,
+    "concepts": [
+      {
+        "concept": "HTTP server lifecycle",
+        "implementation": "Bun.serve fetch handler"
+      },
+      {
+        "concept": "route dispatch",
+        "implementation": "manual pathname and regex branches"
+      },
+      {
+        "concept": "session authentication",
+        "implementation": "in-memory session ids plus HttpOnly cookie"
+      },
+      {
+        "concept": "credential verification",
+        "implementation": "Bun.password Argon2id hashes"
+      },
+      {
+        "concept": "mutation protection",
+        "implementation": "per-session CSRF token"
+      },
+      {
+        "concept": "input validation",
+        "implementation": "manual field and item validation"
+      },
+      {
+        "concept": "authorization",
+        "implementation": "explicit owner/admin checks"
+      },
+      {
+        "concept": "persistence",
+        "implementation": "SQL schema and parameterized statements through bun:sqlite"
+      },
+      {
+        "concept": "transaction boundary",
+        "implementation": "bun:sqlite transaction callback"
+      },
+      {
+        "concept": "HTML rendering",
+        "implementation": "template literals with explicit escaping"
+      },
+      {
+        "concept": "JSON representation",
+        "implementation": "explicit serialized order objects"
+      }
+    ],
+    "requestTraceability": {
+      "createOrder": {
+        "files": [
+          "app.ts",
+          "validation.ts",
+          "store.ts",
+          "types.ts"
+        ],
+        "fileCount": 4
+      },
+      "listOrdersHtml": {
+        "files": [
+          "app.ts",
+          "store.ts",
+          "views.ts",
+          "types.ts"
+        ],
+        "fileCount": 4
+      },
+      "transitionOrder": {
+        "files": [
+          "app.ts",
+          "store.ts",
+          "types.ts"
+        ],
+        "fileCount": 3
+      },
+      "exportOrdersJson": {
+        "files": [
+          "app.ts",
+          "store.ts",
+          "types.ts"
+        ],
+        "fileCount": 3
+      }
+    }
+  },
+  "cold": {
+    "iterations": 11,
+    "processStartToHealthMedianMs": 21.82593799999995,
+    "loginMedianMs": 174.83540900000003,
+    "firstOrdersHtmlAfterLoginMedianMs": 1.9916529999998147,
+    "loginToFirstOrdersHtmlMedianMs": 176.96022199999993,
+    "startupSamplesMs": [
+      75.542825,
+      27.109744999999975,
+      36.89867499999991,
+      60.98286999999982,
+      18.45119399999976,
+      23.31899199999998,
+      14.038007000000107,
+      21.82593799999995,
+      11.888260000000628,
+      20.17473599999994,
+      15.280181000000084
+    ],
+    "loginSamplesMs": [
+      174.83540900000003,
+      157.05541800000015,
+      223.25892,
+      152.69838600000003,
+      196.030659,
+      208.00329999999985,
+      142.05840399999988,
+      264.5195739999999,
+      183.53404200000023,
+      138.01263199999994,
+      140.90777999999955
+    ],
+    "firstOrdersHtmlAfterLoginSamplesMs": [
+      2.1217329999999492,
+      2.042848999999933,
+      1.9916529999998147,
+      8.814662000000226,
+      1.638672999999926,
+      2.2132689999998547,
+      1.6037200000000666,
+      3.4431899999999587,
+      1.5004560000006677,
+      1.8755049999999756,
+      1.289853000000221
+    ],
+    "firstCorrectFeedbackSamplesMs": [
+      176.96022199999993,
+      159.10017700000003,
+      225.25277099999994,
+      161.51652699999977,
+      197.67119000000002,
+      210.21946099999968,
+      143.66419700000006,
+      267.9642560000002,
+      185.0359980000003,
+      139.88989200000015,
+      142.20125199999984
+    ]
+  },
+  "warm": {
+    "readHtml": {
+      "iterations": 100,
+      "medianMs": 0.6104809999997087,
+      "minMs": 0.33374499999990803,
+      "maxMs": 3.453821999999491
+    },
+    "exportJson": {
+      "iterations": 100,
+      "medianMs": 0.5934409999999843,
+      "minMs": 0.2581899999995585,
+      "maxMs": 5.074535999999171
+    },
+    "transactionalCreate": {
+      "iterations": 60,
+      "medianMs": 2.4083080000000336,
+      "minMs": 1.3486970000003566,
+      "maxMs": 19.29168799999934
+    },
+    "concurrentRead": {
+      "concurrency": 10,
+      "totalRequests": 200,
+      "totalMs": 112.45682399999987,
+      "throughputRequestsPerSecond": 1778.4603271385313
+    },
+    "residentSetAfterWarmupMiB": 45.44140625,
+    "measurementNote": "single-process local loopback measurements; comparative only, not deployed-system capacity evidence"
+  }
+}
