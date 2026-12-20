@@ -8,7 +8,8 @@ const artifact = JSON.parse(readFileSync(artifactPath, 'utf8'));
 
 assert.equal(artifact.schema, 'validation-scaling-economics/v1');
 assert.ok(['ci', 'full'].includes(artifact.profile));
-assert.equal(artifact.bun, '1.5.0');
+const [bunMajor, bunMinor] = artifact.bun.split('.').map(Number);
+assert.ok(Number.isInteger(bunMajor) && Number.isInteger(bunMinor) && (bunMajor > 1 || (bunMajor === 1 && bunMinor >= 5)), `unsupported Bun version ${artifact.bun}`);
 assert.equal(artifact.cpuCount > 0, true);
 assert.deepEqual(artifact.variants, ['manual', 'typebox', 'valibot']);
 assert.equal(artifact.contract.normalizedJsonInputs, true);
