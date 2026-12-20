@@ -25,22 +25,41 @@ check(contract.securityBoundary?.sessions?.includes('no expiration'), 'contract 
 check(contract.persistenceContract?.comparisonHook?.includes('rollback'), 'contract must require a reusable rollback capability');
 check(contract.representationContract?.htmlList?.includes('100 orders'), 'contract must fix the bounded HTML representation');
 check(artifact.schemaVersion === 2, 'schemaVersion must be 2');
-check(artifact.artifact === 'decision-workload-native', 'artifact identity must be decision-workload-native');
+check(['native', 'hono', 'elysia'].includes(artifact.variant?.key), 'artifact must identify a known decision workload variant');
+check(artifact.artifact === `decision-workload-${artifact.variant?.key}`, 'artifact identity must match its variant');
 check(artifact.runtime?.bunVersion === '1.5.0', 'Bun runtime evidence must be pinned to 1.5.0');
-check(artifact.variant?.key === 'native', 'variant must be native');
-check(artifact.structure?.implementationFiles >= 5, 'native implementation should span the application files actually used');
+check(artifact.structure?.implementationFiles >= 5, 'implementation inventory should span the application files actually used');
 check(artifact.structure?.totalLines > 500, 'implementation size must be recorded for the complete business workload');
 check(artifact.structure?.routeInventory === 10, 'route inventory must expose the ten contract routes');
 check(Array.isArray(artifact.structure?.externalRuntimeDependencies), 'external dependency inventory must be an array');
-check(artifact.structure?.externalRuntimeDependencies?.length === 0, 'native variant must not import external runtime dependencies');
+if (artifact.variant?.key === 'native') {
+  check(artifact.structure?.externalRuntimeDependencies?.length === 0, 'native variant must not import external runtime dependencies');
+}
+if (artifact.variant?.key === 'hono') {
+  check(artifact.structure?.externalRuntimeDependencies?.includes('hono'), 'hono variant must inventory the hono import');
+  check(artifact.structure?.externalRuntimeDependencies?.includes('valibot'), 'hono variant must inventory the valibot import');
+}
+if (artifact.variant?.key === 'elysia') {
+  check(artifact.structure?.externalRuntimeDependencies?.includes('elysia'), 'elysia variant must inventory the elysia import');
+  check(artifact.structure?.dependencyFootprint?.packages?.['@sinclair/typebox'], 'elysia production dependency closure must inventory TypeBox');
+}
 check(artifact.structure?.runtimeBuiltins?.includes('bun:sqlite'), 'native persistence must identify bun:sqlite as a runtime builtin');
 check(typeof artifact.structure?.concepts === 'object' && artifact.structure?.concepts !== null, 'concept inventory must be recorded');
 check(artifact.structure?.concepts?.explicit?.length >= 10, 'concept inventory must cover cross-cutting infrastructure');
+if (artifact.variant?.key === 'native') {
+  check(artifact.structure?.concepts?.hiddenFramework?.length === 0, 'native variant must not hide framework concepts');
+} else {
+  check(artifact.structure?.concepts?.hiddenFramework?.length > 0, 'framework variants must declare hidden framework-supplied concepts');
+}
+check(artifact.structure?.composition?.sharedTotalLines > 0, 'shared application-owned infrastructure lines must be recorded');
+check(artifact.structure?.composition?.variantTotalLines > 0, 'variant marginal composition lines must be recorded');
+check(artifact.structure?.composition?.sharedTotalLines + artifact.structure?.composition?.variantTotalLines === artifact.structure?.totalLines, 'shared and variant lines must sum to total application-owned lines');
+check(Array.isArray(artifact.structure?.implementationFileList), 'implementation inventory must retain file identity');
 for (const operation of ['createOrder', 'listOrdersHtml', 'transitionOrder', 'exportOrdersJson']) {
   const trace = artifact.structure?.requestTraceability?.[operation];
   check(Array.isArray(trace?.files), `${operation} trace files must be recorded`);
   check(trace?.fileCount === trace?.files?.length, `${operation} trace file count must match its files`);
-  check(trace?.fileCount > 0 && trace?.fileCount <= 5, `${operation} trace should stay within the small baseline file set`);
+  check(trace?.fileCount > 0 && trace?.fileCount <= 6, `${operation} trace should stay within the small variant file set`);
 }
 check(Array.isArray(artifact.structure?.dependencyFootprint?.directPackages), 'dependency footprint must inventory direct packages');
 check(artifact.structure?.dependencyFootprint?.measurementNote?.includes('not a dependency-owned application-code line count'), 'dependency footprint must disclose installed-package semantics');

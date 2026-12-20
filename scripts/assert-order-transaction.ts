@@ -1,4 +1,4 @@
-import { OrderStore } from '../src/decision-workload/native/store';
+import { OrderStore } from '../src/decision-workload/shared/store';
 import { assertOrderTransactionRollback } from './lib/order-transaction-probe';
 import type { OrderTransactionAtomicityProbe } from './lib/order-transaction-probe';
 

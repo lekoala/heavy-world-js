@@ -1,4 +1,4 @@
-import { OrderStore } from '../src/decision-workload/native/store';
+import { OrderStore } from '../src/decision-workload/shared/store';
 
 const dbPath = process.argv[2];
 if (!dbPath) {

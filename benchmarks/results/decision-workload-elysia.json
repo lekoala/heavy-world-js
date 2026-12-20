@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 2,
+  "artifact": "decision-workload-elysia",
+  "generatedAt": "2026-12-20T14:02:52.254Z",
+  "profile": "full",
+  "runtime": {
+    "bunVersion": "1.5.0",
+    "nodeVersion": "v24.11.1",
+    "platform": "linux",
+    "arch": "x64",
+    "logicalCpus": 8
+  },
+  "variant": {
+    "key": "elysia",
+    "description": "Bun.serve, Elysia route/lifecycle composition and integrated TypeBox validation over the shared application modules"
+  },
+  "structure": {
+    "inventoryMode": "static application-owned source inventory closed over local relative imports; concept and request-trace inventories are declarative variant metadata, not automatic framework tracing",
+    "implementationFiles": 10,
+    "implementationFileList": [
+      "src/decision-workload/elysia/app.ts",
+      "src/decision-workload/elysia/server.ts",
+      "src/decision-workload/elysia/validation.ts",
+      "src/decision-workload/shared/auth.ts",
+      "src/decision-workload/shared/http.ts",
+      "src/decision-workload/shared/order-candidate.ts",
+      "src/decision-workload/shared/order-form.ts",
+      "src/decision-workload/shared/store.ts",
+      "src/decision-workload/shared/types.ts",
+      "src/decision-workload/shared/views.ts"
+    ],
+    "totalLines": 874,
+    "codeLines": 785,
+    "composition": {
+      "sharedFiles": 7,
+      "sharedTotalLines": 548,
+      "sharedCodeLines": 496,
+      "variantFiles": 3,
+      "variantTotalLines": 326,
+      "variantCodeLines": 289,
+      "measurementNote": "shared lines are common application-owned infrastructure reused by every variant; variant lines are the marginal composition code for this implementation style"
+    },
+    "codeOwnership": {
+      "applicationOwnedFiles": 10,
+      "applicationOwnedTotalLines": 874,
+      "applicationOwnedCodeLines": 785,
+      "dependencyOwnedRuntimeImportCount": 2,
+      "dependencyOwnedCodeLines": null,
+      "measurementNote": "application-owned line counts do not include code moved into dependencies; zero is meaningful only when there are no external runtime imports, while null means not yet measured"
+    },
+    "internalImportCount": 8,
+    "runtimeBuiltins": [
+      "bun:sqlite"
+    ],
+    "externalRuntimeDependencies": [
+      "@sinclair/typebox",
+      "elysia"
+    ],
+    "externalTypeDependencies": [],
+    "dependencyFootprint": {
+      "directPackages": [
+        "@sinclair/typebox",
+        "elysia"
+      ],
+      "transitivePackageCount": 4,
+      "packageCount": 6,
+      "missingPackages": [],
+      "packages": {
+        "@sinclair/typebox": {
+          "version": "0.34.52",
+          "files": 1074,
+          "logicalBytes": 1907776
+        },
+        "cookie": {
+          "version": "1.1.1",
+          "files": 6,
+          "logicalBytes": 60539
+        },
+        "elysia": {
+          "version": "1.4.32",
+          "files": 126,
+          "logicalBytes": 1169483
+        },
+        "exact-mirror": {
+          "version": "0.2.9",
+          "files": 8,
+          "logicalBytes": 32997
+        },
+        "fast-decode-uri-component": {
+          "version": "1.0.1",
+          "files": 7,
+          "logicalBytes": 9232
+        },
+        "memoirist": {
+          "version": "0.4.0",
+          "files": 19,
+          "logicalBytes": 59877
+        }
+      },
+      "totalFiles": 1240,
+      "totalLogicalBytes": 3239904,
+      "measurementNote": "production dependency closure inferred from declared package dependencies and installed package footprint; peer, optional and type-only capabilities are outside this closure; the footprint includes metadata, documentation and type artifacts, so it is not a dependency-owned application-code line count"
+    },
+    "routeInventory": 10,
+    "concepts": {
+      "inventoryMode": "declarative variant metadata; not automatic framework tracing",
+      "explicit": [
+        {
+          "concept": "HTTP server lifecycle",
+          "implementation": "Bun.serve fetch handler"
+        },
+        {
+          "concept": "session authentication",
+          "implementation": "shared in-memory session ids plus HttpOnly cookie"
+        },
+        {
+          "concept": "credential verification",
+          "implementation": "Bun.password Argon2id hashes"
+        },
+        {
+          "concept": "mutation protection",
+          "implementation": "per-session CSRF token"
+        },
+        {
+          "concept": "authorization",
+          "implementation": "explicit owner/admin checks"
+        },
+        {
+          "concept": "persistence",
+          "implementation": "shared SQL schema and parameterized statements through bun:sqlite"
+        },
+        {
+          "concept": "transaction boundary",
+          "implementation": "shared bun:sqlite transaction callback"
+        },
+        {
+          "concept": "HTML rendering",
+          "implementation": "shared template literals with explicit escaping"
+        },
+        {
+          "concept": "JSON representation",
+          "implementation": "explicit serialized order objects"
+        },
+        {
+          "concept": "route dispatch",
+          "implementation": "Elysia route declarations, lifecycle hooks and context composition"
+        },
+        {
+          "concept": "input validation",
+          "implementation": "integrated TypeBox body schema, with application transform and validation-error glue for mixed form/JSON adaptation, numeric-string normalization and canonical diagnostics"
+        }
+      ],
+      "hiddenFramework": [
+        {
+          "concept": "body parsing",
+          "implementation": "Elysia parses JSON and urlencoded form bodies before route code"
+        },
+        {
+          "concept": "schema validation lifecycle",
+          "implementation": "Elysia applies TypeBox body schemas and produces validation errors before the handler"
+        },
+        {
+          "concept": "route/context dispatch",
+          "implementation": "Elysia matches parameterized routes, injects derived context properties and constructs the context object"
+        }
+      ],
+      "hiddenFrameworkNote": "these are framework-supplied mechanics made explicit for comparison; they are not automatically counted as application-owned lines"
+    },
+    "requestTraceability": {
+      "createOrder": {
+        "files": [
+          "elysia/app.ts",
+          "elysia/validation.ts",
+          "shared/order-candidate.ts",
+          "shared/order-form.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 6
+      },
+      "listOrdersHtml": {
+        "files": [
+          "elysia/app.ts",
+          "shared/store.ts",
+          "shared/views.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 4
+      },
+      "transitionOrder": {
+        "files": [
+          "elysia/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 3
+      },
+      "exportOrdersJson": {
+        "files": [
+          "elysia/app.ts",
+          "shared/store.ts",
+          "shared/types.ts"
+        ],
+        "fileCount": 3
+      }
+    }
+  },
+  "cold": {
+    "iterations": 31,
+    "processStartToHealthMedianMs": 52.659913999999844,
+    "loginMedianMs": 168.55081299999983,
+    "firstOrdersHtmlAfterLoginMedianMs": 2.1218649999991612,
+    "loginToFirstOrdersHtmlMedianMs": 171.03093499999886,
+    "startupSamplesMs": [
+      96.01253600000001,
+      56.231941000000006,
+      51.463119000000006,
+      54.07782899999984,
+      54.60463899999968,
+      60.51935600000024,
+      59.395212999999785,
+      49.38522600000033,
+      54.5611629999994,
+      52.33308299999953,
+      103.60331099999985,
+      58.96625800000038,
+      63.388740999999754,
+      50.74161499999991,
+      50.06803899999977,
+      52.868383000000904,
+      52.642815999999584,
+      48.84851999999955,
+      52.54009199999928,
+      50.38007099999959,
+      50.93914499999846,
+      49.058656999999585,
+      49.04737100000057,
+      52.659913999999844,
+      52.51610900000014,
+      50.469920000001366,
+      52.29159400000026,
+      52.91901399999915,
+      62.197283999999854,
+      52.86937399999806,
+      53.57088600000134
+    ],
+    "loginSamplesMs": [
+      177.60784200000006,
+      167.39836200000013,
+      172.98552299999983,
+      165.34418000000005,
+      161.59552699999995,
+      163.80347999999958,
+      343.1504640000003,
+      168.55081299999983,
+      160.3005659999999,
+      195.71872900000017,
+      163.113523,
+      166.74766799999998,
+      193.44179799999984,
+      164.0130909999998,
+      168.5497489999998,
+      164.8905190000005,
+      180.2416209999992,
+      180.55091399999947,
+      172.05530499999986,
+      173.75945299999876,
+      165.98673899999994,
+      165.1642639999991,
+      210.63085499999943,
+      162.88010099999883,
+      162.78141800000049,
+      232.94627299999956,
+      169.10769299999993,
+      163.70494599999984,
+      169.4837349999998,
+      172.23998199999915,
+      177.92626700000255
+    ],
+    "firstOrdersHtmlAfterLoginSamplesMs": [
+      3.009760999999912,
+      2.3659819999998035,
+      2.8804409999997915,
+      2.546045000000049,
+      2.1215149999998175,
+      2.0899680000002263,
+      2.2133560000002035,
+      4.256778999999369,
+      2.28851399999985,
+      1.9647129999993922,
+      4.084160000000338,
+      2.257292000000234,
+      2.0680560000000696,
+      1.9392500000003565,
+      2.129161999999269,
+      2.1541639999995823,
+      2.087981000000582,
+      2.085881999999401,
+      1.9318499999990308,
+      2.1910530000004655,
+      2.24574500000017,
+      2.1218649999991612,
+      1.9637110000003304,
+      2.1203419999983453,
+      1.995479000001069,
+      2.302750000000742,
+      1.9218110000001616,
+      1.9790250000005472,
+      1.9514319999980216,
+      2.0382170000011683,
+      2.9727659999989555
+    ],
+    "firstCorrectFeedbackSamplesMs": [
+      180.62058199999996,
+      169.76603099999988,
+      175.86843399999998,
+      167.89217300000018,
+      163.71944699999995,
+      165.89526999999998,
+      345.3660670000004,
+      172.80910700000004,
+      162.5907160000006,
+      197.68526500000007,
+      167.19930599999952,
+      169.0064739999998,
+      195.51135199999953,
+      165.95398999999998,
+      170.68120199999976,
+      167.0462750000006,
+      182.33144100000027,
+      182.64119700000083,
+      173.98873100000128,
+      175.95185599999968,
+      168.23429899999974,
+      167.2880580000001,
+      212.59659099999953,
+      165.00191499999892,
+      164.7786359999991,
+      235.25065499999982,
+      171.03093499999886,
+      165.68549399999938,
+      171.43646100000115,
+      174.27988099999857,
+      180.9006339999978
+    ]
+  },
+  "warm": {
+    "datasets": {
+      "small": {
+        "seededAgentOrders": 5
+      },
+      "standard": {
+        "seededAgentOrders": 50
+      },
+      "large": {
+        "seededAgentOrders": 200
+      }
+    },
+    "representation": {
+      "small": {
+        "seededAgentOrders": 5,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.47445150000021385,
+            0.49525850000100036,
+            0.3113405000003695
+          ],
+          "medianMs": 0.47445150000021385,
+          "minRoundMedianMs": 0.3113405000003695,
+          "maxRoundMedianMs": 0.49525850000100036
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.4023940000006405,
+            0.2745459999987361,
+            0.2775515000012092
+          ],
+          "medianMs": 0.2775515000012092,
+          "minRoundMedianMs": 0.2745459999987361,
+          "maxRoundMedianMs": 0.4023940000006405
+        }
+      },
+      "standard": {
+        "seededAgentOrders": 50,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.5887335000006715,
+            0.4928925000003801,
+            0.6090114999988145
+          ],
+          "medianMs": 0.5887335000006715,
+          "minRoundMedianMs": 0.4928925000003801,
+          "maxRoundMedianMs": 0.6090114999988145
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.5553819999986445,
+            0.4890484999996261,
+            0.5882730000012089
+          ],
+          "medianMs": 0.5553819999986445,
+          "minRoundMedianMs": 0.4890484999996261,
+          "maxRoundMedianMs": 0.5882730000012089
+        }
+      },
+      "large": {
+        "seededAgentOrders": 200,
+        "readHtml": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.7496804999991582,
+            0.7434084999986226,
+            0.7152439999990747
+          ],
+          "medianMs": 0.7434084999986226,
+          "minRoundMedianMs": 0.7152439999990747,
+          "maxRoundMedianMs": 0.7496804999991582
+        },
+        "exportJson": {
+          "warmupIterations": 10,
+          "iterationsPerRound": 100,
+          "rounds": 3,
+          "roundMediansMs": [
+            0.6679210000002058,
+            0.7951809999995021,
+            0.619374500000049
+          ],
+          "medianMs": 0.6679210000002058,
+          "minRoundMedianMs": 0.619374500000049,
+          "maxRoundMedianMs": 0.7951809999995021
+        }
+      }
+    },
+    "representationProtocol": "three rotated rounds; dataset order rotates each round and HTML/JSON measurement order alternates each round",
+    "transactionalCreate": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "growthNote": "each creation intentionally persists; samples therefore include the incremental growth of a small standard dataset, while read/export measurements use independent unmodified copies",
+      "warmupIterations": 10,
+      "warmupNote": "the measured process is warmed with non-mutating reads on its initial standard dataset; creation requests are not prewarmed because every successful creation mutates that dataset",
+      "iterations": 60,
+      "medianMs": 1.3816139999998995,
+      "minMs": 1.0907899999983783,
+      "maxMs": 10.467908999999054
+    },
+    "concurrentRead": {
+      "dataset": "standard-copy",
+      "initiallySeededAgentOrders": 50,
+      "concurrency": 10,
+      "requestsPerBatch": 200,
+      "totalRequests": 200,
+      "measuredBatches": 11,
+      "warmupBatch": true,
+      "batchTotalsMs": [
+        49.01461399999971,
+        48.62032299999919,
+        69.24096700000155,
+        69.47892499999944,
+        52.17196999999942,
+        56.40259999999762,
+        48.52895500000159,
+        48.32112899999993,
+        49.67532800000117,
+        45.688608000000386,
+        47.34454399999959
+      ],
+      "totalMs": 49.01461399999971,
+      "throughputRequestsPerSecond": 4080.415689900183,
+      "residentSetAfterWarmupMiB": 58.859375
+    },
+    "residentSetAfterWarmupMiB": 58.859375,
+    "measurementNote": "single-process local loopback measurements; each read/export dataset starts from an independent identical seeded copy, explicit warmups precede samples; variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are not a framework ranking and these are comparative rather than deployed-system capacity evidence"
+  }
+}

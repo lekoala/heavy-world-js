@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dependency Economics — Heavy World JS</title>
+<meta name="description" content="When do HTTP composition and validation dependencies become profitable in an application-shaped workload?">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<main>
+<section class="research-hero">
+<div class="topbar">
+    <a class="brand" href="../index.html">HEAVY WORLD / JS</a>
+    <nav aria-label="Public research navigation">
+      <a href="../overview.html">Overview</a>
+      <a href="../methodology.html">Methodology</a>
+      <a href="../findings.html">Findings</a>
+      <a href="../reproduction.html">Reproduce</a>
+      <a href="https://github.com/lekoala/heavy-world-js">GitHub</a>
+    </nav>
+  </div>
+<span class="status measured">Controlled evidence · Decision workload</span>
+<h1>Dependency Economics</h1>
+<p class="subjectline">A case study of the same order-management workload in native Bun, Hono and Elysia</p>
+<p>When do HTTP composition and validation dependencies become profitable in an application-shaped workload?</p>
+</section>
+
+<section>
+<h2>Concrete subject</h2>
+<p>The workload is a small server-rendered order-management application using <a href="https://bun.com/">Bun</a>, <a href="https://hono.dev/">Hono</a>, <a href="https://elysiajs.com/">Elysia</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://github.com/sinclairzx81/typebox">TypeBox</a> and <code>bun:sqlite</code>. HTML rendering, persistence, authentication fixtures, canonical input-shape normalization/field whitelisting and domain behavior are shared; routing, validation integration and framework composition are the measured variables.</p>
+</section>
+
+<section>
+<h2>Why dependency economics?</h2>
+<p>The research question is not which stack wins a benchmark. It is when each dependency becomes profitable: what application code disappears, what dependency surface appears, which framework concepts become implicit and which correctness glue remains application-owned.</p>
+</section>
+
+<section>
+<h2>Research question</h2>
+<p>When do HTTP composition and validation dependencies become profitable in an application-shaped workload?</p>
+</section>
+
+<section>
+<h2>Hypothesis</h2>
+<p>Framework composition should reduce routing and validation ownership, but exact mixed JSON/form semantics and canonical field-specific diagnostics may reintroduce application glue; startup and dependency footprint should rise while warm business behavior remains dominated by shared persistence, rendering and credential verification.</p>
+</section>
+
+<section>
+<h2>Experimental design</h2>
+<p>Implement the same fixed behavioral contract in native Bun, Hono with a Valibot schema invoked through the Standard Schema interface, and Elysia with integrated TypeBox validation. Measure structure, dependency closure, cold lifecycle, warm HTML/JSON representation, transactional creation, concurrent reads, hidden framework concepts and request traceability.</p>
+</section>
+
+<section>
+<h2>Correctness contract</h2>
+<p>All three variants pass the same HTTP integration contract, including authentication, CSRF, scoped authorization, trimming, numeric-string normalization, ignored unknown fields, malformed JSON, canonical field-specific validation diagnostics for missing and wrongly typed input, error representations, state transitions, duplicate references and transaction rollback.</p>
+</section>
+
+<section>
+<h2>Evidence</h2>
+<div class="evidence-grid">
+<div class="evidence"><strong>254 / 254 / 289</strong><span>marginal nonblank/non-comment variant lines: native / Hono / Elysia; shared application infrastructure is counted separately</span></div>
+<div class="evidence"><strong>0 / 2 / 6</strong><span>production dependency closure package count: native / Hono / Elysia</span></div>
+<div class="evidence"><strong>17.4 / 24.1 / 52.7 ms</strong><span>process start to health median: native / Hono / Elysia</span></div>
+<div class="evidence"><strong>204.8 / 168.1 / 171.0 ms</strong><span>login to first correct orders page median: native / Hono / Elysia; dominated by shared Argon2id verification, not a framework ranking</span></div>
+<div class="evidence"><strong>0.64 / 0.54 / 0.59 ms</strong><span>standard-dataset HTML list median: native / Hono / Elysia; sequential run, not a throughput ranking</span></div>
+<div class="evidence"><strong>50.0 / 54.6 / 58.9 MiB</strong><span>resident memory after warmup: native / Hono / Elysia</span></div>
+</div>
+<p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
+</section>
+
+
+<section>
+<h2>Findings</h2>
+<ul><li>The exact contract can be implemented in native Bun with no external runtime dependency imports; that is local sufficiency for this workload, not a general rejection of frameworks.</li><li>Schema validation expresses rules compactly once canonical input-shape normalization is shared, but it does not reduce total application-owned marginal code in this exact contract: native and Hono are equal in nonblank/non-comment marginal lines, while Elysia exact-contract lifecycle glue is larger. Hono carries two production packages and Elysia six.</li><li>Startup cost rises from native to Hono to Elysia in the measured lifecycle, but credential verification dominates first correct business feedback and warm sub-millisecond differences are not a framework ranking.</li><li>Elysia integrated validation does not eliminate application ownership here: mixed form/JSON adaptation, numeric-string normalization, validation-shape normalization and canonical error representation still require explicit glue.</li><li>Framework-supplied body parsing, validation lifecycle and context dispatch are real value, but they are hidden concepts that must be made explicit when comparing understandability and maintenance.</li></ul>
+</section>
+
+<section>
+<h2>Validity perimeter</h2>
+<ul><li>Linux x86_64, Bun 1.5.0, Node.js v24.11.1 as probe host, exact pinned Hono, Elysia, Valibot and TypeBox versions recorded in package.json and artifacts.</li><li>A small application-shaped order workload using embedded SQLite; no production deployment, multi-process concurrency, browser assets or real-user evidence.</li><li>Line counts are physical application-owned source counts, not cognitive complexity or total cost of ownership; package logical bytes include metadata and type artifacts.</li><li>Variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are noise-sensitive.</li><li>Canonical field-specific diagnostics are an intentional product guarantee; an application willing to accept framework-native diagnostics would measure a different dependency boundary.</li><li>Input-shape normalization and field whitelisting are deliberately shared, so D1 measures validation-rule expression, lifecycle integration and diagnostic adaptation rather than total schema-library ownership of the input boundary.</li><li>No application evolution or developer edit/check/test feedback cost is imposed yet; D1 does not answer maintenance economics.</li></ul>
+</section>
+
+<section>
+<h2>Counterexamples and negative controls</h2>
+<ul><li>Native Bun is sufficient for the fixed contract despite lacking a framework, which is evidence against automatic dependency adoption.</li><li>Elysia has the most integrated validation model but not the smallest application-owned implementation under this exact mixed-representation contract.</li><li>Hono adds routing composition and a two-package dependency closure without reducing marginal application-owned code here, while still leaving body parsing and validation error representation application-controlled for this contract.</li></ul>
+</section>
+
+<section>
+<h2>Reproduction</h2>
+<p><code>make bench-decision-workload</code></p>
+<p><a href="https://github.com/lekoala/heavy-world-js/blob/main/experiments/decision-workload/README.md">Experiment report ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/decision-workload-native.json">Native artifact ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/decision-workload-hono.json">Hono artifact ↗</a> · <a href="https://github.com/lekoala/heavy-world-js/blob/main/benchmarks/results/decision-workload-elysia.json">Elysia artifact ↗</a> · <a href="../index.html">All research pages</a></p>
+</section>
+
+<section>
+<h2>Next questions</h2>
+<ul><li>D2 should introduce routing, validation, rendering and persistence libraries individually against the native baseline before combining them.</li><li>D3 should impose identical application evolutions and measure change surface, contract updates, dependency maintenance and developer feedback cost separately.</li><li>PostgreSQL, multi-process deployment and production asset concerns require separate transfer experiments.</li></ul>
+</section>
+</main>
+</body>
+</html>

@@ -40,6 +40,7 @@ This page consolidates what the existing experiments support. It is a synthesis 
 
 - Structural hashing introduced only to verify DT3 output equivalence accounts for 20–40% of measured Bun wall time in the factorial diagnostic.
 - TypeScript annotations alone are an unsafe runtime control, while validation libraries differ in object identity, copying and mutation behavior even when acceptance verdicts are close.
+- In D1, canonical field-specific validation diagnostics require application-owned adaptation even when schema validation is integrated; the cost depends on how closely framework defaults match the application contract.
 - In rendering, the insecure trusted control is not semantically equivalent when input requires escaping; its cost cannot be compared as the same guarantee.
 
 **Interpretation.** A performance number is incomplete unless the guarantee being purchased is explicit.
@@ -99,7 +100,7 @@ This page consolidates what the existing experiments support. It is a synthesis 
 | [Rendering Economics](research/rendering-economics.html) | Controlled evidence · isolated mechanics | Escaping, composition, materialization and first-chunk lifecycle are separable costs. | HTTP sockets, backpressure, framework renderers and real templates. |
 | [Developer Tooling Economics](research/developer-tooling-economics.html) | Controlled evidence | Runtime substitution, representation and native architecture are distinct tooling cost variables. | Plugin ecosystems, larger real tools and distribution channels. |
 | [Development Loop Economics](research/development-loop-economics.html) | Feasibility | Development-loop and execution optima can diverge for equivalent analyzer evolutions. | Incremental/watch loops, dependency ecosystems and human factors. |
-| Dependency & Architecture Economics | Measurement support prepared | The Decision Workload native baseline demonstrates local primitive sufficiency for a narrow application contract. | Comparative composed/framework implementations; no published result yet. |
+| [Dependency Economics](research/dependency-economics.html) | Controlled evidence · application-shaped contract | Native primitives are locally sufficient for the fixed order workload; framework value depends on contract fit, lifecycle phase and hidden concepts rather than throughput alone. | Real production applications, individual dependency marginal value and evolution economics. |
 
 ## Experiment findings index
 

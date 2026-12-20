@@ -97,14 +97,24 @@ bench-rendering:
 
 test-decision-workload:
 	node tests/decision-workload-contract.mjs --variant=native
+	node tests/decision-workload-contract.mjs --variant=hono
+	node tests/decision-workload-contract.mjs --variant=elysia
 
 bench-decision-workload-ci: test-decision-workload
-	node bin/decision-workload-probe.mjs --ci --artifact benchmarks/results/ci-decision-workload-native.json
+	node bin/decision-workload-probe.mjs --ci --variant=native --artifact benchmarks/results/ci-decision-workload-native.json
 	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-native.json
+	node bin/decision-workload-probe.mjs --ci --variant=hono --artifact benchmarks/results/ci-decision-workload-hono.json
+	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-hono.json
+	node bin/decision-workload-probe.mjs --ci --variant=elysia --artifact benchmarks/results/ci-decision-workload-elysia.json
+	node tests/assert-decision-workload.mjs benchmarks/results/ci-decision-workload-elysia.json
 
 bench-decision-workload: test-decision-workload
-	node bin/decision-workload-probe.mjs --artifact benchmarks/results/decision-workload-native.json
+	node bin/decision-workload-probe.mjs --variant=native --artifact benchmarks/results/decision-workload-native.json
 	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-native.json
+	node bin/decision-workload-probe.mjs --variant=hono --artifact benchmarks/results/decision-workload-hono.json
+	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-hono.json
+	node bin/decision-workload-probe.mjs --variant=elysia --artifact benchmarks/results/decision-workload-elysia.json
+	node tests/assert-decision-workload.mjs benchmarks/results/decision-workload-elysia.json
 
 build-tooling:
 	node scripts/build-tooling-economics.mjs

@@ -61,6 +61,10 @@ const tooling = readJson('benchmarks/results/tooling-economics.json');
 const dt3 = readJson('benchmarks/results/aot-oriented-design.json');
 const dt3Factorial = readJson('benchmarks/results/aot-oriented-factorial.json');
 const developmentLoop = readJson('benchmarks/results/development-loop-economics.json');
+const decisionWorkload = Object.fromEntries(['native', 'hono', 'elysia'].map((variant) => [
+  variant,
+  readJson(`benchmarks/results/decision-workload-${variant}.json`),
+]));
 
 const aotCold = aot.httpCold.summary;
 const transferCold = transfer.httpCold.summary;
@@ -89,6 +93,17 @@ function developmentLoopAggregate(operation, lane, metric) {
   if (metric === 'totalCpuMs') return median(samples.map((sample) => sample.userCpuMs + sample.systemCpuMs));
   return median(samples.map((sample) => sample[metric]));
 }
+
+function decisionMedian(variant, select) {
+  return select(decisionWorkload[variant]);
+}
+
+const decisionVariantLines = ['native', 'hono', 'elysia'].map((variant) => decisionWorkload[variant].structure.composition.variantCodeLines).join(' / ');
+const decisionDependencyPackages = ['native', 'hono', 'elysia'].map((variant) => decisionWorkload[variant].structure.dependencyFootprint.packageCount).join(' / ');
+const decisionStartup = ['native', 'hono', 'elysia'].map((variant) => decisionMedian(variant, (artifact) => artifact.cold.processStartToHealthMedianMs).toFixed(1)).join(' / ');
+const decisionFirstFeedback = ['native', 'hono', 'elysia'].map((variant) => decisionMedian(variant, (artifact) => artifact.cold.loginToFirstOrdersHtmlMedianMs).toFixed(1)).join(' / ');
+const decisionHtmlStandard = ['native', 'hono', 'elysia'].map((variant) => decisionMedian(variant, (artifact) => artifact.warm.representation.standard.readHtml.medianMs).toFixed(2)).join(' / ');
+const decisionResidentMemory = ['native', 'hono', 'elysia'].map((variant) => decisionMedian(variant, (artifact) => artifact.warm.residentSetAfterWarmupMiB).toFixed(1)).join(' / ');
 
 const dleTextSurface = developmentLoop.scenarios['text-output'].changeSurface;
 const dleDistribution = developmentLoop.scenarios.base.distribution;
@@ -173,6 +188,7 @@ const experimentLinks = {
   toolingDt3: `${repository}/blob/main/experiments/developer-tooling-economics/dt3-aot-oriented-design.md`,
   toolingDt3Factorial: `${repository}/blob/main/experiments/developer-tooling-economics/dt3-factorial-follow-up.md`,
   developmentLoop: `${repository}/blob/main/experiments/development-loop-economics/README.md`,
+  decisionWorkload: `${repository}/blob/main/experiments/decision-workload/README.md`,
 };
 
 function observationCard(number, title, maturity, statusClass, observation, evidence, limit, href) {
@@ -215,7 +231,7 @@ const indexBody = `<section class="hero">
 <div class="grid">
 ${observationCard('01', 'Costs move across lifecycle phases', 'Synthesis · Mixed support', 'measured', 'Runtime savings can introduce preparation, provisioning and distribution costs. Earlier work pays only when it is reused often enough.', `Bun JIT → AOT cold first response is ${aotCold['bun-jit-bundle'].firstResponseMs.median.toFixed(1)} → ${aotCold['bun-aot'].firstResponseMs.median.toFixed(1)} ms in the isolated workload; ArkType first valid validation is ${median(arkRuntimeFirst).toFixed(2)} ms in the runtime-compiled bundle cell versus ${median(arkPrecompiledAotFirst).toFixed(3)} ms in the precompiled-validator Bun AOT cell; rebuilding Bun AOT in every edit makes it the slowest measured development-loop lane at ${ms(developmentLoopAggregate('combinedLoop', 'typescript-aot', 'wallMs'))}.`, 'Small controlled workloads; no universal break-even point is established.', 'findings.html#costs-move-across-lifecycle-phases')}
 ${observationCard('02', 'Representation matters', 'Synthesis · Controlled support', 'measured', 'Data layout can matter more than compiler-guided rewrites, especially for memory.', `In the DT3 factorial study, byte-oriented representation has a median max-RSS effect ${mib(Math.abs(aotRepresentationEffectRssKiB) * 1024).toFixed(1)} MiB lower at corpus-x4, lower in ${aotRepresentationEffectRssNegativeCount}/${dt3FactorialAotRepetitionCount} Bun AOT repetitions.`, 'One dependency-free analyzer and corpus; the robust effect is memory, not a stable wall-time win.', 'findings.html#representation-matters')}
-${observationCard('03', 'Guarantees are not free', 'Synthesis · Controlled support', 'measured', 'Validation, escaping and equivalence checking are workload, not annotation overhead that disappears automatically.', `Structural hashing used only to verify analyzer equivalence accounts for ${(Math.min(...hashDiagnosticShares) * 100).toFixed(0)}–${(Math.max(...hashDiagnosticShares) * 100).toFixed(0)}% of measured Bun wall time in the DT3 diagnostic; validator verdicts can hide different object identity and mutation guarantees.`, 'The cost depends on the exact guarantee; TypeScript types, runtime validators and output-equivalence hashes are not interchangeable.', 'findings.html#guarantees-are-not-free')}
+${observationCard('03', 'Guarantees are not free', 'Synthesis · Controlled support', 'measured', 'Validation, escaping and equivalence checking are workload, not annotation overhead that disappears automatically.', `Structural hashing used only to verify analyzer equivalence accounts for ${(Math.min(...hashDiagnosticShares) * 100).toFixed(0)}–${(Math.max(...hashDiagnosticShares) * 100).toFixed(0)}% of measured Bun wall time in the DT3 diagnostic; in D1, canonical validation diagnostics require application-owned adaptation even when schema validation is integrated; validator verdicts can hide different object identity and mutation guarantees.`, 'The cost depends on the exact guarantee; TypeScript types, runtime validators and output-equivalence hashes are not interchangeable.', 'findings.html#guarantees-are-not-free')}
 ${observationCard('04', 'Distribution is part of the design', 'Synthesis · Mixed support', 'active', 'A tool that is fast to execute is not necessarily cheap to provision, compile, install or distribute.', `The Typia/ttsc cold probe records ${gib(goBuildBytes).toFixed(2)} GiB of intermediate Go cache versus a ${mib(pluginBytes).toFixed(1)} MiB reusable transformer; in the analyzer lifecycle, the self-contained Bun AOT executable is ${mib(dleDistribution.typeScriptAotExecutableBytes).toFixed(1)} MiB versus ${mib(dleDistribution.rustExecutableBytes).toFixed(2)} MiB for Rust.`, 'Linux x86_64, logical bytes and pinned toolchains; supply-chain-safe artifact distribution remains open.', 'findings.html#distribution-is-part-of-the-design')}
 ${observationCard('05', 'Development and production have different optima', 'Synthesis · Feasibility support', 'active', 'The fastest feedback loop and the fastest execution lane can be different architectural choices.', `In the small analyzer evolution probe, the TypeScript JIT combined edit-check-test median is ${ms(developmentLoopAggregate('combinedLoop', 'typescript-jit', 'wallMs'))} versus ${ms(developmentLoopAggregate('combinedLoop', 'rust-release', 'wallMs'))} for Rust, while the runtime-only contract is ${ms(developmentLoopAggregate('contract', 'rust-release', 'wallMs'))} for Rust versus ${ms(developmentLoopAggregate('contract', 'typescript-jit', 'wallMs'))} for TypeScript JIT.`, 'One warm dependency-free single-file analyzer; no watch mode, cargo graph or human productivity measurement.', 'findings.html#development-and-production-have-different-optima')}
 ${observationCard('06', 'Compiler guidance is not a performance budget', 'Synthesis · Controlled negative evidence', 'measured', 'A compiler diagnostic can reveal specialization opportunities without proving that removing it improves measured performance.', 'In the DT3 factorial follow-up, the compiler-guided hash has no stable cross-runtime wall-time win even though byte representation robustly improves memory.', 'Specific to Bun 1.5, this analyzer and these inputs; it is evidence about evidence quality, not a general claim that compiler diagnostics are useless.', 'findings.html#compiler-guidance-is-not-a-performance-budget')}
@@ -242,9 +258,10 @@ ${programmeCard('04', 'Developer Tooling Economics', 'Stylelint, Biome, TypeScri
 ${programmeCard('05', 'Development Loop Economics', 'Checking, compiling, testing, patching and distribution in TypeScript/Bun and Rust', 'Feasibility', 'active', [
   { label: 'Development-loop research', href: 'research/development-loop-economics.html' },
 ], 'Measures small functional evolutions of equivalent analyzers without claiming human productivity evidence.')}
-${programmeCard('06', 'Dependency & Architecture Economics', 'Decision workload, application architecture, persistence and dependency composition', 'Measurement support prepared', 'active', [
+${programmeCard('06', 'Dependency & Architecture Economics', 'Decision workload, application architecture, persistence and dependency composition', 'Controlled evidence · Application-shaped contract', 'measured', [
+  { label: 'Dependency economics research', href: 'research/dependency-economics.html' },
   { label: 'Decision workload report', href: `${repository}/blob/main/experiments/decision-workload/README.md` },
-], 'The native Bun baseline exists as common evidence infrastructure; comparative dependency and architecture results are the next research focus, not a published conclusion.')}
+], 'Compares the same order-management contract in native Bun, Hono and Elysia; architecture and evolution costs remain open research questions.')}
 </div>
 </section>
 
@@ -726,6 +743,61 @@ files.set('docs/research/development-loop-economics.html', researchPage({
     'Measure incremental/watch-mode loops and cargo or package-graph effects before transferring to larger tools.',
     'Measure ecosystem-mediated evolution separately, where TypeScript dependencies or Rust crates are actually introduced.',
     'Content Mapping Economics remains the next typing-oriented study rather than an additional runtime microbenchmark.',
+  ],
+}));
+
+files.set('docs/research/dependency-economics.html', researchPage({
+  title: 'Dependency Economics',
+  subtitle: 'A case study of the same order-management workload in native Bun, Hono and Elysia',
+  subjectHtml: '<p>The workload is a small server-rendered order-management application using <a href="https://bun.com/">Bun</a>, <a href="https://hono.dev/">Hono</a>, <a href="https://elysiajs.com/">Elysia</a>, <a href="https://valibot.dev/">Valibot</a>, <a href="https://github.com/sinclairzx81/typebox">TypeBox</a> and <code>bun:sqlite</code>. HTML rendering, persistence, authentication fixtures, canonical input-shape normalization/field whitelisting and domain behavior are shared; routing, validation integration and framework composition are the measured variables.</p>',
+  motivationTitle: 'Why dependency economics?',
+  motivationHtml: '<p>The research question is not which stack wins a benchmark. It is when each dependency becomes profitable: what application code disappears, what dependency surface appears, which framework concepts become implicit and which correctness glue remains application-owned.</p>',
+  hypothesis: 'Framework composition should reduce routing and validation ownership, but exact mixed JSON/form semantics and canonical field-specific diagnostics may reintroduce application glue; startup and dependency footprint should rise while warm business behavior remains dominated by shared persistence, rendering and credential verification.',
+  design: 'Implement the same fixed behavioral contract in native Bun, Hono with a Valibot schema invoked through the Standard Schema interface, and Elysia with integrated TypeBox validation. Measure structure, dependency closure, cold lifecycle, warm HTML/JSON representation, transactional creation, concurrent reads, hidden framework concepts and request traceability.',
+  correctness: 'All three variants pass the same HTTP integration contract, including authentication, CSRF, scoped authorization, trimming, numeric-string normalization, ignored unknown fields, malformed JSON, canonical field-specific validation diagnostics for missing and wrongly typed input, error representations, state transitions, duplicate references and transaction rollback.',
+  question: 'When do HTTP composition and validation dependencies become profitable in an application-shaped workload?',
+  status: 'Controlled evidence · Decision workload',
+  statusClass: 'measured',
+  evidence: [
+    { value: decisionVariantLines, label: 'marginal nonblank/non-comment variant lines: native / Hono / Elysia; shared application infrastructure is counted separately' },
+    { value: decisionDependencyPackages, label: 'production dependency closure package count: native / Hono / Elysia' },
+    { value: `${decisionStartup} ms`, label: 'process start to health median: native / Hono / Elysia' },
+    { value: `${decisionFirstFeedback} ms`, label: 'login to first correct orders page median: native / Hono / Elysia; dominated by shared Argon2id verification, not a framework ranking' },
+    { value: `${decisionHtmlStandard} ms`, label: 'standard-dataset HTML list median: native / Hono / Elysia; sequential run, not a throughput ranking' },
+    { value: `${decisionResidentMemory} MiB`, label: 'resident memory after warmup: native / Hono / Elysia' },
+  ],
+  findings: [
+    'The exact contract can be implemented in native Bun with no external runtime dependency imports; that is local sufficiency for this workload, not a general rejection of frameworks.',
+    'Schema validation expresses rules compactly once canonical input-shape normalization is shared, but it does not reduce total application-owned marginal code in this exact contract: native and Hono are equal in nonblank/non-comment marginal lines, while Elysia exact-contract lifecycle glue is larger. Hono carries two production packages and Elysia six.',
+    'Startup cost rises from native to Hono to Elysia in the measured lifecycle, but credential verification dominates first correct business feedback and warm sub-millisecond differences are not a framework ranking.',
+    'Elysia integrated validation does not eliminate application ownership here: mixed form/JSON adaptation, numeric-string normalization, validation-shape normalization and canonical error representation still require explicit glue.',
+    'Framework-supplied body parsing, validation lifecycle and context dispatch are real value, but they are hidden concepts that must be made explicit when comparing understandability and maintenance.',
+  ],
+  perimeter: [
+    'Linux x86_64, Bun 1.5.0, Node.js v24.11.1 as probe host, exact pinned Hono, Elysia, Valibot and TypeBox versions recorded in package.json and artifacts.',
+    'A small application-shaped order workload using embedded SQLite; no production deployment, multi-process concurrency, browser assets or real-user evidence.',
+    'Line counts are physical application-owned source counts, not cognitive complexity or total cost of ownership; package logical bytes include metadata and type artifacts.',
+    'Variants are measured in separate sequential probe executions rather than interleaved rounds, so small warm timing differences are noise-sensitive.',
+    'Canonical field-specific diagnostics are an intentional product guarantee; an application willing to accept framework-native diagnostics would measure a different dependency boundary.',
+    'Input-shape normalization and field whitelisting are deliberately shared, so D1 measures validation-rule expression, lifecycle integration and diagnostic adaptation rather than total schema-library ownership of the input boundary.',
+    'No application evolution or developer edit/check/test feedback cost is imposed yet; D1 does not answer maintenance economics.',
+  ],
+  counterexamples: [
+    'Native Bun is sufficient for the fixed contract despite lacking a framework, which is evidence against automatic dependency adoption.',
+    'Elysia has the most integrated validation model but not the smallest application-owned implementation under this exact mixed-representation contract.',
+    'Hono adds routing composition and a two-package dependency closure without reducing marginal application-owned code here, while still leaving body parsing and validation error representation application-controlled for this contract.',
+  ],
+  report: experimentLinks.decisionWorkload,
+  artifacts: [
+    { label: 'Native artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-native.json` },
+    { label: 'Hono artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-hono.json` },
+    { label: 'Elysia artifact', href: `${repository}/blob/main/benchmarks/results/decision-workload-elysia.json` },
+  ],
+  reproduction: 'make bench-decision-workload',
+  next: [
+    'D2 should introduce routing, validation, rendering and persistence libraries individually against the native baseline before combining them.',
+    'D3 should impose identical application evolutions and measure change surface, contract updates, dependency maintenance and developer feedback cost separately.',
+    'PostgreSQL, multi-process deployment and production asset concerns require separate transfer experiments.',
   ],
 }));
 

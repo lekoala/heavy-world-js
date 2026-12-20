@@ -16,6 +16,18 @@ const variants = {
     rollbackCommand: 'bun',
     rollbackArgs: ['scripts/assert-order-transaction.ts'],
   },
+  hono: {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/hono/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts'],
+  },
+  elysia: {
+    serverCommand: 'bun',
+    serverArgs: ['src/decision-workload/elysia/server.ts'],
+    rollbackCommand: 'bun',
+    rollbackArgs: ['scripts/assert-order-transaction.ts'],
+  },
 };
 
 const variantArg = process.argv.find((argument) => argument.startsWith('--variant='));
@@ -102,6 +114,10 @@ class Client {
   }
 }
 
+function htmlValidationErrors(html) {
+  return [...html.matchAll(/<li>([^<]+)<\/li>/g)].map((match) => match[1]);
+}
+
 function orderFields(reference, overrides = {}) {
   return {
     reference,
@@ -167,9 +183,13 @@ async function main() {
   }));
   assert.equal(invalid.status, 422);
   const invalidHtml = await invalid.text();
-  assert.match(invalidHtml, /reference must match/);
-  assert.match(invalidHtml, /customerEmail must be valid|customerEmail must be a valid/);
-  assert.match(invalidHtml, /quantity must be an integer/);
+  assert.deepEqual(htmlValidationErrors(invalidHtml), [
+    'reference must match ORD-000000',
+    'customerEmail must be a valid email shape',
+    'items[0].sku must match SKU-000000',
+    'items[0].quantity must be an integer from 1 through 100',
+    'items[0].unitPriceCents must be an integer from 0 through 10000000',
+  ]);
 
   const created = await agent.postForm('/orders', orderFields('ORD-000101', { csrf: agent.csrf }));
   assert.equal(created.status, 303);
@@ -228,8 +248,10 @@ async function main() {
   });
   assert.equal(invalidJson.status, 422);
   const invalidJsonBody = await invalidJson.json();
-  assert.ok(Array.isArray(invalidJsonBody.errors));
-  assert.ok(invalidJsonBody.errors.every((error) => typeof error === 'string'));
+  assert.deepEqual(invalidJsonBody.errors, [
+    'items[0].quantity must be an integer from 1 through 100',
+    'items[0].unitPriceCents must be an integer from 0 through 10000000',
+  ]);
 
   const malformedJson = await fetch(`${baseUrl}/orders`, {
     method: 'POST',
@@ -248,6 +270,9 @@ async function main() {
     items: [{ sku: 'SKU-000001', quantity: '9007199254740993', unitPriceCents: 100 }],
   });
   assert.equal(unsafeIntegerJson.status, 422);
+  assert.deepEqual((await unsafeIntegerJson.json()).errors, [
+    'items[0].quantity must be an integer from 1 through 100',
+  ]);
 
   const booleanNumberJson = await agent.postJson('/orders', {
     reference: 'ORD-000396',
@@ -256,6 +281,64 @@ async function main() {
     items: [{ sku: 'SKU-000001', quantity: true, unitPriceCents: 100 }],
   });
   assert.equal(booleanNumberJson.status, 422);
+  assert.deepEqual((await booleanNumberJson.json()).errors, [
+    'items[0].quantity must be an integer from 1 through 100',
+  ]);
+
+  const canonicalValidationCases = [
+    {
+      body: {},
+      errors: [
+        'reference must match ORD-000000',
+        'customerName must contain between 2 and 80 characters',
+        'customerEmail must be a valid email shape',
+        'items must contain between 1 and 5 rows',
+      ],
+    },
+    {
+      body: {
+        reference: 'ORD-000395',
+        customerName: 'String Items',
+        customerEmail: 'string-items@example.com',
+        items: 'bad',
+      },
+      errors: ['items must contain between 1 and 5 rows'],
+    },
+    {
+      body: {
+        reference: 'ORD-000394',
+        customerName: 'Null Item',
+        customerEmail: 'null-item@example.com',
+        items: [null],
+      },
+      errors: [
+        'items[0].sku must match SKU-000000',
+        'items[0].quantity must be an integer from 1 through 100',
+        'items[0].unitPriceCents must be an integer from 0 through 10000000',
+      ],
+    },
+    {
+      body: {
+        reference: 12,
+        customerName: null,
+        customerEmail: false,
+        items: [{ sku: 1, quantity: true, unitPriceCents: {} }],
+      },
+      errors: [
+        'reference must match ORD-000000',
+        'customerName must contain between 2 and 80 characters',
+        'customerEmail must be a valid email shape',
+        'items[0].sku must match SKU-000000',
+        'items[0].quantity must be an integer from 1 through 100',
+        'items[0].unitPriceCents must be an integer from 0 through 10000000',
+      ],
+    },
+  ];
+  for (const testCase of canonicalValidationCases) {
+    const response = await agent.postJson('/orders', testCase.body);
+    assert.equal(response.status, 422);
+    assert.deepEqual((await response.json()).errors, testCase.errors);
+  }
 
   const jsonWithoutCsrf = await fetch(`${baseUrl}/orders`, {
     method: 'POST',

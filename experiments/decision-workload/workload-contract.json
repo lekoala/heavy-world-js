@@ -97,14 +97,15 @@
   "errorContract": {
     "invalidLogin": "401 HTML response",
     "unauthenticatedBrowserRoute": "303 redirect to /login",
-    "invalidFormInput": "422 HTML response exposing validation errors without persisting any order or item",
-    "invalidJsonInput": "422 JSON response with an errors string array and no order or item persistence",
+    "invalidFormInput": "422 HTML response exposing canonical field-specific validation errors without persisting any order or item",
+    "invalidJsonInput": "422 JSON response with a canonical errors string array and no order or item persistence",
     "duplicateReference": "422 validation failure",
     "foreignOrderDetailOrTransition": "403 HTML response for an authenticated non-owner agent",
     "missingOrder": "404 HTML response",
     "invalidTransition": "422 HTML response",
     "missingOrWrongCsrf": "403 response for protected mutations; browser/form mutations use HTML and JSON mutations use a JSON errors string array",
-    "malformedJson": "400 JSON response with an errors string array"
+    "malformedJson": "400 JSON response with an errors string array",
+    "validationDiagnostics": "validation messages are part of the product contract: missing or wrongly typed scalar fields use the same field-specific messages as constraint failures, nested item messages carry items[index] paths, and malformed item arrays collapse to the canonical row-count error"
   },
   "securityBoundary": {
     "sessions": "in-memory sessions with no expiration and no restart persistence; this limitation is common to every compared variant",
