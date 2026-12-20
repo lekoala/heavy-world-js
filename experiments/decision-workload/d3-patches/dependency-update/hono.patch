@@ -1,0 +1,35 @@
+diff --git a/bun.lock b/bun.lock
+index 53790af..49253b2 100644
+--- a/bun.lock
++++ b/bun.lock
+@@ -10,7 +10,7 @@
+         "arktype": "3.0.6",
+         "drizzle-orm": "0.45.4",
+         "elysia": "1.4.32",
+-        "hono": "4.13.24",
++        "hono": "5.0.3",
+         "itty-router": "5.0.24",
+         "typia": "15.5.0",
+         "valibot": "1.5.0",
+@@ -353,7 +353,7 @@
+ 
+     "hashery": ["hashery@3.0.6", "", { "dependencies": { "hookified": "^3.1.0" } }, "sha512-o5cIFPKDvcNbz8gjVfiguXhjnByXuEPLT3c39hsxD59sLA/6odMTRQNT2DFskAo/i8URfwLZfnqJG1xjVCBi+Q=="],
+ 
+-    "hono": ["hono@4.13.24", "", {}, "sha512-p981GJXImXdtToFBi2P9SiopUeDDqGiFYj/J29F0bNw9QiiTS/pyU5MwA2VhJCOdg0BD9rCamVrxVSv23PxPeg=="],
++    "hono": ["hono@5.0.3", "", {}, "sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw=="],
+ 
+     "hookified": ["hookified@3.3.0", "", {}, "sha512-7itCHBx6OrPuJRWo+0DpqQUg5D065a+njwbfZnjg6+Hkhvrsgbo5B9ZLRVn6EaAIzy94pqPp9YuOPPtfQsBg0Q=="],
+ 
+diff --git a/package.json b/package.json
+index 0577ce5..e36ac8a 100644
+--- a/package.json
++++ b/package.json
+@@ -36,7 +36,7 @@
+     "arktype": "3.0.6",
+     "drizzle-orm": "0.45.4",
+     "elysia": "1.4.32",
+-    "hono": "4.13.24",
++    "hono": "5.0.3",
+     "itty-router": "5.0.24",
+     "typia": "15.5.0",
+     "valibot": "1.5.0",

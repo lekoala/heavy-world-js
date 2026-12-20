@@ -1,0 +1,66 @@
+diff --git a/src/decision-workload/elysia/app.ts b/src/decision-workload/elysia/app.ts
+index f7baf94..b666ff7 100644
+--- a/src/decision-workload/elysia/app.ts
++++ b/src/decision-workload/elysia/app.ts
+@@ -31,6 +31,7 @@ function isProtectedMutation(pathname: string, method: string): boolean {
+     pathname === '/logout'
+     || pathname === '/orders'
+     || /^\/orders\/\d+\/transition$/.test(pathname)
++    || /^\/orders\/\d+\/delete$/.test(pathname)
+   );
+ }
+ 
+@@ -218,6 +219,14 @@ export function createDecisionApp(dbPath: string): DecisionApp {
+     return redirect(`/orders/${order.id}`);
+   });
+ 
++  app.post('/orders/:id/delete', ({ params, session }) => {
++    if (!/^\d+$/.test(params.id)) {
++      return html(layout('Not found', session, '<h1>Not found</h1>'), 404);
++    }
++    store.deleteOrder({ userId: session.userId, role: session.role }, Number(params.id));
++    return redirect('/orders');
++  });
++
+   app.get('/', () => redirect('/orders'));
+ 
+   app.onError(({ code, request }) => {
+diff --git a/src/decision-workload/shared/store.ts b/src/decision-workload/shared/store.ts
+index 614381c..2a3be87 100644
+--- a/src/decision-workload/shared/store.ts
++++ b/src/decision-workload/shared/store.ts
+@@ -237,6 +237,22 @@ export class OrderStore {
+     })();
+   }
+ 
++  deleteOrder(scope: OrderScope, id: number): void {
++    this.db.transaction(() => {
++      const row = this.db.query('SELECT id, status, owner_id FROM orders WHERE id = ?').get(id) as { id: number; status: OrderStatus; owner_id: number } | null;
++      if (!row) {
++        throw new StoreError('not-found', 'Order does not exist');
++      }
++      if (scope.role !== 'admin' && row.owner_id !== scope.userId) {
++        throw new StoreError('forbidden', 'Order belongs to another user');
++      }
++      if (row.status !== 'draft') {
++        throw new StoreError('invalid-transition', 'Only a draft order can be deleted');
++      }
++      this.db.query('DELETE FROM orders WHERE id = ?').run(id);
++    })();
++  }
++
+   countOrdersAndItems(): { orders: number; items: number } {
+     const orders = this.db.query('SELECT COUNT(*) AS count FROM orders').get() as { count: number };
+     const items = this.db.query('SELECT COUNT(*) AS count FROM order_items').get() as { count: number };
+diff --git a/src/decision-workload/shared/views.ts b/src/decision-workload/shared/views.ts
+index d314690..d487002 100644
+--- a/src/decision-workload/shared/views.ts
++++ b/src/decision-workload/shared/views.ts
+@@ -112,6 +112,7 @@ export function orderDetailPage(session: SessionRecord, order: OrderRecord): str
+   const transitions = [
+     order.status === 'draft' ? `<form method="post" action="/orders/${order.id}/transition"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><input type="hidden" name="action" value="submit"><button type="submit">Submit</button></form>` : '',
+     order.status === 'submitted' && session.role === 'admin' ? `<form method="post" action="/orders/${order.id}/transition"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><input type="hidden" name="action" value="confirm"><button type="submit">Confirm</button></form>` : '',
++    order.status === 'draft' ? `<form method="post" action="/orders/${order.id}/delete"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><button type="submit">Delete draft</button></form>` : '',
+   ].join('');
+   return layout(order.reference, session, `
+     <h1>${escapeHtml(order.reference)}</h1>

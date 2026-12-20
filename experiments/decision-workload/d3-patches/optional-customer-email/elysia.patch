@@ -1,0 +1,48 @@
+diff --git a/src/decision-workload/elysia/validation.ts b/src/decision-workload/elysia/validation.ts
+index c1c33e4..5a5ff5c 100644
+--- a/src/decision-workload/elysia/validation.ts
++++ b/src/decision-workload/elysia/validation.ts
+@@ -39,7 +39,7 @@ export const orderItemSchema = t.Object({
+ export const orderBodySchema = t.Object({
+   reference: trimmedPattern('^\\s*ORD-[0-9]{6}\\s*$', orderValidationMessages.reference),
+   customerName: trimmedPattern('^\\s*\\S[\\s\\S]{0,78}\\S\\s*$', orderValidationMessages.customerName),
+-  customerEmail: trimmedPattern('^\\s*[^@\\s]+@[^@\\s]+\\.[^@\\s]+\\s*$', orderValidationMessages.customerEmail),
++  customerEmail: trimmedPattern('^\\s*$|^\\s*[^@\\s]+@[^@\\s]+\\.[^@\\s]+\\s*$', orderValidationMessages.customerEmail),
+   items: t.Array(orderItemSchema, {
+     minItems: 1,
+     maxItems: 5,
+diff --git a/src/decision-workload/shared/order-candidate.ts b/src/decision-workload/shared/order-candidate.ts
+index 8df25f6..740bdb6 100644
+--- a/src/decision-workload/shared/order-candidate.ts
++++ b/src/decision-workload/shared/order-candidate.ts
+@@ -1,7 +1,7 @@
+ export interface OrderCandidateShape {
+   reference: string;
+   customerName: string;
+-  customerEmail: string;
++  customerEmail: unknown;
+   items: Array<{ sku: string; quantity: unknown; unitPriceCents: unknown }>;
+ }
+ 
+@@ -19,7 +19,7 @@ export function normalizeOrderCandidate(candidate: unknown): OrderCandidateShape
+   return {
+     reference: stringCandidate(input.reference),
+     customerName: stringCandidate(input.customerName),
+-    customerEmail: stringCandidate(input.customerEmail),
++    customerEmail: input.customerEmail === undefined ? '' : input.customerEmail,
+     items: rawItems.map((entry) => {
+       const item = objectRecord(entry);
+       return {
+diff --git a/src/decision-workload/shared/views.ts b/src/decision-workload/shared/views.ts
+index d314690..4b58f2d 100644
+--- a/src/decision-workload/shared/views.ts
++++ b/src/decision-workload/shared/views.ts
+@@ -100,7 +100,7 @@ export function newOrderPage(session: SessionRecord, errors: string[] = [], valu
+       <input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}">
+       <label>Reference <input name="reference" value="${escapeHtml(values.reference ?? 'ORD-000001')}" required></label>
+       <label>Customer name <input name="customerName" value="${escapeHtml(values.customerName ?? 'Ada Lovelace')}" required></label>
+-      <label>Customer email <input name="customerEmail" type="email" value="${escapeHtml(values.customerEmail ?? 'ada@example.com')}" required></label>
++      <label>Customer email <input name="customerEmail" type="email" value="${escapeHtml(values.customerEmail ?? 'ada@example.com')}"></label>
+       <label>Items <textarea name="itemsText" rows="4" required>${escapeHtml(values.itemsText ?? defaultItemsText())}</textarea></label>
+       <p class="muted">One item per line: sku, quantity, unit price in cents.</p>
+       <button type="submit">Create draft order</button>

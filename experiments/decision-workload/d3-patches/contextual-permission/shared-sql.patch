@@ -1,0 +1,23 @@
+diff --git a/src/decision-workload/shared/store.ts b/src/decision-workload/shared/store.ts
+index 614381c..4421ea6 100644
+--- a/src/decision-workload/shared/store.ts
++++ b/src/decision-workload/shared/store.ts
+@@ -215,7 +215,7 @@ export class OrderStore {
+ 
+   transitionOrder(scope: OrderScope, id: number, action: 'submit' | 'confirm'): OrderRecord {
+     return this.db.transaction(() => {
+-      const row = this.db.query('SELECT id, status, owner_id FROM orders WHERE id = ?').get(id) as { id: number; status: OrderStatus; owner_id: number } | null;
++      const row = this.db.query('SELECT id, status, owner_id, total_cents FROM orders WHERE id = ?').get(id) as { id: number; status: OrderStatus; owner_id: number; total_cents: number } | null;
+       if (!row) {
+         throw new StoreError('not-found', 'Order does not exist');
+       }
+@@ -226,6 +226,9 @@ export class OrderStore {
+         if (row.status !== 'draft') {
+           throw new StoreError('invalid-transition', 'Only a draft order can be submitted');
+         }
++        if (scope.role !== 'admin' && row.total_cents > 10_000) {
++          throw new StoreError('forbidden', 'High-value orders require administrator submission');
++        }
+       } else if (row.status !== 'submitted') {
+         throw new StoreError('invalid-transition', 'Only a submitted order can be confirmed');
+       } else if (scope.role !== 'admin') {
