@@ -83,7 +83,7 @@ export function createDecisionApp(dbPath: string): DecisionApp {
         return html(ordersPage(session, orders, { status, query }));
       }
       if (url.pathname === '/orders/export.json' && request.method === 'GET') {
-        const orders = store.listOrders({ userId: session.userId, role: session.role }, {});
+        const orders = store.listOrders({ userId: session.userId, role: session.role }, {}, null);
         return json({ orders });
       }
       if (url.pathname === '/orders/new' && request.method === 'GET') {

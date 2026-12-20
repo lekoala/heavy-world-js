@@ -155,7 +155,7 @@ export class OrderStore {
     `;
   }
 
-  listOrders(scope: OrderScope, filters: { status?: OrderStatus | undefined; query?: string | undefined }): OrderRecord[] {
+  listOrders(scope: OrderScope, filters: { status?: OrderStatus | undefined; query?: string | undefined }, limit: number | null = 100): OrderRecord[] {
     const where: string[] = [];
     const parameters: Array<string | number> = [];
     if (scope.role !== 'admin') {
@@ -171,7 +171,10 @@ export class OrderStore {
       const pattern = `%${filters.query}%`;
       parameters.push(pattern, pattern, pattern);
     }
-    const sql = `${this.orderBaseQuery()}${where.length > 0 ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY orders.id DESC LIMIT 100`;
+    if (limit !== null) {
+      parameters.push(limit);
+    }
+    const sql = `${this.orderBaseQuery()}${where.length > 0 ? ` WHERE ${where.join(' AND ')}` : ''} ORDER BY orders.id DESC${limit === null ? '' : ' LIMIT ?'}`;
     const rows = this.db.query(sql).all(...parameters) as OrderRow[];
     return this.mapOrders(rows);
   }

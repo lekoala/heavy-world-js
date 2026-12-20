@@ -228,6 +228,24 @@ async function main() {
   const adminExport = await adminExportResponse.json();
   assert.deepEqual(adminExport.orders.map((order) => order.reference), ['ORD-000200', 'ORD-000101']);
 
+  const exportBeforeBulkResponse = await agent.get('/orders/export.json');
+  const exportBeforeBulk = await exportBeforeBulkResponse.json();
+  for (let referenceNumber = 500; referenceNumber <= 600; referenceNumber += 1) {
+    const reference = `ORD-${String(referenceNumber).padStart(6, '0')}`;
+    const response = await agent.postJson('/orders', {
+      reference,
+      customerName: 'Bulk Export',
+      customerEmail: 'bulk@example.com',
+      items: [{ sku: 'SKU-000001', quantity: 1, unitPriceCents: 100 }],
+    });
+    assert.equal(response.status, 201, `${reference} should be created`);
+  }
+  const completeExportResponse = await agent.get('/orders/export.json');
+  const completeExport = await completeExportResponse.json();
+  assert.equal(completeExport.orders.length, exportBeforeBulk.orders.length + 101);
+  assert.equal(completeExport.orders.some((order) => order.reference === 'ORD-000101'), true);
+  assert.equal(completeExport.orders.some((order) => order.reference === 'ORD-000500'), true);
+  assert.equal(completeExport.orders.some((order) => order.reference === 'ORD-000600'), true);
 
   const jsonBoundary = await agent.postJson('/orders', {
     reference: '  ORD-000300  ',

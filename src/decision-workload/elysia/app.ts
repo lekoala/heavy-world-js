@@ -153,7 +153,7 @@ export function createDecisionApp(dbPath: string): DecisionApp {
   });
 
   app.get('/orders/export.json', ({ session }) => {
-    const orders = store.listOrders({ userId: session.userId, role: session.role }, {});
+    const orders = store.listOrders({ userId: session.userId, role: session.role }, {}, null);
     return json({ orders });
   });
 
