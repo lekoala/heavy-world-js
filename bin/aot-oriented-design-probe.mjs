@@ -91,7 +91,9 @@ mkdirSync(join(inputRoot, 'measure-output'), { recursive: true });
 const corpusBytes = corpusFiles.map((file) => `${readFileSync(file, 'utf8')}\n`).join('');
 writeFileSync(join(inputRoot, 'actual-corpus.css'), corpusBytes);
 writeFileSync(join(inputRoot, 'actual-corpus-x4.css'), corpusBytes.repeat(4));
-writeFileSync(join(inputRoot, 'malformed-edge.css'), Buffer.from('@charset "utf-8";\n.a { color: red; /* unterminated\n.b { content: "unclosed; margin: 0; }\n.c { x: \xff; }\n', 'latin1'));
+writeFileSync(join(inputRoot, 'edge-unterminated-comment.css'), Buffer.from('.a { color: red; }\n/* unterminated\n', 'latin1'));
+writeFileSync(join(inputRoot, 'edge-unterminated-string.css'), Buffer.from('.a { content: "unclosed; color: red; }\n', 'latin1'));
+writeFileSync(join(inputRoot, 'edge-invalid-utf8.css'), Buffer.from('.a { x: \xff; content: "ok"; }\n', 'latin1'));
 
 const smallFile = join(corpusRoot, 'typography/lead.css');
 if (!existsSync(smallFile)) throw new Error(`missing small-file input: ${smallFile}`);
@@ -100,7 +102,9 @@ const inputs = {
   smallFile,
   corpus: join(inputRoot, 'actual-corpus.css'),
   corpusX4: join(inputRoot, 'actual-corpus-x4.css'),
-  malformedEdge: join(inputRoot, 'malformed-edge.css'),
+  edgeUnterminatedComment: join(inputRoot, 'edge-unterminated-comment.css'),
+  edgeUnterminatedString: join(inputRoot, 'edge-unterminated-string.css'),
+  edgeInvalidUtf8: join(inputRoot, 'edge-invalid-utf8.css'),
 };
 
 const cells = [
@@ -221,11 +225,25 @@ const operations = [
     question: 'What does a realistic half-megabyte parsing workload cost?',
   },
   {
-    id: 'malformed-edge',
+    id: 'edge-unterminated-comment',
     kind: 'analyze',
-    input: inputs.malformedEdge,
-    inputDescription: 'a generated 102-byte input with an unterminated comment, an unterminated string and one invalid UTF-8 byte',
-    question: 'Do equivalent lossy decoding and parse-error accounting survive malformed input?',
+    input: inputs.edgeUnterminatedComment,
+    inputDescription: 'a generated 35-byte input ending inside an unterminated comment',
+    question: 'Is unterminated-comment parse-error accounting equivalent?',
+  },
+  {
+    id: 'edge-unterminated-string',
+    kind: 'analyze',
+    input: inputs.edgeUnterminatedString,
+    inputDescription: 'a generated 39-byte input ending inside an unterminated string',
+    question: 'Is unterminated-string parse-error accounting equivalent?',
+  },
+  {
+    id: 'edge-invalid-utf8',
+    kind: 'analyze',
+    input: inputs.edgeInvalidUtf8,
+    inputDescription: 'a generated 28-byte input with one invalid UTF-8 byte inside a declaration value',
+    question: 'Is lossy UTF-8 decoding equivalent before hashing and output?',
   },
   {
     id: 'corpus-x4',
@@ -306,7 +324,9 @@ const artifact = {
     cssFileCount: corpusFiles.length,
     concatenatedBytes: statSync(inputs.corpus).size,
     concatenatedX4Bytes: statSync(inputs.corpusX4).size,
-    malformedEdgeBytes: statSync(inputs.malformedEdge).size,
+    edgeUnterminatedCommentBytes: statSync(inputs.edgeUnterminatedComment).size,
+    edgeUnterminatedStringBytes: statSync(inputs.edgeUnterminatedString).size,
+    edgeInvalidUtf8Bytes: statSync(inputs.edgeInvalidUtf8).size,
     smallFileBytes: statSync(smallFile).size,
   },
   implementations: [

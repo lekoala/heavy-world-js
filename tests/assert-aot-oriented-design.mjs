@@ -62,7 +62,9 @@ for (const cell of expectedCells) {
 const expectedAnalysis = {
   'small-file': { bytes: 321, nodes: 3, structuralHash: '9f37a754', parseErrors: 0 },
   corpus: { bytes: 563009, nodes: 6917, structuralHash: 'ede5864d', parseErrors: 0 },
-  'malformed-edge': { bytes: 102, nodes: 3, structuralHash: '12a59202', parseErrors: 2 },
+  'edge-unterminated-comment': { bytes: 35, nodes: 2, structuralHash: '4132cda5', parseErrors: 1 },
+  'edge-unterminated-string': { bytes: 39, nodes: 2, structuralHash: '09324bc8', parseErrors: 2 },
+  'edge-invalid-utf8': { bytes: 28, nodes: 3, structuralHash: '8d305b9b', parseErrors: 0 },
   'corpus-x4': { bytes: 2252036, nodes: 27668, structuralHash: '1b18d13d', parseErrors: 0 },
 };
 for (const [operationId, expected] of Object.entries(expectedAnalysis)) {
