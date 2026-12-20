@@ -76,11 +76,11 @@ Patch lines below are nonblank added/deleted diff lines. They measure implementa
 | `delete-order` | Kita HTML | 3 | 31/0 | 3,297 |
 | `delete-order` | Drizzle ORM | 3 | 29/0 | 3,647 |
 | `contextual-permission` | native / Hono / Elysia | 1 | 4/1 | 1,402 |
-| `optional-customer-email` | native | 3 | 9/6 | 3,979 |
-| `optional-customer-email` | Hono/Valibot | 3 | 8/4 | 3,156 |
+| `optional-customer-email` | native | 3 | 10/7 | 4,328 |
+| `optional-customer-email` | Hono/Valibot | 3 | 9/5 | 3,483 |
 | `optional-customer-email` | Elysia | 3 | 4/4 | 3,001 |
-| `optional-customer-email` | TypeBox | 3 | 7/7 | 4,061 |
-| `optional-customer-email` | Kita HTML | 3 | 9/6 | 4,050 |
+| `optional-customer-email` | TypeBox | 3 | 8/8 | 4,435 |
+| `optional-customer-email` | Kita HTML | 3 | 10/7 | 4,399 |
 | `status-history` | native | 3 | 26/3 | 5,212 |
 | `status-history` | Drizzle ORM | 4 | 40/8 | 6,977 |
 | `status-history` | Kita HTML | 3 | 26/3 | 4,978 |
@@ -97,11 +97,11 @@ The dependency-update patches touch only `package.json` and `bun.lock`; no appli
 
 For ordinary application patches, type-checking is measured in paired baseline/evolved repetitions inside the same temporary workspace, with patch application reversed between pairs and first-measured side selected by stable cell identity. The reported delta is the median of per-pair differences. This controls ordering better than two independent medians, but does not eliminate machine noise.
 
-Across the 21 non-dependency-update cells, paired type-check deltas range from -2.9 ms to +3.1 ms with a median of +0.5 ms; all 21 cells are within ±5 ms and signs split 13 positive / 8 negative. No small application patch demonstrates a robust material marginal type-check regression in this protocol. The pre-existing variant closure matters more than the patch: in ordinary application-patch cells, evolved Drizzle closures type-check in 253.1-268.7 ms, while evolved non-Drizzle closures are 53.4-76.5 ms. The ranges remain machine-noise-sensitive, but the separation is much larger than the marginal patch deltas. That is dependency/type-surface feedback cost carried before evolution, not proof that any one D3 patch caused the difference.
+Across the 21 non-dependency-update cells, paired type-check deltas range from -1.8 ms to +2.8 ms with a median of 0.0 ms; all 21 cells are within ±5 ms and signs split 13 positive / 8 negative. No small application patch demonstrates a robust material marginal type-check regression in this protocol. The pre-existing variant closure matters more than the patch: in ordinary application-patch cells, evolved Drizzle closures type-check in 263.1-268.0 ms, while evolved non-Drizzle closures are 55.5-77.1 ms. The ranges remain machine-noise-sensitive, but the separation is much larger than the marginal patch deltas. That is dependency/type-surface feedback cost carried before evolution, not proof that any one D3 patch caused the difference.
 
-Dependency-update type-checks cannot use reverse-patch pairing because installing the upgraded dependency changes `node_modules`. Their sequential median differences are +4.4 ms for Hono 5.0.3, -0.9 ms for Valibot 1.6.0 and -0.8 ms for Elysia 1.4.34. These non-paired differences are not treated as maintenance-cost evidence. Warm cached `bun install --frozen-lockfile` executions are 70.4 ms, 83.3 ms and 67.7 ms respectively; they verify executability but are not clean-machine installation measurements.
+Dependency-update type-checks cannot use reverse-patch pairing because installing the upgraded dependency changes `node_modules`. Their sequential median differences are +7.2 ms for Hono 5.0.3, -1.9 ms for Valibot 1.6.0 and -3.5 ms for Elysia 1.4.34. These non-paired differences are not treated as maintenance-cost evidence. Warm cached `bun install --frozen-lockfile` executions are 68.5 ms, 76.0 ms and 67.9 ms respectively; they verify executability but are not clean-machine installation measurements.
 
-Scenario-contract medians range from 668.0 ms to 881.0 ms. They include process startup, seeded users, Argon2id logins and multiple HTTP assertions. They are useful as feedback-loop cost, but they are not throughput measurements and must not be ranked across scenarios that intentionally perform different work.
+Scenario-contract medians range from 683.2 ms to 850.2 ms. They include process startup, seeded users, Argon2id logins and multiple HTTP assertions. They are useful as feedback-loop cost, but they are not throughput measurements and must not be ranked across scenarios that intentionally perform different work.
 
 ## Interpretation inside the perimeter
 
@@ -126,7 +126,7 @@ This does not prove that middleware or framework authorization abstractions have
 
 ### Contract propagation can be small in lines but still semantically delicate
 
-Making `customerEmail` optional is a three-file validation/normalization/rendering change once invalid input types are preserved rather than normalized away. Native and Kita are 9/6 in nonblank patch lines, Hono/Valibot 8/4, TypeBox 7/7 and Elysia 4/4. All cells also change shared input normalization because converting every non-string to the newly valid empty string would otherwise accept JSON values such as `true`, `null` or `1` as an omitted email.
+Making `customerEmail` optional is a three-file validation/normalization/rendering change once invalid input types are preserved rather than normalized away. Native and Kita are 10/7 in nonblank patch lines, Hono/Valibot 9/5, TypeBox 8/8 and Elysia 4/4. All cells also change shared input normalization because converting every non-string to the newly valid empty string would otherwise accept JSON values such as `true`, `null` or `1` as an omitted email. Native, Hono/Valibot, TypeBox and Kita additionally translate a missing urlencoded form field to that canonical empty string at their form boundary; an explicit JSON `null` remains invalid.
 
 The line counts do not capture semantic subtlety. TypeBox and Elysia encode the empty-string alternative compactly in a pattern, while Hono/Valibot makes the alternation explicit. Elysia has the smallest physical patch, but its raw pre-trim pattern must separate the all-whitespace and email alternatives; nesting optional content between two whitespace repetitions creates avoidable backtracking on long invalid whitespace inputs. A shorter patch is not automatically more understandable or safer. The correct research reading is that exact diagnostic preservation and type-preserving normalization, not schema declaration alone, determine the evolution cost.
 
