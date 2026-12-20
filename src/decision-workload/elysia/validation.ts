@@ -38,7 +38,7 @@ export const orderItemSchema = t.Object({
 
 export const orderBodySchema = t.Object({
   reference: trimmedPattern('^\\s*ORD-[0-9]{6}\\s*$', orderValidationMessages.reference),
-  customerName: trimmedPattern('^\\s*\\S.{0,78}\\S\\s*$', orderValidationMessages.customerName),
+  customerName: trimmedPattern('^\\s*\\S[\\s\\S]{0,78}\\S\\s*$', orderValidationMessages.customerName),
   customerEmail: trimmedPattern('^\\s*[^@\\s]+@[^@\\s]+\\.[^@\\s]+\\s*$', orderValidationMessages.customerEmail),
   items: t.Array(orderItemSchema, {
     minItems: 1,

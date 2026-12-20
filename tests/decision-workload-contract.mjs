@@ -266,6 +266,15 @@ async function main() {
   assert.equal(Object.hasOwn(jsonBoundaryBody.order, 'unknownTopLevel'), false);
   assert.equal(Object.hasOwn(jsonBoundaryBody.order.items[0], 'unknownItemField'), false);
 
+  const multilineName = await agent.postJson('/orders', {
+    reference: 'ORD-000302',
+    customerName: 'Ada\nLovelace',
+    customerEmail: 'multiline@example.com',
+    items: [{ sku: 'SKU-000001', quantity: 1, unitPriceCents: 100 }],
+  });
+  assert.equal(multilineName.status, 201);
+  assert.equal((await multilineName.json()).order.customerName, 'Ada\nLovelace');
+
   const invalidJson = await agent.postJson('/orders', {
     reference: 'ORD-000399',
     customerName: 'Invalid Json',
