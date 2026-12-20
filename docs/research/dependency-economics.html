@@ -71,7 +71,7 @@
 <div class="evidence"><strong>4/1</strong><span>D3 contextual-permission nonblank patch lines, identical for native / Hono / Elysia because the invariant is store-owned</span></div>
 <div class="evidence"><strong>26/3 → 40/8</strong><span>D3 transactional status-history nonblank patch lines: native/Kita → Drizzle ORM</span></div>
 <div class="evidence"><strong>12/5 → 12/6</strong><span>D3 exact SKU-filter nonblank patch lines: native SQL → Drizzle ORM</span></div>
-<div class="evidence"><strong>+0.1 ms</strong><span>D3 median paired type-check delta across 21 application-evolution cells; small deltas remain noise-sensitive</span></div>
+<div class="evidence"><strong>+0.5 ms</strong><span>D3 median paired type-check delta across 21 application-evolution cells; small deltas remain noise-sensitive</span></div>
 </div>
 <p class="caption">Measurements are local evidence inside the stated protocol. Follow the artifact link for exact versions, samples and raw values.</p>
 </section>
@@ -89,15 +89,15 @@
 <div class="table-wrap"><table>
 <thead><tr><th>Controlled evolution</th><th>Measured implementation surface</th><th>Research reading inside the perimeter</th></tr></thead>
 <tbody>
-<tr><td>Add draft-order deletion</td><td>21–31 added nonblank lines across seven cells; three files touched in every cell</td><td>Cost is mostly invariant propagation across composition, persistence and rendering, not route declaration speed.</td></tr>
+<tr><td>Add draft-order deletion</td><td>24–31 added nonblank lines across seven cells; three files touched in every cell</td><td>Cost is mostly invariant propagation across composition, persistence and rendering, not route declaration speed.</td></tr>
 <tr><td>Add contextual high-value permission</td><td>Identical one-file 4/1 patch for native, Hono and Elysia</td><td>When the guarantee is already a domain/persistence invariant, framework composition does not change the evolution patch.</td></tr>
-<tr><td>Make customer email optional</td><td>Hono/Valibot 6/2; native, Elysia, TypeBox and Kita 2/2</td><td>Exact diagnostic preservation determines cost; compact schema patterns and explicit rule composition have different readability tradeoffs not captured by line count.</td></tr>
+<tr><td>Make customer email optional</td><td>Native 9/6; Hono/Valibot 8/4; Elysia 4/4; isolated TypeBox 7/7; Kita HTML 9/6; three files in every cell</td><td>Exact diagnostics and type-preserving normalization determine cost; compact schema patterns and explicit rule composition have different readability and safety tradeoffs not captured by line count.</td></tr>
 <tr><td>Add transactional status history</td><td>native/Kita 26/3 in 3 files versus Drizzle 40/8 in 4 files</td><td>The ORM adds schema metadata, mapping and transaction-aware propagation while raw DDL and database constraints remain necessary.</td></tr>
 <tr><td>Add exact relational SKU filter</td><td>native 12/5 versus Drizzle 12/6</td><td>Physical surface is nearly identical and the Drizzle implementation still embeds a relational SQL EXISTS fragment.</td></tr>
 <tr><td>Apply real stable dependency updates</td><td>0 / 0 / 0 application files for Hono / Valibot / Elysia; only manifests and lockfiles change</td><td>Updates pass for this narrow used API surface, showing that adoption cost and maintenance cost are separate dimensions—not that every application migration is free.</td></tr>
 </tbody>
 </table></div>
-<p class="caption">Patch lines are nonblank added/deleted diff lines in independent patches against the same post-D2 baseline. They measure implementation surface, not human productivity. The paired type-check delta across application-evolution cells is median +0.1 ms, range -10.9–3.3 ms; small deltas remain noise-sensitive. Evolved Drizzle closure type-checks are 257.0–394.1 ms, scenario-contract medians are 678.8–1257.7 ms, and warm cached update installs are 82.7 / 91.5 / 93.4 ms; these are feedback-loop measurements, not throughput or clean-machine installation evidence.</p>
+<p class="caption">Patch lines are nonblank added/deleted diff lines in independent patches against the same post-D2 baseline. They measure implementation surface, not human productivity. The paired type-check delta across application-evolution cells is median +0.5 ms, range -2.9–3.1 ms; small deltas remain noise-sensitive. Evolved Drizzle closure type-checks are 253.1–268.7 ms, scenario-contract medians are 668.0–881.0 ms, and warm cached update installs are 70.4 / 83.3 / 67.7 ms; these are feedback-loop measurements, not throughput or clean-machine installation evidence.</p>
 </section>
 
 <section>

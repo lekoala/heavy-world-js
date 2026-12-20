@@ -192,8 +192,9 @@ const d3StatusKita = d3Cell('status-history:kita-rendering');
 const d3StatusDrizzle = d3Cell('status-history:drizzle-persistence');
 const d3SkuNative = d3Cell('sku-filter:native');
 const d3SkuDrizzle = d3Cell('sku-filter:drizzle-persistence');
-const d3EmailHono = d3Cell('optional-customer-email:hono');
-const d3EmailCompact = ['native', 'elysia', 'typebox-validation', 'kita-rendering'].map((variant) => d3Cell(`optional-customer-email:${variant}`));
+const d3EmailCells = ['native', 'hono', 'elysia', 'typebox-validation', 'kita-rendering'].map((variant) => d3Cell(`optional-customer-email:${variant}`));
+const d3VariantLabels = { native: 'Native', hono: 'Hono/Valibot', elysia: 'Elysia', 'typebox-validation': 'isolated TypeBox', 'kita-rendering': 'Kita HTML' };
+const d3EmailSurface = d3EmailCells.map((cell) => `${d3VariantLabels[cell.variant]} ${d3PatchLines(cell)}`).join('; ');
 const d3UpdateCells = d3CellsForScenario('dependency-update');
 const d3UpdateApplicationFiles = d3UpdateCells.map((cell) => cell.surface.files.filter((file) => file.boundary !== 'dependency-manifest').length);
 const d3UpdateInstalls = d3UpdateCells.map((cell) => cell.validation.install.wallMs.toFixed(1)).join(' / ');
@@ -206,7 +207,7 @@ const d3ComparisonTable = `<section>
 <tbody>
 <tr><td>Add draft-order deletion</td><td>${d3DeleteAddedRange} added nonblank lines across seven cells; three files touched in every cell</td><td>Cost is mostly invariant propagation across composition, persistence and rendering, not route declaration speed.</td></tr>
 <tr><td>Add contextual high-value permission</td><td>Identical one-file ${d3PatchLines(d3ContextualCells[0])} patch for native, Hono and Elysia</td><td>When the guarantee is already a domain/persistence invariant, framework composition does not change the evolution patch.</td></tr>
-<tr><td>Make customer email optional</td><td>Hono/Valibot ${d3PatchLines(d3EmailHono)}; native, Elysia, TypeBox and Kita ${d3PatchLines(d3EmailCompact[0])}</td><td>Exact diagnostic preservation determines cost; compact schema patterns and explicit rule composition have different readability tradeoffs not captured by line count.</td></tr>
+<tr><td>Make customer email optional</td><td>${d3EmailSurface}; three files in every cell</td><td>Exact diagnostics and type-preserving normalization determine cost; compact schema patterns and explicit rule composition have different readability and safety tradeoffs not captured by line count.</td></tr>
 <tr><td>Add transactional status history</td><td>native/Kita ${d3PatchLines(d3StatusNative)} in ${d3StatusNative.surface.filesChanged} files versus Drizzle ${d3PatchLines(d3StatusDrizzle)} in ${d3StatusDrizzle.surface.filesChanged} files</td><td>The ORM adds schema metadata, mapping and transaction-aware propagation while raw DDL and database constraints remain necessary.</td></tr>
 <tr><td>Add exact relational SKU filter</td><td>native ${d3PatchLines(d3SkuNative)} versus Drizzle ${d3PatchLines(d3SkuDrizzle)}</td><td>Physical surface is nearly identical and the Drizzle implementation still embeds a relational SQL EXISTS fragment.</td></tr>
 <tr><td>Apply real stable dependency updates</td><td>${d3UpdateApplicationFiles.join(' / ')} application files for Hono / Valibot / Elysia; only manifests and lockfiles change</td><td>Updates pass for this narrow used API surface, showing that adoption cost and maintenance cost are separate dimensions—not that every application migration is free.</td></tr>
