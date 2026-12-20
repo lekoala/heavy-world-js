@@ -85,6 +85,12 @@ The rendering probe isolates template composition, escaping, materialization and
 
 Its central result is lifecycle-shaped: escaping cost is strongly input-shaped, concatenation is not universally worse than array joining, and streaming is primarily a first-byte/memory-lifetime trade rather than a throughput trick. The probe measures in-memory production only, not HTTP backpressure or real framework rendering.
 
+### Developer Tooling Economics DT1 — runtime substitution evidence
+
+The tooling probe compares the unmodified Stylelint CLI under Node.js, Bun JIT, a direct Bun bytecode executable and a Bun AOT executable on a pinned Actual CSS corpus, with the native Biome binary as a cross-language reference on a deliberately mapped rule subset.
+
+Its central result is workload-shaped: Bun AOT removes most of the small-invocation startup cost and approaches interactive native-tool latency, but the native parallel implementation remains far ahead on project-scale workloads. The direct bytecode artifact is a negative admission result rather than a slower working cell, and external plugin loading changes both the performance and distribution boundary of the AOT executable.
+
 ### Decision Workload — native baseline infrastructure
 
 The decision workload establishes a small framework-independent order-management application as a common evidence support for dependency, architecture, development-loop, persistence and request-context experiments. The first implementation is a native Bun baseline using `Bun.serve`, `bun:sqlite`, manual validation, sessions, CSRF, HTML escaping and SQL transactions.
@@ -120,6 +126,8 @@ make bench-compiler-provisioning-ci # CI-sized compiler provisioning probe
 make bench-compiler-provisioning  # full compiler provisioning probe, including cold install
 make bench-rendering-ci     # CI-sized rendering economics probe
 make bench-rendering        # full rendering economics probe
+make bench-tooling-ci      # CI-sized developer tooling probe
+make bench-tooling         # full developer tooling probe
 make test-decision-workload  # behavioral decision-workload contract
 make bench-decision-workload-ci # CI-sized native decision-workload probe
 make bench-decision-workload   # full native decision-workload probe
@@ -129,4 +137,4 @@ Raw probe artifacts are written under `benchmarks/results/`. The CI-sized artifa
 
 ## Status
 
-The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See [experiments/aot-runtime-shift](experiments/aot-runtime-shift/README.md), [experiments/runtime-shift-transfer](experiments/runtime-shift-transfer/README.md), [experiments/type-validation-economics](experiments/type-validation-economics/README.md), [experiments/compiler-provisioning-tax](experiments/compiler-provisioning-tax/README.md), and [experiments/rendering-economics](experiments/rendering-economics/README.md) and [experiments/decision-workload](experiments/decision-workload/README.md) for the current findings and validity perimeters.
+The repository currently contains level 1 feasibility/lifecycle evidence and level 2 cross-framework transfer evidence, not a complete JavaScript edition of Heavy World. See the current findings and validity perimeters for [AOT Runtime Shift](experiments/aot-runtime-shift/README.md), [Runtime Shift Transfer](experiments/runtime-shift-transfer/README.md), [Type & Validation Economics](experiments/type-validation-economics/README.md), [Compiler Provisioning Tax](experiments/compiler-provisioning-tax/README.md), [Rendering Economics](experiments/rendering-economics/README.md), [Developer Tooling Economics](experiments/developer-tooling-economics/README.md) and [Decision Workload](experiments/decision-workload/README.md).

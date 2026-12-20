@@ -1,0 +1,56 @@
+/*
+ * Scroller — optional scrollbar treatment for overflow regions.
+ *
+ * Apply to any scroll container (.overflow-auto, sidebars, long tables). Only
+ * the standard properties are used: the engine keeps drawing the scrollbar,
+ * this hands it the theme's density and colour. No ::-webkit-scrollbar chrome —
+ * rebuilding a thumb by hand means re-implementing the hover, the corner and
+ * the light/dark adaptation that color-scheme already gives for free, and the
+ * two never match anyway.
+ *
+ * Above every tier: scrollbar-color lands in Chromium 121 and Safari 18.2, so
+ * even a Recommended engine may lack it. Engines that ignore both declarations
+ * draw their native scrollbar — the intended fallback, not a broken state.
+ *
+ * Styles the scrollbar only; it does not create the overflow. Pair it with
+ * .overflow-auto or a component that already scrolls (horizontal steps, a
+ * table wrap; tabs hide their bar and fade their own edges). No edge fade
+ * here: a mask would dictate the strip's scroll-padding and focus geometry for
+ * a decorative cue, and an item clipped at the edge already says the strip
+ * continues.
+ *
+ * Not on touch: Chromium trades the overlay scrollbar of a touch screen,
+ * hidden at rest, for a classic always-visible one as soon as scrollbar-color
+ * or scrollbar-width is set. On a phone that painted a permanent bar under
+ * every strip; the native overlay is the better cue there.
+ *
+ * Public hooks:
+ * --scroller-track
+ * --scroller-thumb
+ */
+.scroller {
+  --scroller-track: transparent;
+  --scroller-thumb: var(--border);
+}
+
+/* Any primary pointer but touch: a keyboard-only or pointerless device
+   (pointer: none) draws classic scrollbars too. `all and` keeps the negation
+   valid in Media Queries 3 parsers. */
+@media not all and (pointer: coarse) {
+  .scroller {
+    scrollbar-color: var(--scroller-thumb) var(--scroller-track);
+    scrollbar-width: thin;
+  }
+}
+
+/* Opt-in gutter: reserves space so the layout does not shift when
+   the scrollbar appears. Use alongside a known-overflow container. */
+.scroller.stable-gutter {
+  scrollbar-gutter: stable;
+}
+
+@supports (color: color-mix(in oklch, red, white)) {
+  .scroller {
+    --scroller-thumb: color-mix(in oklch, var(--text-muted), transparent 55%);
+  }
+}

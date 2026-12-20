@@ -1,0 +1,151 @@
+/*
+ * Cards provide a neutral raised surface for grouped content.
+ *
+ * Docs: docs/pages/components/card.md
+ *
+ * Surface, border, radius, padding, density, and elevation stay local here.
+ * Direct header/footer children are structural slots with a default split row;
+ * a direct footer is anchored to the card's bottom edge when extra block space
+ * is available (so price/action rows align across equal-height cards in a
+ * grid). A bare card owns its direct-child rhythm and its slot rows; a layout
+ * primitive on the card or on a slot takes over that layout. Page layout remains the job of markup and layout
+ * primitives outside the card.
+ *
+ * Public hooks:
+ * --card-pad
+ * --card-gap
+ * --card-radius
+ * --card-max-inline-size
+ *
+ * Child contract:
+ * Direct .bleed children escape --card-pad (negative inset, wider media);
+ * edge children inherit the card corners. .bleed must be a direct child, and
+ * its rules live in components/bleed.css — the card relays --card-pad to the
+ * shared --surface-pad that they read.
+ *
+ * Internal:
+ * --card-bg
+ * --card-fg
+ * --heading (local value: the card's own ink for the global token)
+ * --busy-overlay-bg
+ * --surface-link
+ */
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity.
+   The intent tokens are reset alongside --ui-*: the shared variants
+   (.soft/.solid/.outline/.surface) read --intent / --intent-fg / --intent-soft-fg
+   when they paint this surface, so an ancestor intent would otherwise leak
+   through a variant that has no local intent class. */
+:where(.card) {
+  --surface-link: initial;
+  --intent: initial;
+  --intent-fg: initial;
+  --intent-soft-fg: initial;
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+}
+
+.card {
+  --card-pad: var(--space-40);
+  /* Local anatomy, like the padding. Never var(--gap): that token is
+     inherited, so the --gap of a parent grid became the rhythm inside every
+     card (+79px per card on a 38px grid). */
+  --card-gap: var(--space-30);
+  --card-max-inline-size: none;
+  --card-bg: var(--ui-bg, var(--surface-raised));
+  --card-fg: var(--ui-fg, var(--text));
+
+  /* The inset a direct .bleed child cancels (components/bleed.css). Relayed
+     from --card-pad so .compact and an author override both reach it. */
+  --surface-pad: var(--card-pad);
+
+  /* Keep contextual descendants tied to the surface this card actually owns. */
+  --heading: var(--card-fg);
+  --busy-overlay-bg: var(--card-bg);
+
+  max-inline-size: var(--card-max-inline-size);
+  padding: var(--card-pad);
+  background: var(--card-bg);
+  color: var(--card-fg);
+  border: var(--border-width) var(--ui-border-style, solid) var(--ui-border, var(--border));
+  /* Fallback-only: a theme or region sets --card-radius for every card. */
+  border-radius: var(--card-radius, var(--radius-lg));
+}
+
+/* Theme link ink is tuned for the page, not an intent fill. currentColor
+   follows the surrounding copy without freezing a parent's resolved ink;
+   the card and theme boundaries reset this internal relay above/in theme.css. */
+.card.solid {
+  --surface-link: currentColor;
+}
+
+/* The box lives at zero specificity so a layout primitive applied to the same
+   element owns it. components/ is imported after layout/, so a plain .card
+   declaration would beat .media (and any other non-column primitive) on source
+   order alone and silently flatten `class="card media"` into a column. The
+   column is still the default a bare .card gets, and > footer's margin-auto
+   bottom-anchoring depends on it. */
+:where(.card) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+/* Native block margins would add to flex gap because flex-item margins never
+   collapse. Zero specificity keeps intentional child utilities available. */
+:where(.card) > * {
+  min-inline-size: 0;
+  margin-block: 0;
+}
+
+/* The slot row is a convenience default, not anatomy: like the root box it
+   lives at zero specificity, so a primitive, role or utility on the slot
+   (.cluster, .media, .form-actions, .justify-content-*) replaces it instead of
+   losing to components/ on source order. */
+:where(.card > header, .card > footer) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: var(--items-align, center);
+  justify-content: space-between;
+  gap: var(--space-30);
+  min-inline-size: 0;
+}
+
+:where(.card > header) {
+  align-items: var(--items-align, flex-start);
+}
+
+.card > :where(header, footer) > * {
+  min-inline-size: 0;
+  margin-block: 0;
+}
+
+/* A direct footer is pinned to the bottom when the card has free space.
+   Specificity beats .stack > * so a .card.stack keeps this contract. */
+.card > footer {
+  margin-block-start: auto;
+}
+
+/* A whole-tile action, such as a dashed "new project" slot. */
+button.card {
+  cursor: pointer;
+}
+
+.card.raised {
+  box-shadow: var(--shadow);
+}
+.card.subtle {
+  --card-bg: var(--surface-subtle);
+}
+.card.compact {
+  --card-pad: var(--space-20);
+  --card-gap: var(--space-20);
+}
+
+@media print {
+  .card {
+    border: var(--border-width) var(--ui-border-style, solid) CanvasText;
+    break-inside: avoid;
+  }
+}

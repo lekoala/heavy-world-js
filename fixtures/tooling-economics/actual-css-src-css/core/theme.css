@@ -1,0 +1,287 @@
+/*
+ * Theme tokens — the palette, surfaces, text, borders, radius and shadow
+ * color. Named themes (themes/*.css) override this file; authors can set the
+ * same tokens on :root or on [data-theme="…"] islands.
+ *
+ * Public: Intent colors, Surfaces, Text, Lines and focus, Radius scale,
+ * Shadow color, Focus ring derivation.
+ * Derived: "Theme-derived aliases", Tone subsystem, Backdrop fill — reference
+ * other tokens; hard-coded overrides on a custom theme will break the intent.
+ * Exception: --surface-opaque and --surface-solid-fg are public; a theme with
+ * translucent surfaces overrides them with opaque values. --border-control is
+ * public too: the resting edge of a neutral control, apart from structural
+ * separators. --control-default-bg and --control-default-border are the
+ * inherited resting field fill and edge.
+ *
+ * Internal:
+ * --hgroup-gap
+ * --surface-link (link ink relay a painted surface sets; reset at boundaries)
+ */
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Dark mode is progressive enhancement via light-dark(). Older browsers get
+   the light fallback rather than a partially dark native color scheme over
+   light tokens. */
+@supports not (color: light-dark(red, blue)) {
+  :root,
+  [data-theme="light"],
+  [data-theme="dark"] {
+    color-scheme: light;
+  }
+}
+
+/* Default palette — "ink & terra": aubergine primary, terracotta secondary,
+   pigment-toned statuses (sage, ochre, brick) tuned to equal perceived weight.
+   The neutral ramp (text, borders, subtle surfaces) is tinted toward the
+   primary hue (~260) so the whole page carries the identity, quietly. */
+
+/* Light fallback — also the default on browsers without light-dark() support. */
+:root,
+[data-theme="light"] {
+  /* Intent colors */
+  --primary: hsl(268 32% 33%);
+  --primary-fg: hsl(0 0% 98%);
+
+  --secondary: hsl(16 38% 38%);
+  --secondary-fg: hsl(0 0% 98%);
+
+  --success: hsl(150 40% 31%);
+  --success-fg: hsl(0 0% 98%);
+
+  --warning: hsl(36 68% 34%);
+  --warning-fg: hsl(0 0% 98%);
+
+  --danger: hsl(5 58% 43%);
+  --danger-fg: hsl(0 0% 98%);
+
+  --neutral: hsl(258 7% 43%);
+  --neutral-fg: hsl(0 0% 98%);
+
+  /* Surfaces: a raised surface is lighter than the canvas in both schemes, and
+     subtle sits one step past the canvas. Fields fill with --surface
+     (--control-default-bg), so in a card they read by their fill as well as
+     the quiet edge. A canvas equal to raised leaves the edge alone: the quiet
+     field border depends on this ladder. Darkening subtle costs the soft ink
+     contrast; the --*-soft-fg mixes below are tuned to it. */
+  --surface: hsl(262 15% 98%);
+  --surface-raised: hsl(0 0% 100%);
+  --surface-subtle: hsl(262 24% 94%);
+  --surface-solid: hsl(261 16% 13%);
+
+  /* Text */
+  --text: hsl(261 20% 13%);
+  --text-muted: hsl(259 9% 42%);
+  --text-subtle: hsl(258 7% 57%);
+
+  /* Highlight pair for <mark> and .mark-sweep: a warm, non-warning yellow that
+     keeps the phrase legible in both schemes. */
+  --mark-bg: hsl(48 95% 68%);
+  --mark-fg: hsl(38 45% 12%);
+
+  /* Lines and focus */
+  --border: hsl(260 15% 88%);
+  /* A primary-hued mid-tone on purpose, one value for both schemes: focus
+     lines must hold 3:1 against --surface and --surface-solid alike (page,
+     fields, a solid band), which rules out the primary itself. */
+  --focus: hsl(268 30% 55%);
+  --hover-overlay: hsl(260 20% 10% / 0.04);
+  /* Solid fills take a stronger wash than the subtle shared overlay. Black in
+     both schemes on purpose: a solid button darkens on hover even in dark mode
+     (see themes/gradient.css), unlike the neutral washes. */
+  --hover-overlay-solid: rgb(0 0 0 / 0.14);
+
+  /* Radius scale — themes may override the whole scale (e.g. [data-theme="square"]) */
+  --radius: 0.5rem;
+  --radius-sm: 0.25rem;
+  --radius-lg: 0.75rem;
+
+  /* Shadow color — consumed by --shadow / --shadow-popout in tokens.css */
+  --shadow-color: hsl(260 25% 10%);
+
+  /* hgroup internal gap */
+  --hgroup-gap: 0.25em;
+}
+
+/* Theme-derived aliases — re-declared on every theme boundary (see tokens.css
+   for the custom-property resolution rationale): islands recompute these from
+   their own tokens instead of inheriting :root's resolved values. */
+:root,
+[data-theme] {
+  /* A painted parent's link context must not cross into a new palette. */
+  --surface-link: initial;
+  --heading: var(--text);
+  --selection-bg: var(--primary);
+  --selection-fg: var(--primary-fg);
+  /* Surface roles that must stay opaque when a theme paints translucent
+     surfaces; both equal --surface on an opaque palette. --surface-opaque
+     hides or separates what is painted beneath a ring, separator or marker —
+     never a fill. --surface-solid-fg is the ink on --surface-solid. */
+  --surface-opaque: var(--surface);
+  --surface-solid-fg: var(--surface);
+  /* The edge that tells a control apart from the surface, where --border only
+     separates surfaces: fields, choices, switch, OTP cells, choice cards.
+     Derived from the ink: the default palette clears 3:1 against the surface
+     in both schemes (WCAG 1.4.11: an unchecked radio is identified by its edge
+     alone), where --border sat at ~1.3:1. The mix is not a guarantee for every
+     palette: a low-contrast ink lands under 3:1, which the contrast report
+     (control edge) shows. Mixed into the opaque surface so a translucent theme
+     still draws a solid edge. The plain fallback matters: without color-mix
+     the var() is invalid at computed time and takes the whole border
+     shorthand with it, erasing every field and choice outline. */
+  --border-control: var(--border);
+  /* Inherited resting field fill, shared with external control bridges.
+     Component state rules still own readonly, disabled and invalid fills. */
+  --control-default-bg: var(--surface);
+  /* Inherited resting field edge: the quiet --border, like a neutral outline
+     button. A known WCAG 1.4.11 trade-off: on a fill equal to the surface the
+     field reads by its label and place, not a 3:1 edge (actual-css contrast
+     warns). Increased contrast restores --border-control below; a product
+     that needs strong identification everywhere sets it on :root. */
+  --control-default-border: var(--border);
+}
+
+/* Custom properties accept unknown functions, so guard the pair to preserve
+   the light fallback. Redeclare on islands to follow their own color-scheme. */
+@supports (color: light-dark(red, blue)) {
+  :root,
+  [data-theme] {
+    --mark-bg: light-dark(hsl(48 95% 68%), hsl(44 55% 30%));
+    --mark-fg: light-dark(hsl(38 45% 12%), hsl(44 60% 94%));
+  }
+}
+
+@supports (color: color-mix(in oklab, red, white)) {
+  :root,
+  [data-theme] {
+    --border-control: color-mix(
+      in oklab,
+      var(--text) var(--border-control-mix),
+      var(--surface-opaque)
+    );
+  }
+}
+
+/* Soft foreground hooks — the soft ink is the raw intent, rebated toward the
+   local text only by what keeps 4.5:1 against the hovered fill on
+   --surface-subtle, the tightest pair (the resting fill carries the extra
+   margin; variants.css soft recipe). A wider mix greys the ink and the softs
+   read dull, so each role is tuned to its own threshold. Deliberately scoped
+   to the default theme: a custom property bakes its var() references where it is
+   declared, so these resolve against root/light/dark tokens on every boundary.
+   Presets and custom islands keep their --soft-fg-mix / raw-intent ink unless
+   they declare hooks themselves.
+
+   Why :where(:root) and why the reset comes second: both rules match when a
+   custom theme sits on <html> itself. A bare :root is (0,1,0) and would
+   outrank the zero-specificity reset, so the same theme resolved a calibrated
+   Ink & Terra ink on <html data-theme="brand"> and the raw --soft-fg-mix ink
+   on <div data-theme="brand"> — one attribute, two soft palettes. Levelling
+   both rules to zero specificity makes source order the tiebreaker, so the
+   reset must stay below. Zero specificity is also what lets a theme declare
+   its own hooks (e.g. brutalist's 45% soft-fg-mix) and win at (0,1,0). */
+:where(:root),
+[data-theme="light"],
+[data-theme="dark"] {
+  --secondary-soft-fg: color-mix(in oklab, var(--text) 4%, var(--secondary));
+  --success-soft-fg: color-mix(in oklab, var(--text) 8%, var(--success));
+  --warning-soft-fg: color-mix(in oklab, var(--text) 18%, var(--warning));
+  --danger-soft-fg: color-mix(in oklab, var(--text) 8%, var(--danger));
+  --neutral-soft-fg: color-mix(in oklab, var(--text) 14%, var(--neutral));
+}
+
+:where([data-theme]:not([data-theme="light"]):not([data-theme="dark"])) {
+  --primary-soft-fg: initial;
+  --secondary-soft-fg: initial;
+  --success-soft-fg: initial;
+  --warning-soft-fg: initial;
+  --danger-soft-fg: initial;
+  --neutral-soft-fg: initial;
+}
+
+/* Native platform controls (checkbox, radio, range, progress) that are not
+   restyled by a component class still follow the theme accent. Declared on
+   every island: accent-color inherits as a computed value, so islands must
+   recompute it from their own --primary (same resolution rule as above).
+   Unsupported browsers ignore it; forced-colors keeps browser control. */
+:root,
+[data-theme] {
+  accent-color: var(--primary);
+}
+
+/* Tone subsystem — fixed-backdrop foreground for components placed over media
+   or other surfaces outside the theme token stack. Use data-theme islands for
+   full dark/light subtree inversion. */
+[data-tone="dark"] {
+  --tone-fg: white;
+}
+
+[data-tone="light"] {
+  --tone-fg: var(--text);
+}
+
+/* Auto dark mode via light-dark(). Resolves based on the element's color-scheme:
+    :root (light dark) follows the OS, [data-theme="light"] forces light,
+    [data-theme="dark"] forces dark by overriding color-scheme.
+    Dark pastels sit a little lower and more chromatic (L 70-76, sat 38-45)
+    than usual so the palette stays warm rather than washed gray. */
+@supports (color: light-dark(red, blue)) {
+  :root,
+  [data-theme="light"] {
+    --primary: light-dark(hsl(268 32% 33%), hsl(268 42% 76%));
+    --primary-fg: light-dark(hsl(0 0% 98%), hsl(268 30% 12%));
+
+    --secondary: light-dark(hsl(16 38% 38%), hsl(18 45% 72%));
+    --secondary-fg: light-dark(hsl(0 0% 98%), hsl(18 32% 11%));
+
+    --success: light-dark(hsl(150 40% 31%), hsl(150 38% 62%));
+    --success-fg: light-dark(hsl(0 0% 98%), hsl(150 35% 8%));
+
+    --warning: light-dark(hsl(36 68% 34%), hsl(40 62% 64%));
+    --warning-fg: light-dark(hsl(0 0% 98%), hsl(38 35% 10%));
+
+    --danger: light-dark(hsl(5 58% 43%), hsl(4 60% 70%));
+    --danger-fg: light-dark(hsl(0 0% 98%), hsl(4 35% 10%));
+
+    --neutral: light-dark(hsl(258 7% 43%), hsl(258 10% 72%));
+    --neutral-fg: light-dark(hsl(0 0% 98%), hsl(260 18% 10%));
+
+    --surface: light-dark(hsl(262 15% 98%), hsl(263 17% 9%));
+    --surface-raised: light-dark(hsl(0 0% 100%), hsl(263 15% 12%));
+    --surface-subtle: light-dark(hsl(262 24% 94%), hsl(263 13% 16%));
+    --surface-solid: light-dark(hsl(261 16% 13%), hsl(0 0% 96%));
+
+    --text: light-dark(hsl(261 20% 13%), hsl(260 12% 95%));
+    --text-muted: light-dark(hsl(259 9% 42%), hsl(259 9% 67%));
+    --text-subtle: light-dark(hsl(258 7% 57%), hsl(258 7% 54%));
+
+    --border: light-dark(hsl(260 15% 88%), hsl(262 12% 24%));
+    --hover-overlay: light-dark(hsl(260 20% 10% / 0.04), hsl(0 0% 100% / 0.06));
+    --shadow-color: light-dark(hsl(260 25% 10%), hsl(262 40% 2%));
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  /* The repeated attribute intentionally outranks single-attribute preset
+     palettes, including a preset stylesheet loaded after the core. */
+  [data-theme][data-theme] {
+    --border-width: 2px;
+    --focus-outline-offset: 3px;
+    --focus-ring-width: 3px;
+    --text-muted: var(--text);
+    --text-subtle: var(--text);
+    /* Fields are identified by a 3:1 edge again, quiet or borderless themes
+       included. */
+    --control-default-border: var(--border-control);
+  }
+}

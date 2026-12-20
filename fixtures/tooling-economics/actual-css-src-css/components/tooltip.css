@@ -1,0 +1,141 @@
+/*
+ * Tooltip — supplemental label overlaid near a trigger.
+ *
+ * Docs: docs/pages/enhancements/tooltip.md
+ *
+ * Position, placement, and arrow position are managed by JavaScript via left,
+ * top, data-placement, and --arrow-x. The runtime also owns `position`: it
+ * writes `absolute` for a tip whose trigger scrolls with the page, so the
+ * browser carries the tip along instead of the positioner correcting it a
+ * frame later, and `fixed` — the declaration below — for every other trigger.
+ * Visibility is the Popover lifecycle: tooltip.js promotes the tip to the top
+ * layer with popover="manual". CSS owns entry and exit animation.
+ *
+ * Public hooks:
+ * --tooltip-bg
+ * --tooltip-fg
+ * --tooltip-arrow-size
+ *
+ * Internal:
+ * --arrow-x (arrow position, written by the positioner)
+ * --arrow-y (arrow position, written by the positioner)
+ */
+.tooltip {
+  --tooltip-bg: var(--surface-solid);
+  --tooltip-fg: var(--surface-solid-fg);
+  --tooltip-arrow-size: 5px;
+
+  position: fixed;
+  max-inline-size: min(24rem, calc(var(--viewport-inline) - 2rem));
+  padding: 0.25em 0.6em;
+  border-radius: var(--radius-sm);
+  border: var(--border-width) solid transparent;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-fg);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  user-select: none;
+  /* Tooltips fade only: the anchor edge, marked by the arrow, must stay put
+     during motion, and a 4% scale was perceptible on small text. Scaling moves
+     the arrow tip away from its trigger on every placement. */
+  opacity: 1;
+  transition: opacity var(--duration-fast) ease;
+}
+
+/* Neutralize only the native geometry that conflicts with a positioned
+   tooltip. In particular, the UA overflow would turn the arrow into scroll
+   overflow instead of letting it project beyond the bubble.
+
+   One rule for both lifecycles: the runtime writes popover="manual" on the
+   tips it manages, and an application driving a .tooltip[popover] itself lands
+   on the same declarations. Who owns which is in
+   docs/pages/enhancements/overview.md. */
+.tooltip[popover] {
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+}
+
+/* The closed state, for either lifecycle. .tooltip declares no display of its
+   own so the UA would already hide it, but the opacity target is what makes
+   the exit fade at all — see the overlay note below. */
+.tooltip[popover]:not(:popover-open) {
+  display: none;
+  opacity: 0;
+}
+
+/* The state before enhancement, and the author's to write — not the runtime's.
+   Wiring is lazy: tooltip.js adopts an explicit tip on its trigger's first
+   hover, so a tooltip nobody hovers keeps [hidden] for the whole life of the
+   page. Without this rule it would sit on screen at full opacity until then.
+   The runtime removes the attribute at the moment it takes the lifecycle over,
+   because an author declaration outranks the platform's own hidden state. */
+.tooltip[hidden] {
+  display: none;
+  opacity: 0;
+}
+
+/* Entry opacity, for either lifecycle — both are :popover-open.
+   @starting-style is above the floor (Safari 17.5); where it is missing the
+   tip simply appears at full opacity. */
+@starting-style {
+  .tooltip:popover-open {
+    opacity: 0;
+  }
+}
+
+/* overlay is the native popover counterpart of display: it holds the tip in
+   the top layer until the fade finishes, instead of letting hidePopover()
+   demote it on the first frame. Ignored where unsupported. */
+@supports (transition-behavior: allow-discrete) {
+  .tooltip {
+    transition:
+      opacity var(--duration-fast) ease,
+      overlay var(--duration-fast) allow-discrete,
+      display var(--duration-fast) allow-discrete;
+  }
+}
+
+/* ── Arrow — clipped triangle ──────────────────────── */
+
+.tooltip::before {
+  content: "";
+  position: absolute;
+  inline-size: calc(var(--tooltip-arrow-size) * 2);
+  block-size: var(--tooltip-arrow-size);
+  background: var(--tooltip-bg);
+}
+
+.tooltip[data-placement^="top"]::before {
+  bottom: calc(-0.98 * var(--tooltip-arrow-size));
+  left: var(--arrow-x, 50%);
+  translate: -50% 0;
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+
+.tooltip[data-placement^="bottom"]::before {
+  top: calc(-0.98 * var(--tooltip-arrow-size));
+  left: var(--arrow-x, 50%);
+  translate: -50% 0;
+  clip-path: polygon(50% 0, 0 100%, 100% 100%);
+}
+
+.tooltip[data-placement^="left"]::before {
+  right: calc(-0.98 * var(--tooltip-arrow-size));
+  top: var(--arrow-y, 50%);
+  inline-size: var(--tooltip-arrow-size);
+  block-size: calc(var(--tooltip-arrow-size) * 2);
+  translate: 0 -50%;
+  clip-path: polygon(100% 50%, 0 0, 0 100%);
+}
+
+.tooltip[data-placement^="right"]::before {
+  left: calc(-0.98 * var(--tooltip-arrow-size));
+  top: var(--arrow-y, 50%);
+  inline-size: var(--tooltip-arrow-size);
+  block-size: calc(var(--tooltip-arrow-size) * 2);
+  translate: 0 -50%;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}

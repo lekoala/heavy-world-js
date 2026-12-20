@@ -1,0 +1,106 @@
+/* Gradient — paired light/dark theme, palette inspired by Bootstrap 4's
+ * defaults. Gives solid fills the classic Bootstrap 4 gradient (a
+ * 15%-white-lightened top fading to the flat intent color) through the
+ * --finish token alone: solid buttons, checked boxes and switches, progress
+ * values, as Bootstrap 4's $enable-gradients does. .soft/.outline/.ghost/
+ * .link/.surface stay flat. */
+[data-theme="gradient"] {
+  /* Base palette is the light half; the dark pairing is only announced where
+     light-dark() exists, in the @supports block below. */
+  color-scheme: light;
+
+  --primary: hsl(211 100% 50%);
+  --primary-fg: white;
+  --secondary: hsl(208 7% 46%);
+  --secondary-fg: white;
+  --success: hsl(134 61% 41%);
+  --success-fg: white;
+  --warning: hsl(45 100% 51%);
+  --warning-fg: hsl(45 100% 10%);
+  --danger: hsl(354 70% 54%);
+  --danger-fg: white;
+  --neutral: hsl(210 10% 23%);
+  --neutral-fg: white;
+
+  --surface: hsl(0 0% 100%);
+  --surface-raised: hsl(0 0% 100%);
+  --surface-subtle: hsl(210 17% 95%);
+  --surface-solid: hsl(210 10% 15%);
+
+  --text: hsl(210 11% 15%);
+  --text-muted: hsl(208 7% 46%);
+  --text-subtle: hsl(210 9% 62%);
+
+  --border: hsl(210 14% 89%);
+  /* Canvas and raised share one white, so a field has no fill to read by:
+     it takes the 3:1 edge instead of the quiet one, as Bootstrap 4 fields do. */
+  --control-default-border: var(--border-control);
+  --focus: hsl(211 75% 51%);
+  --soft-fg-mix: 40%;
+  --hover-overlay: hsl(210 30% 10% / 0.04);
+  --shadow-color: hsl(210 30% 10%);
+
+  --radius: 0.25rem;
+  --radius-sm: 0.2rem;
+  --radius-lg: 0.3rem;
+}
+
+/* Bootstrap 4 field focus, kept as a demo of the outer-halo style: the border
+   takes the focus color and a soft ring surrounds the field. The halo paints
+   outside the control, so inside a .join it overlaps the neighbouring segment
+   (the focused segment is raised by join.css), a scrollport edge can clip it,
+   and its alpha never reaches 3:1 — the trade-offs the core solid line
+   avoids. The transparent outline keeps forced colors, which drop shadows;
+   without color-mix() the focus border alone remains. :open covers the
+   customizable select's open state, which core paints with its own rule;
+   :is() drops that branch alone where :open is unknown. */
+[data-theme="gradient"] :is(.input, .textarea, .select):is(:focus-visible, :open):not(:disabled) {
+  --control-border: var(--focus);
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  box-shadow: 0 0 0 var(--focus-ring-width)
+    color-mix(in oklch, var(--form-invalid-border, var(--focus)) 25%, transparent);
+}
+
+@supports (color: light-dark(red, blue)) {
+  [data-theme="gradient"] {
+    color-scheme: light dark;
+    --primary: light-dark(hsl(211 100% 50%), hsl(211 90% 72%));
+    --primary-fg: light-dark(white, hsl(211 40% 10%));
+    /* Selected ink on the page: the light primary is a fill under white. */
+    --state-selected-text: light-dark(
+      color-mix(in oklab, var(--primary) 80%, var(--text)),
+      var(--primary)
+    );
+    --secondary: light-dark(hsl(208 7% 46%), hsl(208 10% 72%));
+    --secondary-fg: light-dark(white, hsl(208 15% 10%));
+    --success: light-dark(hsl(134 61% 41%), hsl(134 55% 65%));
+    --success-fg: light-dark(white, hsl(134 40% 8%));
+    --warning: light-dark(hsl(45 100% 51%), hsl(45 90% 70%));
+    --danger: light-dark(hsl(354 70% 54%), hsl(354 75% 74%));
+    --danger-fg: light-dark(white, hsl(354 40% 10%));
+    --neutral: light-dark(hsl(210 10% 23%), hsl(210 12% 75%));
+    --neutral-fg: light-dark(white, hsl(210 15% 10%));
+
+    --surface: light-dark(hsl(0 0% 100%), hsl(210 15% 8%));
+    --surface-raised: light-dark(hsl(0 0% 100%), hsl(210 13% 11%));
+    --surface-subtle: light-dark(hsl(210 17% 95%), hsl(210 12% 16%));
+    --surface-solid: light-dark(hsl(210 10% 15%), hsl(0 0% 96%));
+
+    --text: light-dark(hsl(210 11% 15%), hsl(0 0% 96%));
+    --text-muted: light-dark(hsl(208 7% 46%), hsl(210 8% 68%));
+    --text-subtle: light-dark(hsl(210 9% 62%), hsl(210 7% 55%));
+
+    --border: light-dark(hsl(210 14% 89%), hsl(210 12% 24%));
+    --hover-overlay: light-dark(hsl(210 30% 10% / 0.04), hsl(0 0% 100% / 0.06));
+    --shadow-color: light-dark(hsl(210 30% 10%), hsl(0 0% 0%));
+  }
+}
+
+/* Bootstrap 4 gradient recipe (linear-gradient(180deg, mix(white, $color,
+   15%), $color)) as a neutral finish over the intent fill, so one value serves
+   every intent. The core keeps it off unfilled parts, and the button hover
+   overlay darkens it as Bootstrap 4 does. */
+[data-theme="gradient"] {
+  --finish: linear-gradient(rgb(255 255 255 / 0.15), transparent);
+}

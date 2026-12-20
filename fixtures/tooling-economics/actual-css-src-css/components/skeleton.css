@@ -1,0 +1,98 @@
+/*
+ * Skeleton placeholders for loading states.
+ *
+ * Docs: docs/pages/components/skeleton.md
+ *
+ * Shows approximate loading structure without implying real content hierarchy.
+ * Geometry, animation, and color stay theme-aware.
+ *
+ * Public hooks:
+ * --skeleton-size
+ * --skeleton-width
+ * --skeleton-radius
+ * --skeleton-track
+ * --skeleton-highlight
+ */
+/* A placeholder fills its container up to --skeleton-width; the preset widths
+   are a cap, never an intrinsic size. Stated the other way round — a rem
+   `inline-size` capped by a percentage `max-inline-size` — the cap is ignored
+   during intrinsic sizing, so every shrink-to-fit ancestor inherits the
+   preset as a min-content floor: a card holding a title placeholder could not
+   go below 18rem and pushed a phone's layout sideways. A percentage
+   `inline-size` contributes nothing intrinsically and a rem cap only lowers
+   the contribution, so the same geometry costs no floor. */
+.skeleton {
+  --skeleton-size: 1rem;
+  --skeleton-width: none;
+  --skeleton-radius: var(--radius);
+  --skeleton-track: var(--surface-subtle);
+  --skeleton-highlight: var(--surface-raised);
+
+  display: block;
+  inline-size: 100%;
+  max-inline-size: var(--skeleton-width);
+  block-size: var(--skeleton-size);
+  border-radius: var(--skeleton-radius);
+  background:
+    linear-gradient(90deg, var(--skeleton-track), var(--skeleton-highlight), var(--skeleton-track))
+    0 0 / 200% 100%;
+}
+
+/* Translucent ink tints show the surface they sit on. Fixed surfaces did
+   not: the --surface-raised highlight matched a card or a light page, so the
+   shape lost its edges mid-sweep, and a soft card or dark page made the track
+   inverted or invisible. The highlight keeps a tint so the edge never goes. */
+@supports (color: color-mix(in oklab, red, blue)) {
+  .skeleton {
+    --skeleton-track: color-mix(in oklab, currentColor 10%, transparent);
+    --skeleton-highlight: color-mix(in oklab, currentColor 4%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: actual-skeleton var(--duration-shimmer) ease-in-out infinite;
+  }
+}
+
+.skeleton[data-shape="text"] {
+  --skeleton-size: 0.85rem;
+  --skeleton-width: 32rem;
+}
+
+.skeleton[data-shape="title"] {
+  --skeleton-size: 1.4rem;
+  --skeleton-width: 18rem;
+}
+
+/* The one preset with a real intrinsic width: a disc is square, so it sizes
+   rather than caps. The floor it does carry is the avatar size, which is small
+   enough never to widen a layout. */
+.skeleton[data-shape="avatar"] {
+  --skeleton-size: var(--avatar-size, 2.25rem);
+  --skeleton-radius: var(--radius-full);
+
+  inline-size: var(--skeleton-size);
+  flex: 0 0 auto;
+}
+
+.skeleton[data-shape="box"] {
+  --skeleton-size: 8rem;
+}
+
+@media (forced-colors: active) {
+  .skeleton {
+    border: var(--border-width) solid ButtonText;
+    background: GrayText;
+  }
+}
+
+@keyframes actual-skeleton {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}

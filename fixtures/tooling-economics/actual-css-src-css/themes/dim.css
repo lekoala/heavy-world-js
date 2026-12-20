@@ -1,0 +1,35 @@
+/* Dim — a dark theme variant that lifts the surface tones up a few percentage
+ * points. Same shape as indigo.css (dark-only, single block) so authors can
+ * drop it in when the canonical dark is too dense. Demonstrates how a theme
+ * can recolor the same token set without changing structure. */
+[data-theme="dim"] {
+  color-scheme: dark;
+
+  --primary: hsl(210 92% 70%);
+  --primary-fg: hsl(218 28% 10%);
+  --secondary: hsl(270 70% 74%);
+  --secondary-fg: hsl(270 30% 10%);
+  --success: hsl(150 56% 58%);
+  --success-fg: hsl(150 38% 9%);
+  --warning: hsl(40 92% 64%);
+  --warning-fg: hsl(35 35% 10%);
+  --danger: hsl(0 74% 68%);
+  --danger-fg: hsl(0 35% 10%);
+  --neutral: hsl(220 10% 72%);
+  --neutral-fg: hsl(220 24% 10%);
+
+  --surface: hsl(220 20% 13%);
+  --surface-raised: hsl(220 18% 16%);
+  --surface-subtle: hsl(220 16% 20%);
+  --surface-solid: hsl(0 0% 96%);
+
+  --text: hsl(220 18% 94%);
+  --text-muted: hsl(220 10% 70%);
+  --text-subtle: hsl(220 8% 58%);
+  --border: hsl(220 12% 28%);
+  --focus: hsl(210 75% 49%);
+  --soft-fg-mix: 75%;
+  /* Blue-hued shadow ink; without this the default aubergine tint leaks in. */
+  --shadow-color: hsl(220 40% 4%);
+  --hover-overlay: hsl(0 0% 100% / 0.06);
+}

@@ -1,0 +1,922 @@
+/* Cyberdeck — dark-only tactical HUD: chamfered frames, a dot-grid backdrop,
+ * uppercase tracked labels, segmented gauges and diamond markers. Tokens plus
+ * component rules, like neo-brutalist; the font is the page's.
+ *
+ * Inspired by CyberSpec (https://www.cyberspec.dev/), whose visual grammar —
+ * bevelled frames, folder tabs, micro-print, hatched disabled states — this
+ * theme reinterprets on Actual's own components. No CyberSpec code is used.
+ *
+ * Two hues drive the palette. --deck-hue is the chrome: frames, labels and
+ * everyday actions. --deck-signal-hue is the signal: --primary, so selection,
+ * checked controls, focus and live values. A project re-brands the deck by
+ * setting both on the theme root, after this file; they resolve there, so a
+ * nested element that sets them changes nothing.
+ *
+ * Geometry is corner-shape over the radius tokens: every rounded corner
+ * becomes a bevel, and frames are cut on the top-left and bottom-right only.
+ * Borders,
+ * shadows and the focus outline follow the cut, so the core focus contract
+ * holds unchanged. Without corner-shape the radii stay 0 and the deck is
+ * square: a visual degradation, never a functional one.
+ *
+ * A demo theme targets current engines: oklch(), :has() and color-mix() are
+ * used freely. This skin is invasive: descendant rules cross nested
+ * data-theme boundaries. Apply it to a whole page. */
+[data-theme="cyberdeck"] {
+  color-scheme: dark;
+
+  --deck-hue: 22;
+  --deck-signal-hue: 195;
+  --deck-chrome: oklch(73% 0.16 var(--deck-hue));
+  /* Frames, labels and quiet lines: the chrome sunk toward the surface. */
+  --deck-line: color-mix(in oklab, var(--deck-chrome) 45%, var(--surface));
+  --deck-glow: color-mix(in oklab, var(--primary) 45%, transparent);
+  /* The chosen item's chrome pane: a segment, the current page, a choice. */
+  --deck-pane: color-mix(in oklab, var(--deck-chrome) 30%, var(--surface));
+
+  --primary: oklch(86% 0.14 var(--deck-signal-hue));
+  --primary-fg: oklch(18% 0.04 var(--deck-signal-hue));
+  --secondary: var(--deck-chrome);
+  --secondary-fg: oklch(16% 0.04 var(--deck-hue));
+  --success: oklch(84% 0.19 150);
+  --success-fg: oklch(18% 0.05 150);
+  --warning: oklch(87% 0.16 90);
+  --warning-fg: oklch(20% 0.05 90);
+  /* Pink, not red: the chrome is already a red, and an invalid field must
+     not read as one more frame. */
+  --danger: oklch(75% 0.2 350);
+  --danger-fg: oklch(16% 0.05 350);
+  --neutral: oklch(78% 0.02 265);
+  --neutral-fg: oklch(18% 0.02 265);
+
+  --surface: oklch(15% 0.018 265);
+  --surface-raised: oklch(18.5% 0.022 265);
+  --surface-subtle: oklch(23% 0.026 265);
+  --surface-solid: oklch(92% 0.04 var(--deck-signal-hue));
+
+  --text: oklch(94% 0.01 265);
+  --text-muted: oklch(78% 0.025 265);
+  --text-subtle: oklch(66% 0.03 265);
+
+  --border: var(--deck-line);
+  /* Controls keep a 3:1 edge: the chrome itself, a step down. */
+  --border-control: color-mix(in oklab, var(--deck-chrome) 80%, var(--surface));
+  /* Mid-tone: 3:1 on the dark surfaces and on the light --surface-solid. */
+  --focus: oklch(58% 0.12 var(--deck-signal-hue));
+  --hover-overlay: oklch(100% 0 0 / 0.06);
+  --soft-bg-mix: 82%;
+  --soft-border-mix: 50%;
+  /* Soft ink a step toward the text: the raw chrome and danger fell to
+     4.4:1 on a hovered tint over --surface-subtle. */
+  --soft-fg-mix: 85%;
+
+  /* No cast shadows on a HUD: surfaces are framed. What floats (pickers,
+     flyouts, menus) adds a dark drop under its frame to clear the page; never
+     a glow, which is for what emits light (see the glow policy). */
+  --shadow-color: transparent;
+  --shadow-popout: 0 0 0 var(--border-width) var(--deck-line), 0 0.75rem 2rem oklch(0% 0 0 / 0.55);
+
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --selection-bg: var(--primary);
+  --selection-fg: var(--primary-fg);
+
+  /* Square bars: a round value cap pokes out of a gauge cell. */
+  --bar-radius: 0;
+
+  /* A denser scrim (blurred below): a detached dialog puts hollow buttons
+     straight on it, and the page under them must not compete. */
+  --backdrop-opacity: 0.7;
+
+  /* Column labels in chrome, on .table and on any grid bridged to it. */
+  --table-header-fg: var(--deck-chrome);
+
+  /* The switch prints its state in the free half of the track. Strings, read
+     on the switch, so a page translates them there:
+     .switch:lang(fr) { --deck-switch-on: "OUI"; --deck-switch-off: "NON"; }
+     The track does not grow with the text: a longer word needs a wider
+     --switch-width. */
+  --deck-switch-on: "ON";
+  --deck-switch-off: "OFF";
+
+  scrollbar-color: var(--deck-line) transparent;
+}
+
+/* The radii only exist where they turn into bevels: a rounded corner is not
+   part of the deck. Guarded because the fallback must hold: radius 0. */
+@supports (corner-shape: bevel) {
+  [data-theme="cyberdeck"] {
+    --radius-sm: 0.25rem;
+    --radius: 0.5rem;
+    --radius-lg: 0.75rem;
+  }
+}
+
+/* Every rounded corner is cut, pseudo-elements included (knobs, marks and
+   markers are drawn there): a pill becomes a hexagon, a circle a diamond. */
+[data-theme="cyberdeck"],
+[data-theme="cyberdeck"] *,
+[data-theme="cyberdeck"] ::before,
+[data-theme="cyberdeck"] ::after {
+  corner-shape: bevel;
+}
+
+/* Frames carry the signature: cut on the top-left and bottom-right only.
+   Named, never universal. Trap: a full radius on two opposite corners makes
+   the cuts meet across the box, and a circle (the choice card's check badge)
+   collapsed into a diagonal sliver. */
+[data-theme="cyberdeck"]
+  :is(
+    .card,
+    .alert,
+    .segmented,
+    .segment,
+    .choice-card:not(.chip),
+    .field-group,
+    .table-wrap,
+    .tab-panel,
+    .modal,
+    .drawer,
+    .flyout,
+    .navbar,
+    .list.grouped,
+    .accordion,
+    .accordion.separated > details,
+    .switch
+  ),
+[data-theme="cyberdeck"] .switch::before {
+  corner-shape: bevel square;
+}
+
+/* Fields and buttons are cut on the bottom-right only: the top-left of a
+   button carries its tab instead. A .btn.circle keeps the diamond above: the
+   one cut on a full radius slices it into a triangle. */
+[data-theme="cyberdeck"]
+  :is(.input, .textarea, .select, .otp > span, .btn:not(.circle), .choice-card.chip) {
+  corner-shape: square square bevel;
+}
+
+/* The backdrop is a plotting sheet: neutral one-pixel dots every 24px, a
+   registration cross on every eighth dot, and a faint signal glow from the
+   top. One SVG tile, sized in px so the dots stay on whole pixels; its white
+   is translucent, so it reads on any surface and hue. body paints --surface
+   over <html>, so the theme root and the body both carry it. */
+[data-theme="cyberdeck"],
+[data-theme="cyberdeck"] > body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cdefs%3E%3Cpattern id='d' width='24' height='24' patternUnits='userSpaceOnUse'%3E%3Crect width='1' height='1' fill='%23fff' fill-opacity='.09'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='192' height='192' fill='url(%23d)'/%3E%3Cpath d='M96.5 92v9M92 96.5h9' stroke='%23fff' stroke-opacity='.12'/%3E%3C/svg%3E")
+    0 0 / 192px 192px,
+    radial-gradient(
+      ellipse 90% 40rem at 50% 0,
+      color-mix(in oklab, var(--primary) 6%, transparent),
+      transparent
+    ),
+    var(--surface);
+}
+
+/* The deck's voice: names and actions are uppercase and tracked. Terms
+   (dt) are names too: a data list reads as labelled readouts. */
+[data-theme="cyberdeck"]
+  :is(
+    .field-label,
+    .field-group > legend,
+    .btn,
+    .choice-card.chip,
+    .badge:not(:empty),
+    .tab,
+    .segment,
+    .overline,
+    thead th,
+    dt
+  ) {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-theme="cyberdeck"] :is(.field-label, .field-group > legend, .overline, dt) {
+  color: var(--deck-chrome);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* A rule is a graduated scale: a minor tick every half rem, a major one
+   every 2.5rem, on a baseline. */
+[data-theme="cyberdeck"] hr {
+  block-size: 0.5rem;
+  border: 0;
+  background:
+    linear-gradient(var(--deck-line) 0 0) bottom / 100% var(--border-width) no-repeat,
+    repeating-linear-gradient(90deg, var(--deck-line) 0 1px, transparent 0 2.5rem) bottom / 100%
+    0.5rem no-repeat,
+    repeating-linear-gradient(90deg, var(--deck-line) 0 1px, transparent 0 0.5rem) bottom / 100%
+    0.25rem no-repeat;
+}
+
+/* Buttons. The default action is chrome: a tinted pane under a chrome frame,
+   not a grey slab. An intent class still fills it: declared on .btn, so
+   var(--intent) resolves after the local intent class. */
+[data-theme="cyberdeck"] .btn {
+  --btn-default-bg: var(--intent, color-mix(in oklab, var(--deck-chrome) 16%, var(--surface)));
+  --btn-default-fg: var(--intent-fg, var(--deck-chrome));
+  --btn-default-border: var(--intent, var(--deck-chrome));
+  --btn-hover-overlay: color-mix(in oklab, var(--deck-chrome) 14%, transparent);
+
+  font-weight: var(--font-weight-semibold);
+}
+
+/* A framed button carries a tab on its top edge, like a folder: a strip of
+   its own border colour, sloped at the inline end. Text buttons have no
+   frame to grow it from, and small ones stay plain: repeated on every row
+   of a data grid, the tabs read as noise. A diamond has no top edge, and a
+   .fab summary draws its plus and close glyphs in ::before and ::after. */
+[data-theme="cyberdeck"] .btn:not(.ghost, .link, .sm, .circle)::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(-1 * var(--border-width) - 3px);
+  inset-inline-start: calc(-1 * var(--border-width));
+  inline-size: min(40%, 2rem);
+  block-size: 3px;
+  border-start-end-radius: 3px;
+  background: var(--btn-border-color, var(--btn-border));
+  pointer-events: none;
+  transition: inline-size var(--duration-slow) ease-out;
+}
+
+/* Hover and keyboard focus charge the tab: it runs the whole top edge, like
+   a gauge filling, instead of a glow behind the button. The reduced-motion
+   reset makes it a plain state change. */
+@media (hover: hover) {
+  [data-theme="cyberdeck"]
+    .btn:not(:where(:disabled, [aria-disabled="true"], .ghost, .link, .sm, .circle)):hover::before {
+    inline-size: calc(100% + 2 * var(--border-width));
+  }
+}
+
+[data-theme="cyberdeck"]
+  .btn:not(
+    :where(:disabled, [aria-disabled="true"], .ghost, .link, .sm, .circle)
+  ):focus-visible::before {
+  inline-size: calc(100% + 2 * var(--border-width));
+}
+
+/* A toggle button shows its state in a corner tick: hollow off, lit on. A
+   choice card or chip is a toggle too: the tick replaces its indicator and
+   check (undone with the choices below), so the label never moves. */
+[data-theme="cyberdeck"] :is(.btn[aria-pressed], .choice-card)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  inline-size: 5px;
+  block-size: 5px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+[data-theme="cyberdeck"] :is(.btn[aria-pressed="true"], .choice-card:has(:checked))::after {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+/* Forced colors repaint the lit fill as Canvas, and a lit tick read as a
+   hollow one; a system color survives. */
+@media (forced-colors: active) {
+  [data-theme="cyberdeck"] :is(.btn[aria-pressed="true"], .choice-card:has(:checked))::after {
+    background: CanvasText;
+  }
+}
+
+/* Whatever is disabled is struck through with a hatch in its own ink, not
+   only dimmed: actions, fields, choices and segments. Not .select: its
+   chevron is a background image. The :has() forms are a rule of their own,
+   so an engine without :has() keeps this one. */
+[data-theme="cyberdeck"]
+  :is(
+    .btn:is(:disabled, [aria-disabled="true"]),
+    .input:disabled,
+    .textarea:disabled,
+    .check:disabled,
+    .radio:disabled,
+    .switch:disabled,
+    .segment:is(:disabled, [aria-disabled="true"])
+  ) {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, currentColor 30%, transparent) 0 1px,
+    transparent 0 0.3rem
+  );
+}
+
+[data-theme="cyberdeck"] :is(.segment, .choice-card):has(> input:disabled) {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, currentColor 30%, transparent) 0 1px,
+    transparent 0 0.3rem
+  );
+}
+
+/* Fields. A rail on the inline-start edge carries the field's state: quiet
+   at rest, the signal once filled, danger when invalid. Filled reads
+   :placeholder-shown, so it needs a placeholder (a space will do); a field
+   without one keeps the quiet rail. */
+:where([data-theme="cyberdeck"]) :is(.input, .textarea, .select) {
+  --deck-rail: var(--form-invalid-border, var(--deck-line));
+  --control-default-bg: oklch(12% 0.018 265);
+  --control-shadow: inset 3px 0 0 var(--deck-rail);
+  /* Hover brightens the chrome frame instead of greying it. */
+  --control-hover-border: var(--deck-chrome);
+}
+
+/* Fields light up rather than snap: the frame, the rail and the focus line
+   ease in on one slower beat. The core's list plus outline-color. */
+[data-theme="cyberdeck"] :is(.input, .textarea, .select) {
+  transition-duration: var(--duration-slow);
+  transition-property: border-color, box-shadow, background-color, color, outline-color;
+}
+
+/* The focus line can only fade if an outline already exists, so a resting
+   field carries a transparent one in the same place. Not in forced colors,
+   which would paint that transparent outline as a permanent ring. Not the
+   OTP input either: the core keeps it outline-free, so on blur its outline
+   went from none to solid at once and faded from currentColor, flashing a
+   ring around the whole group. */
+@media (forced-colors: none) {
+  [data-theme="cyberdeck"] :is(.input, .textarea, .select):not(:focus-visible, .otp > input) {
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+}
+
+[data-theme="cyberdeck"] :is(.input, .textarea)[placeholder]:not(:placeholder-shown) {
+  --deck-rail: var(--form-invalid-border, var(--primary));
+}
+
+[data-theme="cyberdeck"] :is(.input, .textarea, .select):dir(rtl) {
+  --control-shadow: inset -3px 0 0 var(--deck-rail);
+}
+
+/* Glow policy: only what emits light glows (a segment tick, a tab
+   underline, a readout value). Controls never do: a checked box or a lit
+   switch says its state by fill and frame, and a halo behind a control read
+   as generic neon. The radio is a diamond (above); its checked fill is the
+   signal. */
+
+/* Switch: a framed track, a block knob, and the state printed in the free
+   half. Off is hollow chrome; on, the track tints and the knob lights. */
+:where([data-theme="cyberdeck"]) .switch {
+  --switch-block-size: 1.75em;
+  --switch-width: 4em;
+  --switch-knob-margin: 3px;
+  --switch-knob-inline-size: calc(var(--switch-knob-size) * 1.35);
+  --switch-bg: transparent;
+  --switch-border: var(--border-control);
+  --switch-knob: transparent;
+}
+
+[data-theme="cyberdeck"] .switch,
+[data-theme="cyberdeck"] .switch::before {
+  border-radius: var(--radius-sm);
+}
+
+[data-theme="cyberdeck"] .switch::before {
+  box-shadow: inset 0 0 0 var(--border-width) var(--switch-border);
+}
+
+[data-theme="cyberdeck"] .switch::after {
+  content: var(--deck-switch-off) / "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.55em;
+  display: grid;
+  place-items: center;
+  color: var(--deck-chrome);
+  font-size: 0.55em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+/* Hover lights the frame and barely tints the track. The core hover mixes
+   the text into --border-control, which over this transparent track turned
+   into a solid chrome slab. */
+[data-theme="cyberdeck"] .switch:not(:checked):hover:not(:disabled) {
+  --switch-bg: color-mix(in oklab, var(--deck-chrome) 12%, transparent);
+  --switch-border: var(--deck-chrome);
+}
+
+[data-theme="cyberdeck"] .switch:checked {
+  --switch-bg: color-mix(in oklab, var(--primary) 22%, var(--surface));
+  --switch-border: var(--primary);
+  --switch-knob: var(--primary);
+}
+
+[data-theme="cyberdeck"] .switch:checked::after {
+  content: var(--deck-switch-on) / "";
+  inset-inline: 0.55em auto;
+  color: var(--primary);
+}
+
+/* Disabled: the knob stays a hollow outline over the hatched track, as off
+   does, instead of the core's filled grey block. */
+[data-theme="cyberdeck"] .switch:disabled {
+  --switch-knob: transparent;
+}
+
+[data-theme="cyberdeck"] .switch:disabled::after {
+  color: var(--state-disabled);
+}
+
+/* A disabled choice row dims as a whole: the deck's chrome label would
+   otherwise outrank the core's row ink. */
+[data-theme="cyberdeck"] .choice:has(> :disabled) .field-label {
+  color: var(--state-disabled);
+}
+
+/* Segmented: a framed rail; the chosen segment is a chrome pane with a lit
+   signal tick under its label. */
+:where([data-theme="cyberdeck"]) .segmented {
+  --segmented-bg: transparent;
+  --segmented-fg: var(--deck-chrome);
+  --segmented-selected-bg: var(--deck-pane);
+}
+
+[data-theme="cyberdeck"] .segmented {
+  border-color: var(--deck-line);
+}
+
+/* The label sits high in the segment to leave the tick some air: the core's
+   two equal block paddings become one, at the bottom. Same total, so the
+   segment keeps the --control-size height. */
+[data-theme="cyberdeck"] .segment {
+  padding-block: 0 clamp(0px, var(--segment-min-size) - 1lh, var(--space-10));
+}
+
+[data-theme="cyberdeck"] .segment:is([aria-selected="true"], [aria-current="page"])::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline: calc(50% - 0.6em);
+  block-size: 2px;
+  background: var(--primary);
+  box-shadow: 0 0 0.4rem var(--deck-glow);
+}
+
+[data-theme="cyberdeck"] .segment:has(> input:checked)::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline: calc(50% - 0.6em);
+  block-size: 2px;
+  background: var(--primary);
+  box-shadow: 0 0 0.4rem var(--deck-glow);
+}
+
+/* Choice cards and chips: the chosen one is a chrome pane under the signal
+   frame, like a segment, its state in the corner tick above. The card's
+   leading indicator column closes; a chip is a chrome toggle cut like a
+   button. Radio and checkbox share the tick: the group says which it is. */
+:where([data-theme="cyberdeck"]) .choice-card {
+  --choice-card-check-size: 0;
+  --choice-card-gap: 0;
+}
+
+:where([data-theme="cyberdeck"]) .choice-card.chip {
+  --choice-card-radius: var(--radius-sm);
+}
+
+[data-theme="cyberdeck"] .choice-card:has(:checked) {
+  --choice-card-bg: var(--deck-pane);
+}
+
+@media (hover: hover) {
+  [data-theme="cyberdeck"] .choice-card:hover:not(:has(:disabled, :checked)) {
+    --choice-card-border: var(--deck-chrome);
+  }
+}
+
+[data-theme="cyberdeck"] .choice-card.chip {
+  color: var(--deck-chrome);
+  font-weight: var(--font-weight-semibold);
+}
+
+[data-theme="cyberdeck"] .choice-card.chip:has(:checked) {
+  color: var(--text);
+}
+
+[data-theme="cyberdeck"] .choice-card::before {
+  content: none;
+}
+
+/* why: an absolute grid child is placed in its grid area, not the padding
+   box; the core's 1 / 1 held the tick inside the padding. */
+[data-theme="cyberdeck"] .choice-card::after {
+  grid-area: auto;
+  margin: 0;
+  background: transparent;
+  -webkit-mask: none;
+  mask: none;
+  transform: none;
+}
+
+/* Tabs: chrome labels, the selected one lit with a glowing underline. */
+[data-theme="cyberdeck"] .tab {
+  color: var(--deck-chrome);
+  font-weight: var(--font-weight-semibold);
+}
+
+[data-theme="cyberdeck"] .tab:is([aria-selected="true"], [aria-current="page"])::after {
+  box-shadow: 0 0 0.6rem var(--deck-glow);
+}
+
+/* Range: a hairline track under a graduated scale, and a light block thumb
+   cut on the bottom-right. The graduation is decoration on the input's own
+   background: a tick every tenth of the travel, a longer one at both ends and
+   the middle. Each layer is one tick per tile, starting half a thumb in and
+   repeating every tenth (or half) of the travel, so the ticks land where the
+   thumb's centre does, the last one included. */
+:where([data-theme="cyberdeck"]) .range {
+  --range-thumb-size: 1.375rem;
+  --range-thumb-inline-size: 0.625rem;
+  --range-thumb-radius: var(--radius-sm);
+  --range-track-height: 2px;
+  --range-thumb-bg: var(--text);
+  --range-track-bg: var(--deck-line);
+  --deck-travel: calc(100% - var(--range-thumb-inline-size));
+}
+
+[data-theme="cyberdeck"] .range {
+  background:
+    linear-gradient(to right, var(--deck-line) 1px, transparent 1px)
+    calc(var(--range-thumb-inline-size) / 2) 0.125rem / calc(var(--deck-travel) / 2) 0.5rem repeat-x,
+    linear-gradient(to right, var(--deck-line) 1px, transparent 1px)
+    calc(var(--range-thumb-inline-size) / 2) 0.375rem / calc(var(--deck-travel) / 10) 0.25rem
+    repeat-x;
+}
+
+/* The cut is the one thing the hooks cannot carry: the universal rule does
+   not reach vendor pseudo-elements. Firefox has no corner-shape, so its
+   thumb needs no rule. */
+[data-theme="cyberdeck"] .range::-webkit-slider-thumb {
+  corner-shape: square square bevel;
+}
+
+/* Gauges are segmented: the bar is cut into cells by a mask, so track and
+   value share the cells. The value stays the browser's own fill. One cell
+   and its gap per tile, repeated with `round`: the tiles stretch to a whole
+   number, so no cell is cut at the end of the bar. */
+[data-theme="cyberdeck"] :is(.progress, .meter) {
+  --bar-height: 0.875rem;
+  --progress-track: color-mix(in oklab, var(--intent, var(--primary)) 16%, var(--surface));
+  --meter-track: color-mix(in oklab, var(--intent, var(--primary)) 16%, var(--surface));
+
+  mask:
+    linear-gradient(90deg, #000 calc(100% - 3px), transparent 0) 0 0 / 1.25rem 100% round no-repeat;
+}
+
+/* Spinner: a dial of eight ticks; the lit one steps round with a fading
+   trail, like a sequencer, not a spinning ring. A conic ramp from the
+   track to the value, masked to a ring cut into sectors. Steps of one
+   sector keep the ticks still: only the light moves. Square box: the
+   universal bevel turned the full radius into a diamond that clipped the
+   dial's diagonals. */
+[data-theme="cyberdeck"] .spinner {
+  border: 0;
+  border-radius: 0;
+  background: conic-gradient(var(--spinner-track), var(--spinner-value));
+  mask:
+    radial-gradient(closest-side, transparent 52%, #000 54% 96%, transparent),
+    repeating-conic-gradient(#000 0 30deg, transparent 0 45deg);
+  mask-composite: intersect;
+  animation-timing-function: steps(8);
+}
+
+/* The busy overlay restates the spin in an animation list (busy.css),
+   which resets the timing above: fade first, then the stepped spin. */
+[data-theme="cyberdeck"] [aria-busy="true"]:not(.btn) > .spinner:last-child {
+  animation-timing-function: ease, steps(8);
+}
+
+/* Skeletons are pending readouts: a faint hatch under a signal scan, cut
+   like what they stand for — bars like fields, a box like a frame, an
+   avatar like an avatar. The core animation moves every layer, but the
+   hatch is box-sized, so it stays put. */
+[data-theme="cyberdeck"] .skeleton {
+  --skeleton-radius: var(--radius-sm);
+  --skeleton-track: color-mix(in oklab, currentColor 7%, transparent);
+  --skeleton-highlight: color-mix(in oklab, var(--primary) 22%, transparent);
+
+  corner-shape: square square bevel;
+}
+
+/* Not in forced colors: the core's plain GrayText fill stands there. */
+@media (forced-colors: none) {
+  [data-theme="cyberdeck"] .skeleton {
+    background:
+      linear-gradient(90deg, transparent 44%, var(--skeleton-highlight), transparent 56%) 0 0 / 200%
+      100%,
+      repeating-linear-gradient(
+        -45deg,
+        color-mix(in oklab, currentColor 5%, transparent) 0 1px,
+        transparent 0 0.3rem
+      ),
+      var(--skeleton-track);
+  }
+}
+
+[data-theme="cyberdeck"] .skeleton[data-shape="box"] {
+  --skeleton-radius: var(--radius);
+
+  corner-shape: bevel square;
+}
+
+[data-theme="cyberdeck"] .skeleton[data-shape="avatar"] {
+  --skeleton-radius: var(--radius-lg);
+
+  corner-shape: bevel;
+}
+
+/* Rating: diamonds, lit and unlit. */
+[data-theme="cyberdeck"] .rating {
+  --rating-color: var(--intent, var(--primary));
+  --rating-empty: var(--deck-line);
+  --rating-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 1.5 18.5 10 10 18.5 1.5 10Z'/%3E%3C/svg%3E");
+  --rating-star-empty: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 2.9 17.1 10 10 17.1 2.9 10Z' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+/* Timeline markers are hollow diamonds; the intent still colors them. */
+[data-theme="cyberdeck"] .timeline > li::before {
+  border: var(--border-width) solid var(--intent, var(--deck-chrome));
+  background: var(--surface);
+}
+
+/* Tooltips are readout tags: a dark plate cut on the top-right, framed in
+   chrome, a signal line under it. The arrow takes the signal too, so it
+   reads as the line pointing at its trigger. The case is left alone: a tip
+   can hold a sentence. */
+:where([data-theme="cyberdeck"]) .tooltip {
+  --tooltip-bg: var(--surface-raised);
+  --tooltip-fg: var(--text);
+}
+
+/* Trap: corner-shape with unequal borders. Chrome painted a stray strip of
+   the bottom border's colour along the top edge of the bevelled tooltip (and
+   the fieldset slice below bled into its cut corner). Keep the border
+   uniform and draw the accent edge as an inset shadow, which follows the cut. */
+[data-theme="cyberdeck"] .tooltip {
+  border-color: var(--deck-line);
+  box-shadow: inset 0 -2px 0 var(--primary);
+  corner-shape: square bevel square square;
+  letter-spacing: 0.04em;
+}
+
+[data-theme="cyberdeck"] .tooltip::before {
+  background: var(--primary);
+}
+
+/* The base-select picker is a frame like any other, cut on the top-left and
+   bottom-right; the universal cut does not reach ::picker(select), and an
+   unknown pseudo drops its rule, so it stands alone. */
+[data-theme="cyberdeck"] .select::picker(select) {
+  corner-shape: bevel square;
+}
+
+/* The active option is a chrome pane with a signal rail, like the chosen
+   segment, not the core's solid accent bar. Still the option's focus
+   indicator: the rail holds 3:1 on the panel. Same selector as the core so
+   it outranks it; harmless where the picker is not enhanced. */
+[data-theme="cyberdeck"]
+  .select:not([multiple], .native, [size]:not([size="1"]))
+  option:not(:disabled):focus-visible {
+  background-color: color-mix(in oklab, var(--deck-chrome) 26%, var(--surface-raised));
+  color: var(--text);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+[data-theme="cyberdeck"]
+  .select:not([multiple], .native, [size]:not([size="1"]))
+  option:not(:disabled):focus-visible:dir(rtl) {
+  box-shadow: inset -3px 0 0 var(--primary);
+}
+
+/* Modal scrims blur the page as well as dim it. dialog only: a ::backdrop
+   rule for every top-layer element would blur the page under each tooltip,
+   flyout and picker. Reduced transparency trades the blur for density. */
+[data-theme="cyberdeck"] dialog::backdrop {
+  backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="cyberdeck"] {
+    --backdrop-opacity: 0.88;
+  }
+
+  [data-theme="cyberdeck"] dialog::backdrop {
+    backdrop-filter: none;
+  }
+}
+
+/* Cards read as instrument panels: a direct header and footer are ruled off
+   from the body. Only the card slots, so a card without them is unchanged. */
+:where([data-theme="cyberdeck"]) .card > header {
+  padding-block-end: var(--space-30);
+  border-block-end: var(--border-width) solid var(--border);
+}
+
+:where([data-theme="cyberdeck"]) .card > footer {
+  padding-block-start: var(--space-30);
+  border-block-start: var(--border-width) solid var(--border);
+}
+
+/* Badges are tags, cut like everything else, not pills. */
+[data-theme="cyberdeck"] .badge {
+  --badge-radius: var(--radius-sm);
+}
+
+[data-theme="cyberdeck"] .avatar {
+  --avatar-radius: var(--radius-lg);
+}
+
+/* A person chip's avatar is a cut square, like the tag around it: at slot
+   size --radius-lg reaches half the side and the avatar became a diamond too
+   narrow for two initials. The tag's tracking would widen them further. */
+[data-theme="cyberdeck"] .badge > .avatar {
+  --avatar-radius: var(--radius-sm);
+
+  letter-spacing: 0;
+}
+
+/* Accordion: numbered rows. Each summary prints its index as a readout, lit
+   in the signal while the row is open, and the marker is a square plus that
+   flips to a minus. The index is decoration: empty alternative text. */
+[data-theme="cyberdeck"] .accordion {
+  --accordion-marker-color: var(--deck-chrome);
+  --accordion-marker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E");
+
+  counter-reset: deck-row;
+}
+
+[data-theme="cyberdeck"] .accordion > details {
+  counter-increment: deck-row;
+}
+
+[data-theme="cyberdeck"] .accordion > details[open] {
+  --accordion-marker-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+}
+
+[data-theme="cyberdeck"] .accordion > details > summary::before {
+  content: counter(deck-row, decimal-leading-zero) / "";
+  color: var(--text-subtle);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  transition: color var(--duration);
+}
+
+[data-theme="cyberdeck"] .accordion > details[open] > summary::before {
+  color: var(--primary);
+}
+
+/* Groups: a technical frame with a chrome slice on the inline-start edge,
+   brighter while a control inside has focus. The slice is an inset shadow,
+   not a wider border (see the corner-shape trap at .tooltip). */
+[data-theme="cyberdeck"] .field-group:not(.flush) {
+  --deck-slice: var(--deck-chrome);
+
+  border-color: var(--deck-line);
+  box-shadow: inset 4px 0 0 var(--deck-slice);
+  transition:
+    border-color var(--duration),
+    box-shadow var(--duration);
+}
+
+[data-theme="cyberdeck"] .field-group:not(.flush):dir(rtl) {
+  box-shadow: inset -4px 0 0 var(--deck-slice);
+}
+
+[data-theme="cyberdeck"] .field-group:not(.flush):focus-within {
+  --deck-slice: var(--primary);
+
+  border-color: var(--border-control);
+}
+
+/* Column headers are small chrome labels (the ink is --table-header-fg). Any
+   thead, not only .table: a third-party grid speaks the same voice. */
+[data-theme="cyberdeck"] thead th {
+  font-size: var(--font-size-sm);
+}
+
+/* A sortable header is a button inside the th, and the UA stylesheet resets
+   text-transform and letter-spacing on buttons. */
+[data-theme="cyberdeck"] thead th button {
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+/* Pagination: one framed strip with its cells ruled off, cut on the bottom
+   corners. The current page is a chrome pane with a lit underline, like the
+   chosen segment, not the core's solid fill. */
+/* Items stretch to the strip's height, so every rule spans it: the
+   ellipsis cell is shorter than a button and left a short rule. */
+[data-theme="cyberdeck"] .pagination {
+  align-items: stretch;
+  gap: 0;
+  inline-size: fit-content;
+  border: var(--border-width) solid var(--deck-line);
+  border-radius: var(--radius-sm);
+  corner-shape: square square bevel bevel;
+}
+
+[data-theme="cyberdeck"] .pagination > li {
+  display: flex;
+}
+
+[data-theme="cyberdeck"] .pagination > li + li {
+  border-inline-start: var(--border-width) solid var(--deck-line);
+}
+
+[data-theme="cyberdeck"] .pagination .btn {
+  --btn-radius: 0;
+}
+
+[data-theme="cyberdeck"] .pagination .btn[aria-current="page"] {
+  --btn-bg: var(--deck-pane);
+  --btn-fg: var(--text);
+  --btn-border: transparent;
+}
+
+[data-theme="cyberdeck"] .pagination .btn[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 2px;
+  background: var(--primary);
+  box-shadow: 0 0 0.4rem var(--deck-glow);
+}
+
+/* Reticle: a link card is a target, so hovering or focusing it brackets it
+   with four signal corners that close in. Drawn by masking a full frame down
+   to its corners; square, since a reticle is not a frame. */
+[data-theme="cyberdeck"] a.card {
+  position: relative;
+}
+
+[data-theme="cyberdeck"] a.card::after {
+  --deck-reticle: 0.75rem;
+
+  content: "";
+  position: absolute;
+  inset: -0.625rem;
+  border: 2px solid var(--primary);
+  border-radius: 0;
+  corner-shape: square;
+  pointer-events: none;
+  opacity: 0;
+  mask:
+    conic-gradient(at var(--deck-reticle) var(--deck-reticle), transparent 75%, #000 0) 0 0 /
+    calc(100% - var(--deck-reticle)) calc(100% - var(--deck-reticle));
+  transition:
+    inset var(--duration-slow),
+    opacity var(--duration-slow);
+}
+
+[data-theme="cyberdeck"] a.card:is(:hover, :focus-visible)::after {
+  inset: -0.3125rem;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="cyberdeck"] a.card::after {
+    inset: -0.3125rem;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-theme="cyberdeck"] a.card::after {
+    border-color: Highlight;
+  }
+}
+
+/* OTP: digits in the signal, empty cells framed in chrome. The group is not
+   cut: it clips its cells, and a bevel would take the first cell's corner. The
+   overlaid input is a .input, so the field rail is turned off on it. Which
+   cell is next is not knowable from CSS (the value is not reflected), so the
+   core focus edge stays on every cell. */
+[data-theme="cyberdeck"] .otp {
+  border-radius: 0;
+}
+
+[data-theme="cyberdeck"] .otp > input {
+  --control-shadow: none;
+
+  color: var(--primary);
+}
+
+/* The cells are the control's edge, so they keep the 3:1 chrome. */
+[data-theme="cyberdeck"] .otp > input:not(:focus, :disabled, [aria-invalid="true"]) ~ span {
+  --otp-cell-border: var(--border-control);
+}

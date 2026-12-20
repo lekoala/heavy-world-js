@@ -1,0 +1,279 @@
+/*
+ * Choice cards — card-style radio and checkbox labels.
+ *
+ * Docs: docs/pages/forms/choice-cards.md
+ *
+ * Each .choice-card is a <label> wrapping a native radio or checkbox. When
+ * :has() is supported the input is visually hidden and the card mirrors its
+ * state: an indicator on the leading edge (a ring for radio, a box for
+ * checkbox) that fills with a check, checked border and tint, focus ring,
+ * disabled dimming. Without :has() the native input stays visible in the
+ * indicator's slot, so selection state never disappears.
+ *
+ * The card is a two-column grid: the indicator in the first column, level
+ * with the first row, and each child element of the label on its own row in
+ * the second. Wrap loose text in an element. A corner badge for tiles is a
+ * documented recipe on these same layers, not a variant.
+ *
+ * .chip is the compact pill form (filter chips, selectable tags): control
+ * height, and a leading dot that turns into the check in a fixed slot, so
+ * checking never moves the label.
+ *
+ * Public hooks:
+ * --choice-card-pad
+ * --choice-card-gap
+ * --choice-card-radius
+ * --choice-card-border
+ * --choice-card-bg
+ * --choice-card-check-size
+ * --choice-chip-dot (read-only, on .chip ::before: the check-slot centre as a
+ *   circle() position, for a theme that grows the dot into a fill)
+ */
+:where(.choice-card) {
+  --intent: initial;
+  --intent-fg: initial;
+}
+
+.choice-card {
+  --choice-card-pad: var(--density-space, var(--space-40));
+  --choice-card-gap: var(--space-30);
+  --choice-card-border: var(--border-control);
+  --choice-card-bg: var(--surface);
+  --choice-card-check-size: 1.25em;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--choice-card-check-size) minmax(0, 1fr);
+  /* why: a card stretched by a taller grid neighbour keeps its rows at the
+     top instead of spreading them. */
+  align-content: start;
+  column-gap: var(--choice-card-gap);
+  padding: var(--choice-card-pad);
+  border: var(--border-width) solid var(--form-invalid-border, var(--choice-card-border));
+  /* Fallback-only: a theme or region sets --choice-card-radius for every
+     card, chips included; each keeps its own default (see .chip). */
+  border-radius: var(--choice-card-radius, var(--radius));
+  background: var(--choice-card-bg);
+  color: var(--text);
+  /* Consumed so .sm/.lg reach the card; the indicator's em sizing follows. */
+  font-size: var(--control-font-size);
+  cursor: pointer;
+  transition:
+    border-color var(--duration),
+    background-color var(--duration),
+    box-shadow var(--duration);
+}
+
+.choice-card > * {
+  grid-column: 2;
+}
+
+/* The input owns the indicator's cell: visible there without :has(), hidden
+   in it with :has(). */
+.choice-card > :is(input[type="radio"], input[type="checkbox"]) {
+  grid-area: 1 / 1;
+  place-self: center;
+  margin: 0;
+}
+
+/* The native input is visually hidden but stays focusable and participates in
+   form submission and keyboard navigation (sr-only pattern). Guarded: without
+   :has() the card cannot mirror the input's state, so the visible native
+   control is the fallback affordance. */
+@supports selector(:has(*)) {
+  .choice-card > :is(input[type="radio"], input[type="checkbox"]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* Focus ring on the label follows the hidden input's focus. */
+.choice-card:has(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.choice-card:has(:disabled) {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* Touch can retain :hover after a tap; hover must never mask selection. */
+@media (hover: hover) {
+  .choice-card:hover:not(:has(:disabled, :checked)) {
+    --choice-card-border: var(--text-subtle);
+  }
+}
+
+/* Checked border — shared by radio and checkbox */
+.choice-card:has(:checked) {
+  --choice-card-border: var(--intent, var(--state-selected));
+}
+
+/* Subtle background tint on checked — modern browsers only */
+@supports (color: color-mix(in oklch, red, white)) {
+  .choice-card:has(:checked) {
+    --choice-card-bg: color-mix(in oklab, var(--surface) 96%, var(--intent, var(--state-selected)));
+  }
+}
+
+/* Indicator: ::before is the ring or box, ::after the check. Both share the
+   input's cell, centred on the first line — not the first row, which a long
+   label wraps — and stay hidden until :has() can mirror the input. The em
+   margin is the lh-less fallback at the default 1.5 line-height. */
+.choice-card::before,
+.choice-card::after {
+  content: "";
+  grid-area: 1 / 1;
+  align-self: start;
+  margin-block-start: calc((1.5em - var(--choice-card-check-size)) / 2);
+  margin-block-start: calc((1lh - var(--choice-card-check-size)) / 2);
+  inline-size: var(--choice-card-check-size);
+  block-size: var(--choice-card-check-size);
+  transform: scale(0);
+  transition:
+    transform var(--duration),
+    background-color var(--duration),
+    border-color var(--duration);
+}
+
+/* A border, not an inset shadow: forced colors drop shadows, and the resting
+   ring is the only sign of an unchecked option. The invalid border reaches it
+   through the same hook as the card's. */
+.choice-card::before {
+  border: max(var(--border-width), 1.5px) solid var(--form-invalid-border, var(--text-muted));
+  z-index: 1;
+}
+
+/* :where() keeps the shape at single-class weight, so .chip can reshape the
+   layer without out-arguing the input-type test. */
+.choice-card:where(:has(input[type="radio"]))::before {
+  border-radius: var(--radius-full);
+}
+
+.choice-card:where(:has(input[type="checkbox"]))::before {
+  border-radius: var(--radius-sm);
+}
+
+/* Check mark: --icon-check, as on .check. 80% of the indicator is 1em at the
+   default size, the checkbox's mark, and grows with a larger indicator. */
+.choice-card::after {
+  background: var(--intent-fg, var(--state-selected-fg));
+  -webkit-mask: var(--icon-check) center / 80% no-repeat;
+  mask: var(--icon-check) center / 80% no-repeat;
+  z-index: 2;
+}
+
+/* Guarded with the input's hiding above: a resting ring beside a visible
+   native input would draw the indicator twice. */
+@supports selector(:has(*)) {
+  .choice-card::before {
+    transform: none;
+  }
+}
+
+.choice-card:has(:checked)::before {
+  border-color: var(--intent, var(--state-selected));
+  background: var(--intent, var(--state-selected));
+}
+
+.choice-card:has(:checked)::after {
+  transform: scale(1);
+}
+
+/* Chip — the rules above stay in force; this section only relocates the
+   indicator. Must follow them: several ties are won by source order. */
+.choice-card.chip {
+  --choice-card-pad: 0 var(--control-pad-x);
+  --choice-card-check-size: 1em;
+
+  display: inline-flex;
+  border-radius: var(--choice-card-radius, var(--radius-full));
+  align-items: center;
+  min-block-size: var(--control-size);
+  line-height: 1.2;
+  /* The dot layer sits under the label at z-index -1. */
+  isolation: isolate;
+}
+
+/* ::before is a full-bleed layer clipped to a dot centred on the check slot,
+   so a theme can grow the same clip into a selected fill. The chip itself
+   must not clip (its focus ring is an outline), hence the inherited radius. */
+.choice-card.chip::before {
+  --choice-chip-dot: calc(var(--control-pad-x) + var(--choice-card-check-size) / 2) 50%;
+
+  position: absolute;
+  inset: 0;
+  /* why: an absolute box honours self-alignment — the card's start would
+     shrink this layer to 0 height and the dot with it. */
+  align-self: auto;
+  margin: 0;
+  inline-size: auto;
+  block-size: auto;
+  border: 0;
+  border-radius: inherit;
+  background: var(--text-subtle);
+  /* No transform here: the card's scale(0) keeps the dot hidden beside a
+     visible native input until the :has() block above reveals it. */
+  clip-path: circle(0.1875em at var(--choice-chip-dot));
+  z-index: -1;
+  transition: clip-path var(--duration);
+}
+
+.choice-card.chip:has(:checked)::before {
+  clip-path: circle(0 at var(--choice-chip-dot));
+}
+
+/* The check keeps the card's scale-in, in flow ahead of the label. It is ink
+   on the chip, not a fill: a theme whose selected fill cannot be text (a
+   yellow or lime accent) lends its selected ink here, as for tabs and steps.
+   It outranks explicit intents too: their pastel fills are still not ink. */
+.choice-card.chip::after {
+  order: -1;
+  flex: none;
+  align-self: center;
+  margin-block: 0;
+  margin-inline: 0 0.375em;
+  background: var(--state-selected-text, var(--intent, var(--state-selected)));
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* The native input is hidden and the checked marker is custom-drawn: without
+   this repair, forced colors pushes disc and check to the same system color
+   and the state disappears. Highlight/Canvas/HighlightText are preserved as-is,
+   so no forced-color-adjust is needed. The pseudo is not focusable — the
+   outline separates the disc from whatever it overlaps (the card's border,
+   for a corner-badge recipe), not a focus channel. */
+@media (forced-colors: active) {
+  .choice-card:has(:checked)::before {
+    border-color: Highlight;
+    background: Highlight;
+    outline: 2px solid Canvas;
+  }
+
+  .choice-card:has(:checked)::after {
+    background: HighlightText;
+  }
+
+  /* A chip has no disc behind its check: the check carries the state alone,
+     and dropping the checked layer also drops any theme fill. */
+  .choice-card.chip::before {
+    background: CanvasText;
+  }
+
+  .choice-card.chip:has(:checked)::before {
+    content: none;
+  }
+
+  .choice-card.chip:has(:checked)::after {
+    background: CanvasText;
+  }
+}

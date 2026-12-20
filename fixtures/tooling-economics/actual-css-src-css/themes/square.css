@@ -1,0 +1,76 @@
+[data-theme="square"] {
+  /* Base palette is the light half; the dark pairing is only announced where
+     light-dark() exists, in the @supports block below. */
+  color-scheme: light;
+
+  --primary: hsl(220 90% 56%);
+  --primary-fg: white;
+  --secondary: hsl(270 60% 56%);
+  --secondary-fg: white;
+  --success: hsl(145 60% 32%);
+  --success-fg: white;
+  --warning: hsl(38 92% 50%);
+  --warning-fg: hsl(35 30% 12%);
+  --danger: hsl(0 75% 51%);
+  --danger-fg: white;
+  --neutral: hsl(220 10% 42%);
+  --neutral-fg: white;
+
+  --surface: hsl(0 0% 100%);
+  --surface-raised: hsl(0 0% 100%);
+  --surface-subtle: hsl(220 20% 96%);
+  --surface-solid: hsl(222 22% 12%);
+
+  --text: hsl(222 22% 12%);
+  --text-muted: hsl(220 10% 42%);
+  --text-subtle: hsl(220 8% 55%);
+
+  --border: hsl(220 15% 88%);
+  /* Canvas and raised share one white, so a field has no fill to read by:
+     it takes the 3:1 edge instead of the quiet one. */
+  --control-default-border: var(--border-control);
+  --focus: hsl(220 75% 57%);
+  --soft-fg-mix: 50%;
+  --hover-overlay: hsl(220 30% 10% / 0.04);
+  --shadow-color: hsl(220 30% 10%);
+
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-lg: 0;
+}
+
+@supports (color: light-dark(red, blue)) {
+  [data-theme="square"] {
+    color-scheme: light dark;
+    --primary: light-dark(hsl(220 90% 56%), hsl(220 75% 80%));
+    --primary-fg: light-dark(white, hsl(220 30% 12%));
+    /* Selected ink on the page: the light primary is a fill under white. */
+    --state-selected-text: light-dark(
+      color-mix(in oklab, var(--primary) 90%, var(--text)),
+      var(--primary)
+    );
+    --secondary: light-dark(hsl(270 60% 56%), hsl(270 68% 80%));
+    --secondary-fg: light-dark(white, hsl(270 30% 12%));
+    --success: light-dark(hsl(145 60% 32%), hsl(145 68% 80%));
+    --success-fg: light-dark(white, hsl(145 30% 12%));
+    --warning: light-dark(hsl(38 92% 50%), hsl(38 75% 80%));
+    --warning-fg: light-dark(hsl(35 30% 12%), hsl(38 30% 12%));
+    --danger: light-dark(hsl(0 75% 51%), hsl(0 75% 80%));
+    --danger-fg: light-dark(white, hsl(0 30% 12%));
+    --neutral: light-dark(hsl(220 10% 42%), hsl(220 18% 80%));
+    --neutral-fg: light-dark(white, hsl(220 30% 12%));
+
+    --surface: light-dark(hsl(0 0% 100%), hsl(222 18% 8%));
+    --surface-raised: light-dark(hsl(0 0% 100%), hsl(222 16% 11%));
+    --surface-subtle: light-dark(hsl(220 20% 96%), hsl(222 14% 16%));
+    --surface-solid: light-dark(hsl(222 22% 12%), hsl(0 0% 96%));
+
+    --text: light-dark(hsl(222 22% 12%), hsl(0 0% 96%));
+    --text-muted: light-dark(hsl(220 10% 42%), hsl(222 8% 68%));
+    --text-subtle: light-dark(hsl(220 8% 55%), hsl(222 7% 55%));
+
+    --border: light-dark(hsl(220 15% 88%), hsl(222 12% 24%));
+    --hover-overlay: light-dark(hsl(220 30% 10% / 0.04), hsl(0 0% 100% / 0.06));
+    --shadow-color: light-dark(hsl(220 30% 10%), hsl(0 0% 0%));
+  }
+}

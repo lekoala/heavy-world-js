@@ -1,0 +1,226 @@
+/*
+ * Prose is the opt-in rich text scope for authored content.
+ *
+ * Docs: docs/pages/foundations/typography.md
+ *
+ * Global element styles stay mild so app UI is not shaped accidentally. Page
+ * layout, forms, cards, navigation, and app tables remain outside this scope.
+ *
+ * Public hooks:
+ * --prose-size
+ * --prose-line-height
+ * --prose-measure
+ * --prose-flow
+ * --prose-heading-line-height
+ * --prose-h1
+ * --prose-h2
+ * --prose-h3
+ * --prose-h4
+ * --link
+ */
+
+.prose {
+  /* Prose scale */
+  --prose-size: 1rem;
+  --prose-line-height: 1.7;
+  --prose-measure: 70ch;
+  --prose-flow: 1em;
+  --prose-heading-line-height: 1.2;
+  --prose-h1: 2rem;
+  --prose-h2: 1.5rem;
+  --prose-h3: 1.25rem;
+  --prose-h4: 1.125rem;
+
+  max-inline-size: var(--prose-measure);
+  font-size: var(--prose-size);
+  line-height: var(--prose-line-height);
+  overflow-wrap: break-word;
+}
+
+/* Vertical rhythm belongs to the direct block that participates in the
+   document, so it must not be injected into the internals of a nested
+   component (e.g. a .table-wrap around a .table would trap the margin). */
+.prose > * {
+  margin-block-end: 0;
+}
+
+.prose > * + * {
+  margin-block-start: var(--prose-flow);
+}
+
+/* Heading hierarchy remains low-specificity and contextual: a surface may
+   remap --heading without prose repainting it with the root text color. */
+.prose :where(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.5em 0;
+  color: var(--heading, var(--text));
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--prose-heading-line-height);
+}
+
+.prose :where(p, li, blockquote) {
+  text-wrap: pretty;
+}
+
+.prose > :first-child {
+  margin-block-start: 0;
+}
+
+/* Element recipes are wrapped in :where() so every .prose rule is 0-1-0.
+   An explicit component/util class can therefore override prose defaults
+   regardless of the underlying element — a .btn or .alert link must not be
+   reshaped just because it lives inside authored content. */
+.prose :where(h1) {
+  font-size: var(--prose-h1);
+}
+
+.prose :where(h2) {
+  font-size: var(--prose-h2);
+}
+
+.prose :where(h3) {
+  font-size: var(--prose-h3);
+}
+
+.prose :where(h4) {
+  font-size: var(--prose-h4);
+}
+
+/* --link is a theme-level token (core/base.css also reads it for bare links);
+   prose falls back to --primary so a theme that never sets it is unaffected. */
+.prose :where(a) {
+  color: var(--surface-link, var(--link, var(--primary)));
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+}
+
+.prose :where(a:hover, a:focus-visible) {
+  text-decoration-thickness: 0.12em;
+}
+
+@supports (color: color-mix(in oklch, red, white)) {
+  .prose :where(a:hover, a:focus-visible) {
+    /* A solid surface owns its contrast pair in every state; mixing in the
+       page's --text would pull its links toward the wrong background. */
+    color: var(--surface-link, color-mix(in oklab, var(--link, var(--primary)), var(--text) 15%));
+  }
+}
+
+/* Rich-text descendants are intentional here. Components and application UI
+   belong outside the prose boundary. */
+.prose :where(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.prose :where(li + li) {
+  margin-block-start: 0.35em;
+}
+
+/* Description lists keep document flow: a valid <dl> may pair several <dt>
+   with one <dd> or the reverse, so no grid layout is imposed here. */
+.prose :where(dt) {
+  font-weight: var(--font-weight-semibold);
+}
+
+.prose :where(dd) {
+  margin-inline-start: 1.5em;
+}
+
+.prose :where(dd + dt) {
+  margin-block-start: 0.75em;
+}
+
+.prose :where(code) {
+  padding: 0.15em 0.3em;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 0.875em;
+}
+
+/* Visual twin of .key (components/key.css) — keep the two recipes in sync. */
+/* @sync key-recipe */
+.prose :where(kbd) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.75em;
+  min-block-size: 1.6em;
+  padding-inline: 0.45em;
+  border: var(--border-width) solid var(--border);
+  border-block-end-width: calc(var(--border-width) * 2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: 0.08em;
+}
+/* @sync key-recipe */
+
+/* Overflow containment is global on `pre` (base.css); only the box is prose's. */
+.prose :where(pre) {
+  /* why: code is scanned line by line, not read as running text; the prose
+     reading leading spread a block to ~1.7 lines per line of code. */
+  line-height: var(--line-height);
+  padding: 1em;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+}
+
+.prose :where(pre) :where(code) {
+  padding: 0;
+  background: transparent;
+}
+
+.prose :where(blockquote) {
+  margin-inline: 0;
+  padding-inline-start: 1em;
+  border-inline-start: var(--border-width) solid var(--border);
+  color: var(--text-muted);
+}
+
+.prose :where(figure) {
+  margin-inline: 0;
+}
+
+.prose :where(figcaption) {
+  margin-block-start: 0.5em;
+  color: var(--text-muted);
+  font-size: 0.875em;
+}
+
+.prose :where(table) {
+  /* why: tables are scanned cell by cell, like code; the reading leading made
+     every wrapped cell tall and loose. */
+  line-height: var(--line-height);
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.prose :where(th, td) {
+  padding: 0.5em;
+  border-block-end: var(--border-width) solid var(--border);
+  text-align: start;
+}
+
+.prose.sm {
+  --prose-size: 0.9375rem;
+  --prose-h1: 1.75rem;
+  --prose-h2: 1.375rem;
+  --prose-h3: 1.125rem;
+  --prose-h4: 1rem;
+}
+
+.prose.lg {
+  --prose-size: 1.125rem;
+  --prose-measure: 72ch;
+  --prose-h1: 2.25rem;
+  --prose-h2: 1.625rem;
+  --prose-h3: 1.375rem;
+  --prose-h4: 1.25rem;
+}

@@ -1,0 +1,290 @@
+/*
+ * Badges for compact labels, counts, and state hints.
+ *
+ * Docs: docs/pages/components/badge.md
+ *
+ * Soft by default. .solid for counters and notification badges. The dot
+ * (.badge:empty) stays solid regardless — a soft dot is pointless.
+ * Shared .outline variant stays available.
+ *
+ * Public hooks:
+ * --badge-size
+ * --badge-pad-x
+ * --badge-font-size
+ * --badge-icon-size
+ * --badge-dot-size
+ * --badge-radius
+ *
+ * Internal:
+ * --badge-default-bg
+ * --badge-default-fg
+ * --badge-default-border
+ * --badge-default-hover-bg
+ * --badge-slot-inset
+ * --badge-slot-size
+ * --badge-bg
+ * --badge-fg
+ * --badge-border
+ */
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity. */
+:where(.badge) {
+  --intent: initial;
+  --intent-fg: initial;
+  --intent-soft-fg: initial;
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+  --ui-hover-bg: initial;
+}
+
+.badge {
+  --badge-size: 1.5rem;
+  /* Half the height keeps the pill proportional across local sizes without
+     coupling it to the label typography. A label one step under the body
+     text, with this much air, reads as a tag rather than as text on a fill. */
+  --badge-pad-x: calc(var(--badge-size) / 2);
+  --badge-font-size: var(--font-size-xs);
+  --badge-icon-size: 1em;
+  --badge-dot-size: 0.5rem;
+  /* A leading .avatar and a trailing .close are slots: a disc inside the pill
+     at the same inset from its block edges and its rounded end. */
+  --badge-slot-inset: calc(var(--badge-size) / 12);
+  --badge-slot-size: calc(var(--badge-size) - 2 * (var(--border-width) + var(--badge-slot-inset)));
+  /* Declared on the badge, not the button, so an author can still set them
+     on either. Same element as --badge-size, so .sm/.lg carry through. */
+  --close-size: var(--badge-slot-size);
+  --close-icon-size: 0.875em;
+  --badge-default-bg: var(--surface-subtle);
+  --badge-default-fg: var(--intent, var(--text));
+  --badge-default-border: var(--border);
+  --badge-default-hover-bg: var(--badge-bg);
+  --badge-bg: var(--ui-bg, var(--badge-default-bg));
+  --badge-fg: var(--ui-fg, var(--badge-default-fg));
+  --badge-border: var(--ui-border, var(--badge-default-border));
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  gap: 0.35em;
+  /* Content-sized: a flex parent must not squeeze the pill and push its
+     nowrap label outside the background. */
+  flex: none;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  /* Never narrower than tall: a one-character label is a disc, not a sliver. */
+  min-inline-size: var(--badge-size);
+  min-block-size: var(--badge-size);
+  padding-inline: var(--badge-pad-x);
+  border: var(--border-width) var(--ui-border-style, solid) var(--badge-border);
+  /* Fallback-only: a theme or region sets --badge-radius for every badge. */
+  border-radius: var(--badge-radius, var(--radius-full));
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  font-size: var(--badge-font-size);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration),
+    border-color var(--duration),
+    color var(--duration),
+    box-shadow var(--duration);
+}
+
+.badge.sm {
+  --badge-size: 1.25rem;
+  --badge-font-size: var(--font-size-xs);
+  --badge-dot-size: 0.375rem;
+}
+
+.badge.lg {
+  --badge-size: 1.875rem;
+  --badge-font-size: var(--font-size-sm);
+  --badge-dot-size: 0.625rem;
+}
+
+/* A counter: the tight padding keeps one or two digits inside the disc that
+   min-inline-size draws, and longer values (99+) grow into a pill. Tabular
+   digits stop the width jumping as the count changes. Independent of the
+   variant and size classes: a count can be soft, solid, outline, sm or lg. */
+.badge.count {
+  --badge-pad-x: calc(var(--badge-size) / 6);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Decorative children follow the badge's optical size. Text, the .close
+   button and an .avatar retain their own boxes — an aria-hidden avatar would
+   otherwise tie with .avatar on specificity and shrink to an icon whenever
+   badge.css loads last. */
+.badge > :where(svg, img, [aria-hidden="true"]:not(.dot, .avatar)) {
+  flex: none;
+  /* The shared rule maps --badge-icon-size onto font-size. One em is therefore
+     the requested optical size; reusing the em-valued hook here would apply its
+     factor a second time. */
+  inline-size: 1em;
+  block-size: 1em;
+  font-size: var(--badge-icon-size);
+  line-height: 1;
+}
+
+/* Soft by default. Local defaults remain behind --ui-* in the resolution
+   chain, so explicit shared treatments compose without selector exclusions.
+   The fill is a translucent intent tint, so it shows the surface it sits on
+   instead of a fixed mix with --surface: a mix stops separating on a subtle
+   or raised surface of its own lightness. No rim unless a theme sets
+   --soft-border-mix (tokens.css). */
+@supports (color: color-mix(in oklch, red, white)) {
+  .badge {
+    /* @sync soft-tint */
+    --badge-default-bg: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-bg-mix)),
+      transparent
+    );
+    --badge-default-border: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-border-mix, 100%)),
+      transparent
+    );
+    /* @sync soft-tint */
+    /* @sync soft-ink */
+    --badge-default-fg: var(
+      --intent-soft-fg,
+      color-mix(in oklab, var(--text), var(--intent, var(--text)) var(--soft-fg-mix))
+    );
+    /* @sync soft-ink */
+  }
+}
+
+/* Soft is the badge's own default: an explicit .soft must not swap the tint
+   for the shared opaque .soft recipe, so it defers to the default. */
+.badge.soft {
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+}
+
+/* A solid pill takes the theme finish like a solid button. */
+.badge.solid {
+  background-image: var(--finish, none);
+}
+
+.badge:empty {
+  --badge-size: var(--badge-dot-size);
+  --badge-bg: var(--intent, var(--neutral));
+  --badge-fg: var(--intent-fg, var(--neutral-fg));
+  padding: 0;
+  border: 0;
+  inline-size: var(--badge-size);
+  block-size: var(--badge-size);
+}
+
+/* The shared .dot separator doubles as a status dot inside a badge.
+   currentColor follows the badge's resolved ink, so the dot matches a soft
+   intent without repeating the intent class on it. */
+.badge > .dot {
+  background-color: currentColor;
+}
+
+/* Person chip (mention, assignee, contributor) — a leading .avatar follows the
+   pill instead of its own scale, so the badge keeps its height. */
+.badge > .avatar {
+  --avatar-size: var(--badge-slot-size);
+  /* Initials scale from the label, not the diameter: a diameter ratio left
+     them under 6px on .sm. em resolves against the badge's font size here. */
+  --avatar-font-size: 0.7em;
+  margin-inline-start: calc(var(--badge-slot-inset) - var(--badge-pad-x));
+}
+
+/* Removable tag — a trailing .close (components/close.css), the avatar's
+   mirror: a fill or the hover wash stays a disc inside the pill. */
+.badge > .close {
+  position: relative;
+  margin-inline-end: calc(var(--badge-slot-inset) - var(--badge-pad-x));
+  border-radius: var(--radius-full);
+}
+
+/* WCAG 2.5.8 floors pointer targets at 24 CSS px. The disc is smaller on the
+   default and .sm badges, so a transparent pseudo-element — part of the
+   button's hit area — extends the target to the floor around it, past the pill
+   if need be, without painting anything there. */
+.badge > .close::after {
+  content: "";
+  position: absolute;
+  /* Square on purpose: nothing paints it, and a round one would miss the
+     corners of the 24px target. */
+  inset: min(0px, calc((var(--close-size) - 24px) / 2));
+}
+
+/* Hover recipes — sets --ui-hover-bg consumed by the hover rule below.
+   Declared outside :hover like button.css for the same reason. */
+:is(a.badge, button.badge).outline {
+  --ui-hover-bg: transparent;
+}
+
+@supports (color: color-mix(in oklch, red, white)) {
+  :is(a.badge, button.badge):where(:not(.solid, .outline, :empty)) {
+    --badge-default-hover-bg: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-bg-mix) + var(--soft-hover-alpha)),
+      transparent
+    );
+  }
+
+  :is(a.badge, button.badge).outline {
+    --ui-hover-bg: color-mix(in oklch, currentColor 10%, transparent);
+  }
+}
+
+/* The color alone: the shorthand would drop a solid pill's finish. */
+:where(a.badge, button.badge):not(:where(:disabled, [aria-disabled="true"])):hover {
+  background-color: var(--ui-hover-bg, var(--badge-default-hover-bg));
+}
+
+/* Solid and empty badges keep the overlay darkening on hover; soft badges do
+   not — their hover fill (--soft-hover-alpha) is already the state change, and
+   stacking a second darkening drags the soft ink below its resting contrast.
+   Soft here means :not(.solid, .outline, :empty), mirroring the soft hover-bg
+   recipe above. */
+:where(a.badge, button.badge):is(.solid, :empty):not(
+  :where(:disabled, [aria-disabled="true"])
+):hover {
+  /* Huge inset spread paints the overlay over the pill radius (see button.css). */
+  box-shadow: inset 0 0 0 999px var(--hover-overlay-solid, var(--hover-overlay));
+}
+
+button.badge {
+  cursor: pointer;
+}
+
+button.badge:disabled,
+.badge[aria-disabled="true"] {
+  opacity: var(--disabled-opacity);
+  cursor: not-allowed;
+}
+
+a.badge[aria-disabled="true"] {
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .badge:empty {
+    background: ButtonText;
+  }
+
+  .badge[aria-disabled="true"] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}
+@media print {
+  /* :empty is named because its border: 0 outranks .badge: a status dot
+     printed without background graphics would vanish. */
+  .badge,
+  .badge:empty {
+    border: var(--border-width) var(--ui-border-style, solid) CanvasText;
+  }
+}

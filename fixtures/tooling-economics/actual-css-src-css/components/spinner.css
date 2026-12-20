@@ -1,0 +1,66 @@
+/*
+ * Spinner — compact loading feedback.
+ *
+ * Docs: docs/pages/components/spinner.md
+ *
+ * Uses currentColor so it adapts to buttons, alerts, badges, and text. The
+ * [aria-busy] overlay composition lives in components/busy.css.
+ *
+ * Public hooks:
+ * --spinner-size
+ * --spinner-width
+ * --spinner-track
+ * --spinner-value
+ */
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity. */
+:where(.spinner) {
+  --intent: initial;
+}
+
+.spinner {
+  --spinner-size: 1em;
+  --spinner-width: 0.125em;
+  --spinner-track: currentColor;
+  --spinner-value: transparent;
+
+  color: var(--intent, currentColor);
+  display: inline-block;
+  flex-shrink: 0;
+  inline-size: var(--spinner-size);
+  block-size: var(--spinner-size);
+  border: var(--spinner-width) solid var(--spinner-track);
+  border-inline-end-color: var(--spinner-value);
+  border-radius: var(--radius-full);
+  opacity: 0.85;
+  vertical-align: text-bottom;
+}
+
+@supports (color: color-mix(in oklch, red, white)) {
+  .spinner {
+    --spinner-track: color-mix(in oklch, currentColor, transparent 70%);
+    --spinner-value: currentColor;
+    opacity: 1;
+  }
+}
+
+.spinner.sm {
+  --spinner-size: 0.75em;
+}
+
+.spinner.lg {
+  --spinner-size: 2rem;
+  --spinner-width: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: actual-spin var(--duration-spin) linear infinite;
+  }
+}
+
+@keyframes actual-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,155 @@
+/*
+ * One-time code input with visual cells and one native input.
+ *
+ * Docs: docs/pages/forms/otp.md
+ *
+ * Add one direct span per accepted character. The cells determine the
+ * component width; the overlaid input remains the only interactive control.
+ *
+ * Public hooks:
+ * --otp-cell-size
+ * --otp-gap
+ * --otp-font-size
+ *
+ * Internal:
+ * --otp-cell-border
+ * --otp-cell-border-width
+ * --otp-cell-bg
+ * --otp-caret-space
+ */
+.otp {
+  --otp-cell-size: var(--control-size);
+  --otp-gap: var(--space-10);
+  --otp-font-size: 1.5em;
+  /* A text field per cell: the same resting edge as .input. */
+  --otp-cell-border: var(--control-default-border, var(--border-control));
+  --otp-cell-bg: var(--surface);
+  --otp-caret-space: calc((var(--otp-cell-size) - 1ch) / 2 + var(--otp-gap) + 1px);
+
+  position: relative;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--otp-cell-size);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  gap: var(--otp-gap);
+  border-radius: var(--radius);
+  font-size: var(--control-font-size);
+  /* Unlike hidden, clip cannot become a scroll container when the caret moves
+     into the input extension. */
+  overflow: clip;
+  direction: ltr;
+}
+
+.otp > span {
+  inline-size: var(--otp-cell-size);
+  block-size: var(--otp-cell-size);
+  border: var(--otp-cell-border-width, var(--border-width)) solid var(--otp-cell-border);
+  border-radius: var(--radius);
+  background: var(--otp-cell-bg);
+  transition:
+    border-color var(--duration),
+    background-color var(--duration);
+}
+
+/* The native input owns focus, selection, autofill, paste, and one-time-code
+   integration. Its clipped extension accommodates the trailing letter-space
+   and final caret so the browser never scrolls the glyphs out of alignment. */
+.otp > input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  inline-size: calc(100% + var(--otp-caret-space));
+  block-size: 100%;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: calc((var(--otp-cell-size) - 1ch) / 2) 0;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--otp-font-size);
+  font-variant-numeric: tabular-nums;
+  /* why: one glyph per cell. A code font (JetBrains Mono, Fira Code) joins
+     `+++` or `->` through ligatures and contextual alternates; Chromium drops
+     them under letter-spacing, Safari keeps them and the glyphs leave their
+     cells. */
+  font-variant-ligatures: none;
+  line-height: var(--otp-cell-size);
+  letter-spacing: calc(var(--otp-cell-size) + var(--otp-gap) - 1ch);
+  text-align: start;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Deliberately no group ring: a box around all the cells reads as a second
+   component. The caret already carries focus while the code is being typed,
+   but it sits in the clipped input extension once every cell is filled, so
+   the focused edge must be unambiguous on its own — hence the doubled width,
+   not only the color swap. Width is safe to change: box-sizing is border-box
+   and the cells have a fixed inline/block size, so nothing reflows.
+
+   The <input> must be the first direct child, with one cell <span> per
+   character after it: the state rules select the cells as following siblings
+   (input:focus ~ span, input:disabled ~ span, …), so that order is part of the
+   contract. */
+/* The documented markup puts .input on the native input, so the field ring
+   (.input:focus-visible:not(:disabled), control.css) would outrank the reset
+   above and draw that group ring; this selector must stay one step above it.
+   No transparent outline either: forced colors would paint it as a ring. */
+.otp > input:focus-visible:not(:disabled) {
+  outline: 0;
+}
+
+.otp > input:focus ~ span {
+  --otp-cell-border: var(--focus);
+  --otp-cell-border-width: calc(var(--border-width) * 2);
+}
+
+.otp > input[aria-invalid="true"] ~ span,
+.needs-validation.was-validated .otp > input:invalid ~ span {
+  --otp-cell-border: var(--danger);
+}
+
+/* All invalid routes write the same border, so their order cannot change the
+   state. Keep :user-invalid separate so unsupported engines retain the other
+   routes. */
+.needs-validation .otp > input:user-invalid ~ span {
+  --otp-cell-border: var(--danger);
+}
+
+.otp > input:disabled {
+  color: var(--state-disabled);
+  cursor: not-allowed;
+}
+
+/* Disabled must come last of the cell states: a disabled input is barred from
+   constraint validation, so `:invalid` and `:focus` cannot reach it at all; the
+   only overlap left is an authored aria-invalid, where equal specificity and
+   source order are what make disabled — not danger — the colour a dead field
+   reads as. */
+.otp > input:disabled ~ span {
+  --otp-cell-bg: var(--surface-subtle);
+  --otp-cell-border: var(--state-disabled);
+  opacity: var(--disabled-opacity);
+}
+
+@media (forced-colors: active) {
+  .otp > input:focus ~ span {
+    --otp-cell-border: Highlight;
+  }
+
+  .otp > input[aria-invalid="true"] ~ span,
+  .needs-validation.was-validated .otp > input:invalid ~ span {
+    --otp-cell-border: Mark;
+  }
+
+  /* The :user-invalid route mirrors the non-forced-colors block above and must
+     come last — the three invalid markers write the same value, so source order
+     is inert. An engine without the pseudo drops this rule alone. */
+  .needs-validation .otp > input:user-invalid ~ span {
+    --otp-cell-border: Mark;
+  }
+}

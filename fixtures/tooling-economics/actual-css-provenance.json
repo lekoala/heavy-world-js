@@ -1,0 +1,9 @@
+{
+  "sourceRepository": "https://github.com/lekoala/actual-css",
+  "sourceRevision": "985807759ebaddebbb7fccdc0a62cb5fa9c1eeb1",
+  "copiedPath": "src/css",
+  "license": "MIT",
+  "licenseFile": "fixtures/tooling-economics/ACTUAL-CSS-LICENSE",
+  "copiedAt": "2026-12-20",
+  "note": "The copied tree is measurement input for DT1. It is not vendored application code and is not modified by the probe."
+}

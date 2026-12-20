@@ -1,0 +1,367 @@
+/*
+ * Alerts for inline feedback and status messages.
+ *
+ * Docs: docs/pages/components/alert.md
+ *
+ * Keeps alert defaults local while consuming the shared --ui-* variant
+ * plumbing for emphasis.
+ *
+ * --alert-border-inline-start-color/-width are unset extension points, mirroring
+ * --btn-border-block-end-* (button.css), for themes that give alerts a
+ * callout-style colored flag on the leading edge instead of a uniform border.
+ *
+ * Public hooks:
+ * --alert-pad-block
+ * --alert-pad-inline
+ * --alert-font-size
+ * --alert-line-height
+ * --alert-radius
+ * --alert-icon-size
+ * --alert-icon-nudge
+ * --alert-border-inline-start-color
+ * --alert-border-inline-start-width
+ *
+ * Internal:
+ * --alert-default-bg
+ * --alert-default-fg
+ * --alert-default-border
+ * --alert-bg
+ * --alert-fg
+ * --alert-border
+ */
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity. */
+:where(.alert) {
+  --intent: initial;
+  --intent-fg: initial;
+  --intent-soft-fg: initial;
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+}
+
+.alert {
+  --alert-pad-block: var(--space-30);
+  --alert-pad-inline: var(--space-40);
+  --alert-font-size: var(--font-size-md);
+  --alert-line-height: var(--line-height);
+  --alert-icon-size: 1.25rem;
+  --alert-default-bg: var(--surface-subtle);
+  --alert-default-fg: var(--intent, var(--text));
+  --alert-default-border: var(--border);
+  --alert-bg: var(--ui-bg, var(--alert-default-bg));
+  --alert-fg: var(--ui-fg, var(--alert-default-fg));
+  --alert-border: var(--ui-border, var(--alert-default-border));
+
+  padding-block: var(--alert-pad-block);
+  padding-inline: var(--alert-pad-inline);
+  background: var(--alert-bg);
+  color: var(--alert-fg);
+  border: var(--border-width) solid var(--alert-border);
+  border-inline-start-color: var(--alert-border-inline-start-color, var(--alert-border));
+  border-inline-start-width: var(--alert-border-inline-start-width, var(--border-width));
+  border-radius: var(--alert-radius, var(--radius-lg));
+  font-size: var(--alert-font-size);
+  /* why: the icon offset below is derived from this line box. Inheriting the
+     leading would leave the formula blind to a container that changed it, so
+     the alert owns its line height the way it owns its font size; an author
+     changing the rhythm sets the hook, not `line-height` directly. */
+  line-height: var(--alert-line-height);
+}
+
+/* Density steps the block padding only: the inline padding is the text
+   column's edge and stays stable. Local to the alert, like .card.compact. */
+.alert.compact {
+  --alert-pad-block: var(--space-20);
+}
+
+.alert.spacious {
+  --alert-pad-block: var(--space-40);
+}
+
+.alert > * {
+  min-inline-size: 0;
+}
+
+/* The alert owns the block spacing between its direct content blocks, the way
+   .stack and .prose own theirs, so a title and a description are plain
+   siblings instead of a wrapper carrying an inline --gap. What made that pair
+   read as detached is the UA paragraph margin: trimming only the outer edges
+   left it in place between them. Content keeps its own internal rhythm — a
+   list keeps its bullets, a .prose child keeps its flow.
+   The slots are excluded because they are anatomy, not content: an
+   admonition's title bar has to stay flush against its body. The list follows
+   the anatomy, so it grows with it. */
+.alert > :not(:where(.alert-icon, .close, .alert-title, .alert-body)) {
+  margin-block: 0;
+}
+
+.alert
+  > :not(:where(.alert-icon, .close, .alert-title, .alert-body))
+  + :not(:where(.alert-icon, .close, .alert-title, .alert-body)) {
+  margin-block-start: var(--space-10);
+}
+
+/* why: the UA indent (40px) set a list's bullets in a column of their own,
+   detached from the title above it. The bullets start on the text column's
+   edge instead, the way an error summary reads. */
+.alert > :where(ul, ol) {
+  padding-inline-start: 1.25em;
+}
+
+/* Alerts are soft by default. The recipe writes local defaults rather than
+   --ui-* so an explicit shared treatment always wins without exclusions. The
+   fill is the translucent soft tint (see badge.css), with no rim unless a
+   theme sets --soft-border-mix. */
+@supports (color: color-mix(in oklch, red, white)) {
+  .alert {
+    /* @sync soft-tint */
+    --alert-default-bg: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-bg-mix)),
+      transparent
+    );
+    --alert-default-border: color-mix(
+      in oklab,
+      var(--intent, var(--neutral)) calc(100% - var(--soft-border-mix, 100%)),
+      transparent
+    );
+    /* @sync soft-tint */
+    /* @sync soft-ink */
+    --alert-default-fg: var(
+      --intent-soft-fg,
+      color-mix(in oklab, var(--text), var(--intent, var(--text)) var(--soft-fg-mix))
+    );
+    /* @sync soft-ink */
+  }
+}
+
+/* Soft is the alert's own default: an explicit .soft must not swap the tint
+   for the shared opaque .soft recipe, so it defers to the default. */
+.alert.soft {
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+}
+
+/* Decorative leading icon — use .alert-icon on the icon element. display and
+   vertical-align are the no-:has() layout (Degraded tier: the icon sits inline
+   before the text); the grid anatomy below replaces them. */
+.alert > .alert-icon {
+  display: inline-block;
+  inline-size: var(--alert-icon-size);
+  block-size: var(--alert-icon-size);
+  font-size: var(--alert-icon-size);
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+/* Close (components/close.css) — compact, and at reduced opacity so it stays
+   secondary inside an already-colored alert. Standard alerts place it as a
+   direct trailing child; admonitions place it inside .alert-title (see
+   below). The sizes are declared on the alert so an author can still set
+   them on the alert or on the button. */
+.alert {
+  --close-size: 1.75rem;
+  --close-icon-size: 0.875rem;
+}
+
+.alert > .close,
+.alert > .alert-title > .close {
+  opacity: 0.65;
+}
+
+@media (hover: hover) {
+  .alert > .close:hover,
+  .alert > .alert-title > .close:hover {
+    opacity: 1;
+  }
+}
+
+/* Grid anatomy — activated by a leading icon, a trailing dismiss button, or
+   both. Icon and dismiss are pinned to the outer columns; anything else (the
+   message content) flows into the remaining text column. Without :has(), the
+   grid rules drop together and the alert keeps ordinary block flow. */
+.alert:has(> .alert-icon, > .close) {
+  display: grid;
+  /* No grid-template-columns: the icon and close branches below always set
+     it, since one of them is what matched. */
+  align-items: var(--items-align, start);
+  /* why: a stretched alert (equal-height grid row) spread its extra height
+     between the content rows, opening a gap under the title. */
+  align-content: start;
+  column-gap: var(--space-30);
+}
+
+.alert:has(> .alert-icon) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* why span 2, not 1 / -1: the rows are implicit, so -1 is line 1 and the
+   icon sat in the title row alone — any icon taller than one line inflated
+   that row and pushed the body down. Spanning the title and body rows lets
+   its height spread over both; only an icon taller than both together still
+   splits its excess between them. Spanning is also why the icon cannot ride
+   the text baseline (align-self: baseline): a baseline group over both
+   rows would let a tall icon set the row's baseline, inflating row 1 and
+   pushing the title down — the regression alert-anatomy.test.js guards. */
+.alert:has(> .alert-icon) > .alert-icon {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: inline-grid;
+  place-items: center;
+  /* The line box's centre is not the cap-height centre: cap/ex cannot derive
+     an optical correction from it. Keep glyph corrections explicit.
+     --alert-font-size must stay in rem or px because em resolves against
+     the icon's own size here. The nudge also accommodates a theme tile whose
+     padding and border grow the icon box (neo-brutalist). */
+  margin-block-start: calc(
+    (var(--alert-line-height) * var(--alert-font-size) - var(--alert-icon-size)) /
+    2 +
+    var(--alert-icon-nudge, 0px)
+  );
+}
+
+.alert:has(> .alert-icon) > :not(.alert-icon, .close) {
+  grid-column: 2;
+}
+
+.alert:has(> .close) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.alert:has(> .alert-icon):has(> .close) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.alert:has(> .close) > .close {
+  grid-column: -2 / -1;
+  grid-row: 1;
+  /* why: the button is taller than the line, so top-aligned it sat 2px below
+     the title centre, opposite an icon centred on it, and grew row 1, pushing
+     the body down. Equal negative margins centre it on the first line box and
+     let it overflow into the padding instead; the hit area is unchanged. */
+  margin-block: calc((var(--alert-line-height) * var(--alert-font-size) - var(--close-size)) / 2);
+}
+/* Links */
+.alert :where(a:not(.btn)) {
+  color: inherit;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Forced colors: no override needed. The always-on border gets a forced
+   readable color, and text on a Highlight surface would trigger Chromium's
+   Canvas backplate (unreadable) — so .solid intentionally falls back to the
+   default look. */
+
+/* Callout — leading-edge flag treatment. It owns the border geometry only, so
+   the surface and the ink stay with the alert's own intent and shared
+   treatment: bare is the soft panel, .surface the page surface, .solid a
+   filled one, and .outline has no fill and no other side. Thickness and color
+   follow the --alert-border-inline-start-* hooks. */
+.alert.callout {
+  border: 0;
+  border-inline-start: var(--alert-border-inline-start-width, 4px) solid
+    var(--alert-border-inline-start-color, var(--intent, var(--neutral)));
+  /* why: a thick flag under the large radius curves into a crescent. The
+     leading corners take the small radius so the flag stays a straight bar. */
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+}
+
+/* Admonition — structured static box with a tinted title bar and a body
+   that rests on the page surface. Not collapsible — use .accordion inside
+   the body if the content needs to be expandable. The title bar is what a
+   shared treatment paints (.solid fills it, .surface/.outline clear it): the
+   root's fill never shows behind the opaque title and body, and the title ink
+   already follows --ui-fg, so a bar left on the soft tint is unreadable. */
+.alert.admonition {
+  padding: 0;
+  display: block;
+  overflow: clip;
+  border-color: var(--intent, var(--border));
+}
+
+.alert.admonition > .alert-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-20);
+  padding-block: var(--alert-pad-block);
+  padding-inline: var(--alert-pad-inline);
+  font-weight: var(--font-weight-semibold);
+  border-start-start-radius: calc(var(--alert-radius, var(--radius-lg)) - var(--border-width));
+  border-start-end-radius: calc(var(--alert-radius, var(--radius-lg)) - var(--border-width));
+}
+
+/* Translate preserves the title bar's flex geometry when nudging a glyph. */
+.alert.admonition > .alert-title > .alert-icon {
+  translate: 0 var(--alert-icon-nudge, 0px);
+}
+
+/* Close inside an admonition title bar rides the inline end. */
+.alert.admonition > .alert-title > .close {
+  margin-inline-start: auto;
+}
+
+@supports (color: color-mix(in oklch, red, white)) {
+  .alert.admonition > .alert-title {
+    background: var(
+      --ui-bg,
+      color-mix(in oklab, var(--surface) var(--soft-bg-mix), var(--intent, var(--neutral)))
+    );
+  }
+}
+
+@supports not (color: color-mix(in oklch, red, white)) {
+  .alert.admonition > .alert-title {
+    background: var(--ui-bg, var(--intent, var(--neutral)));
+    color: var(--ui-fg, var(--intent-fg, var(--neutral-fg)));
+  }
+}
+
+.alert.admonition > .alert-body {
+  padding-block: var(--alert-pad-block);
+  padding-inline: var(--alert-pad-inline);
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Solid: the filled title bar already carries the intent, so the frame moves
+   to the body and stays neutral. The root border goes because a transparent
+   one would show the root's intent fill around the body. */
+.alert.admonition.solid {
+  border: 0;
+}
+
+.alert.admonition.solid > .alert-body {
+  border: var(--border-width) solid var(--border);
+  border-block-start: 0;
+  border-end-start-radius: var(--alert-radius, var(--radius-lg));
+  border-end-end-radius: var(--alert-radius, var(--radius-lg));
+}
+
+/* Forced colors drop the title fill, so the bar would lose its edge: the
+   frame returns to the root as one uniform system-colored border. */
+@media (forced-colors: active) {
+  .alert.admonition.solid {
+    border: var(--border-width) solid CanvasText;
+  }
+
+  .alert.admonition.solid > .alert-body {
+    border: 0;
+  }
+}
+
+.alert.admonition > .alert-body > :first-child {
+  margin-block-start: 0;
+}
+
+.alert.admonition > .alert-body > :last-child {
+  margin-block-end: 0;
+}
+@media print {
+  .alert {
+    border: var(--border-width) solid CanvasText;
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,31 @@
+/*
+ * Scrollspy — behavior hook for navigation that marks the active section
+ * while the page scrolls.
+ *
+ * Docs: docs/pages/enhancements/scrollspy.md
+ *
+ * Does not add visual styles by itself. scrollspy.js watches
+ * <nav class="scrollspy">
+ * containing <a href="#section"> links and toggles aria-current="location" on
+ * the link whose target is in view. Pair with .nav-list and .nav-link, or style
+ * [aria-current="location"] yourself.
+ *
+ * Progressive enhancement: on browsers that support :target-current,
+ * this file enables the native target group and marks the active link.
+ *
+ * Falls back gracefully: links still work when :target-current is unavailable
+ * and when the JavaScript enhancer is not loaded at all.
+ */
+
+@supports selector(.scrollspy a:target-current) {
+  /* Native and JS activation lines can select different links. Once JS has
+     a current location, it owns the state and the native group must yield. */
+  .scrollspy:not(:has([aria-current="location"])) {
+    scroll-target-group: auto;
+  }
+
+  .scrollspy:not(:has([aria-current="location"])) a:target-current {
+    color: var(--text);
+    font-weight: var(--font-weight-medium);
+  }
+}

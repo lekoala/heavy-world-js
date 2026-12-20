@@ -1,0 +1,236 @@
+/*
+ * Flyout — floating panel for actions and links.
+ *
+ * Docs: docs/pages/enhancements/flyout.md
+ *
+ * JavaScript promotes the panel to the top layer and chooses viewport or
+ * document coordinates from its anchor. It also owns state (.is-open), focus,
+ * and keyboard behavior. CSS owns the surfaced panel appearance, item styles,
+ * and animation.
+ *
+ * Runtime marker (managed by surface.js): .is-open marks an open flyout.
+ * --surface-anchor-width is set by surface.js while an open flyout is positioned.
+ *
+ * Modifier: .scrollable keeps a header and footer in view while the one body
+ * region between them scrolls.
+ *
+ * Public hooks:
+ * --flyout-inline-size
+ * --flyout-max-inline-size
+ * --flyout-pad
+ *
+ * Internal:
+ * --menu-item-size (derived from --control-size for menu rows)
+ * --flyout-focus-bleed (focus reserve of the .scrollable body)
+ * --available-height (measured by the positioner)
+ * --surface-anchor-width (measured by surface.js)
+ */
+
+.flyout-trigger {
+  position: relative;
+  display: inline-block;
+}
+
+/* Stretch: for a flyout trigger that must span its container — e.g. the
+   last row of a full-width sidebar nav list. Stretches both the
+   positioning wrapper and its trigger control. Named for the effect
+   (stretch to fill), not the display value, to avoid reading like a
+   generic display-block utility. The trigger is matched by aria-controls,
+   the runtime's own wiring: aria-haspopup="menu" follows role="menu" only, so
+   a trigger for a panel holding a field (an account menu with a theme select)
+   carries none and stayed content-sized. */
+.flyout-trigger.stretch {
+  display: block;
+  inline-size: 100%;
+}
+
+.flyout-trigger.stretch > [aria-controls] {
+  inline-size: 100%;
+}
+
+.flyout {
+  --menu-item-size: var(--control-size);
+  z-index: var(--z-menu);
+  /* No-JS fallback: below the trigger inside the relative .flyout-trigger.
+     surface.js replaces this with the anchor's coupled position/coordinate
+     mode; this only covers a flyout revealed without the runtime. */
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-10));
+  inset-inline-start: 0;
+  /* Anatomy, not a default to replace: `flyout grid-3` (mega menu) takes its
+     columns from the grid preset and keeps this tight gap, because each
+     section pads itself — the visible gutter is section padding + gap. */
+  display: grid;
+  gap: var(--space-10);
+  inline-size: var(--flyout-inline-size, max-content);
+  min-inline-size: min(
+    var(--surface-anchor-width, 0px),
+    min(var(--flyout-max-inline-size, 20rem), calc(var(--viewport-inline) - var(--space-60)))
+  );
+  max-inline-size: min(
+    var(--flyout-max-inline-size, 20rem),
+    calc(var(--viewport-inline) - var(--space-60))
+  );
+  max-block-size: min(
+    24rem,
+    var(--available-height, calc(var(--viewport-block) - var(--space-60)))
+  );
+  overflow: auto;
+  margin: 0;
+  /* Tight by default for action menus, whose items carry their own padding.
+     Rich panels (forms, pickers) opt into dialog air per instance. */
+  padding: var(--flyout-pad, var(--space-10));
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-popout);
+  list-style: none;
+  opacity: 1;
+  /* Flyouts fade in and out; scaling around the center would detach the
+     anchored edge from its trigger on wide panels. */
+  transition: opacity var(--duration-fast) ease;
+}
+
+/* A popover enters the top layer with UA geometry that conflicts with anchored
+   positioning. surface.js sets popover="manual" on every surface it manages,
+   so this is the transport's own geometry rather than an opt-in. Kept scoped to
+   Actual surfaces so bare [popover] elements retain their platform
+   presentation. */
+.flyout[popover] {
+  position: fixed;
+  inset: auto;
+  /* why: the UA's height: fit-content made Safari 18 size this grid to its
+     max-block-size and spread the spare room between menu rows. */
+  block-size: auto;
+}
+
+/* A presentation class may own its *visible* display type, but must not
+   override the platform's hidden state. The UA closes a popover with
+   display: none, and an author declaration beats the UA origin whatever the
+   specificity — so .flyout's own display: grid would leave a closed popover
+   painted at its static position. The opacity is the exit target: with nothing
+   to animate, the overlay/display allow-discrete transition below would hold a
+   fully opaque panel in the top layer and then snap it away. */
+.flyout[popover]:not(:popover-open) {
+  display: none;
+  opacity: 0;
+}
+
+/* Both lifecycles in one rule: .is-open for a surface.js panel, :popover-open
+   for one an author drives natively with popovertarget. */
+.flyout:is(.is-open, :popover-open) {
+  inset: auto;
+}
+
+/* @starting-style is above the floor (Safari 17.5), so where it is missing the
+   entry simply has no animated origin and the panel appears at full opacity. */
+@starting-style {
+  .flyout:is(.is-open, :popover-open) {
+    opacity: 0;
+  }
+}
+
+.flyout[hidden] {
+  display: none;
+  opacity: 0;
+}
+
+/* display keeps the exit transition alive for the [hidden] path; overlay does
+   the same for the native popover path, where hidePopover() would otherwise
+   drop the panel out of the top layer on the first frame and let a parent
+   overflow or a dialog clip the fade. An engine that cannot transition either
+   property ignores it and the exit is instant. */
+@supports (transition-behavior: allow-discrete) {
+  .flyout {
+    transition:
+      opacity var(--duration-fast) ease,
+      overlay var(--duration-fast) allow-discrete,
+      display var(--duration-fast) allow-discrete;
+  }
+}
+
+.flyout > li {
+  margin: 0;
+}
+
+.flyout > :where(section, footer) {
+  min-inline-size: 0;
+  padding: var(--space-20);
+}
+
+.flyout > section > :where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.flyout > section > ul {
+  display: grid;
+  gap: var(--space-10);
+  margin: var(--space-10) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flyout > section > ul > li {
+  margin: 0;
+}
+
+/* .scrollable: the .modal.scrollable contract on a panel with a header, one
+   body and a footer — the header and footer keep their size and the body
+   absorbs the overflow, so an Apply row stays in view however long the list
+   or however little room the positioner leaves. Opt-in, because a menu or a
+   multi-section nav panel has no single body to scroll. :where() keeps the
+   display at .flyout's weight, so [hidden] and the closed popover still win
+   whatever the source order. */
+.flyout:where(.scrollable) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.flyout.scrollable > :is(header, footer) {
+  flex: none;
+}
+
+.flyout.scrollable > :not(:is(header, footer)) {
+  /* Declared here, not as a :root alias: an inherited alias arrives already
+     computed, so a --focus-ring-width override on the panel would not reach
+     it. */
+  --flyout-focus-bleed: calc(var(--focus-outline-offset) + var(--focus-ring-width));
+
+  flex: 1 1 auto;
+  min-block-size: 0;
+  /* Keep focus paint inside the clip without moving the content: the reserve
+     reaches into the panel gap and padding, both --space-10 by default. */
+  margin: calc(var(--flyout-focus-bleed) * -1);
+  padding: var(--flyout-focus-bleed);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Vertical dividers — .menu-separator (menu.css) is the canonical way to
+   separate menu items. Flyout panels that are not menus use auto grid gap
+   declared on .flyout itself. */
+
+/* Context-menu long press competes with the native touch gestures: Android
+   starts a text selection and iOS shows its callout under the opening menu.
+   Touch-primary devices only, so mouse users keep selecting card text. */
+@media (pointer: coarse) {
+  [data-context-menu-long-press]:not(
+    [data-context-menu-long-press="false"],
+    [data-context-menu-long-press="none"]
+  ) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* why: an inherited user-select: none blocks typing in fields on iOS. */
+  [data-context-menu-long-press] :is(input, textarea, [contenteditable]) {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}

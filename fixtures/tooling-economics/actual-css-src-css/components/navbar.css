@@ -1,0 +1,308 @@
+/*
+ * Navbar — top-level navigation bar.
+ *
+ * Docs: docs/pages/components/navbar.md
+ *
+ * .navbar is a horizontal bar; .navbar-brand is the brand link; the inline
+ * links are a .cluster using .nav-link items. .nav-list is the vertical nav
+ * list shared with .drawer, fed by the shared --gap token. .nav-list.rail is
+ * the table-of-contents form: one rail, the current link a band on it, and a
+ * focus outline that lands on the same band.
+ *
+ * Public hooks:
+ * --nav-current-bg (fallback-only: current-link fill)
+ * --nav-current-fg (fallback-only: current-link ink)
+ * --nav-list-icon-size (fallback-only: leading icon width the nested rail centres on)
+ * --nav-list-rail-color (fallback-only: transparent hides the rail, alignment kept)
+ *
+ * Internal:
+ * --gap (local value for the shared gap token)
+ * --nav-list-rail-inset (half the icon on each side of the nested rail)
+ * --nav-list-rail-width (.rail band width, tied to --focus-ring-width)
+ */
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity.
+   The intent tokens are reset alongside --ui-*: the shared variants
+   (.soft/.solid/.outline/.surface) read --intent / --intent-fg / --intent-soft-fg
+   when they paint this surface, so an ancestor intent would otherwise leak
+   through a variant that has no local intent class. */
+:where(.navbar) {
+  --intent: initial;
+  --intent-fg: initial;
+  --intent-soft-fg: initial;
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+}
+
+.navbar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding-block: var(--space-30);
+  padding-inline: var(--space-40);
+  border: var(--border-width) solid var(--ui-border, var(--border));
+  border-radius: var(--radius-lg);
+  background: var(--ui-bg, var(--surface-raised));
+  color: var(--ui-fg, var(--text));
+}
+
+.navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-20);
+  color: var(--ui-fg, var(--text));
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.navbar-brand:focus-visible {
+  border-radius: var(--radius-sm);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  /* Icon + label rows; a text-only link has one flex item and shows no gap. */
+  gap: var(--space-20);
+  min-block-size: var(--control-size-sm);
+  padding-block: 0;
+  padding-inline: var(--space-20);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ui-fg, var(--text-muted));
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* nav-link serves three contracts: plain page navigation (aria-current="page"),
+   scrollspy, which toggles aria-current="location" on the active link, and
+   section navigation (aria-current="true"): a link whose section holds the
+   current page without being it, as on .tab. Those three values are the
+   contract; any other, "false" included, is inert.
+   Selection never changes text metrics: the shared medium weight is kept.
+
+   The current link is neutral: full --text ink over a stronger tint of it,
+   against --text-muted at rest. That is a luminance step on both ink and
+   fill, so the state does not rest on hue. A brand-accent ink was measured
+   and dropped: on light presets the accent is already at 4.5:1 on the page,
+   so any fill strong enough to carry the state pushed it under. */
+.nav-link:hover {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+/* Current last, equal specificity to :hover (0,2,0): a hovered current link
+   keeps its current fill. */
+.nav-link:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
+  background: var(--nav-current-bg, var(--surface-subtle));
+  color: var(--nav-current-fg, var(--text));
+}
+
+/* Fills are a tint of the link's own ink, like the .btn.ghost hover, so they
+   read on light and dark bars alike, including a bar with its own
+   --ui-bg/--ui-fg. Not --ui-hover-bg: that is the bar's own hover and can
+   equal its fill. Current is a step above hover (8% vs 5%), so the current
+   link stays apart while another is hovered. Both stay paler than the ghost
+   button: a nav row is wide, and at 18% a full-width current row read as a
+   pressed button. The fill only seconds the ink step, so it needs no 3:1 of
+   its own. The baseline above keeps a light chip where color-mix is
+   missing. */
+@supports (color: color-mix(in oklch, red, white)) {
+  .nav-link:hover {
+    background: color-mix(in oklch, currentColor 5%, transparent);
+    color: var(--ui-fg, var(--text));
+  }
+
+  .nav-link:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
+    background: var(--nav-current-bg, color-mix(in oklch, currentColor 8%, transparent));
+    color: var(--nav-current-fg, var(--ui-fg, var(--text)));
+  }
+}
+
+/* Nav list — a vertical navigation list. Used by .drawer for stacked links.
+   Links fill each row so the whole line is an interactive target; the
+   horizontal .cluster links keep their intrinsic size. */
+/* A vertical nav reads as one list, not a stack of separate buttons: each row
+   is already a control-height target, so the rows sit a hair apart. The grid
+   is the component's own layout; for a horizontal row use .cluster instead. */
+.nav-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  --gap: var(--space-10);
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-list > li {
+  margin: 0;
+}
+
+/* The positioning context lives on every row link, so becoming current never
+   moves an app-positioned decoration (or the forced-colors trait below) to a
+   new containing block. */
+.nav-list .nav-link {
+  position: relative;
+  inline-size: 100%;
+}
+
+/* Collapsible group: <details> in a row, <summary class="nav-link"> as its
+   label, a nested .nav-list as its links. The summary takes the link's row,
+   hover and focus; display: inline-flex already drops the list-item marker,
+   the WebKit pseudo is Safari's own. */
+.nav-list summary.nav-link {
+  list-style: none;
+}
+
+.nav-list summary.nav-link::-webkit-details-marker {
+  display: none;
+}
+
+/* The open state is the native [open], so the chevron needs no script. */
+.nav-list summary.nav-link::after {
+  content: "";
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-chevron) center / contain no-repeat;
+  mask: var(--icon-chevron) center / contain no-repeat;
+  transition: transform var(--duration);
+}
+
+.nav-list details[open] > summary.nav-link::after {
+  transform: rotate(180deg);
+}
+
+/* A nested list hangs from a rail under the centre of the parent's leading
+   icon, and its labels start under the parent's label. The two halves of the
+   icon split around the rail, which balances because .nav-link's gap and
+   inline padding are the same step. --nav-list-icon-size is the icon's width,
+   fallback-only: a base declaration on .nav-list would reset an override at
+   every level. */
+.nav-list .nav-list {
+  margin-block-start: var(--gap);
+  --nav-list-rail-inset: calc((var(--nav-list-icon-size, 1em) - var(--border-width)) / 2);
+  margin-inline-start: calc(var(--space-20) + var(--nav-list-rail-inset));
+  padding-inline-start: var(--nav-list-rail-inset);
+  border-inline-start: var(--border-width) solid var(--nav-list-rail-color, var(--border));
+}
+
+/* Rail: one band, three independent states. The rail, the current band and
+   the focus line share one width, and every row link reaches under the rail,
+   so the inset focus outline lands its leading edge on the band: focus on the
+   current link continues its band into a frame, focus elsewhere draws its
+   own segment, and the current band stays while focus moves. The width
+   follows --focus-ring-width, prefers-contrast step included, which is what
+   keeps the joint exact. Current is ink plus band, no fill, and the weight
+   stays constant like every .nav-link. */
+.nav-list.rail {
+  --gap: 0;
+  --nav-list-rail-width: var(--focus-ring-width);
+  border-inline-start: var(--nav-list-rail-width) solid var(--nav-list-rail-color, var(--border));
+}
+
+/* A nested list joins the outer rail instead of hanging its own: its links
+   reach the same band and indent one step further. Deeper levels share that
+   indent. */
+.nav-list.rail .nav-list {
+  --gap: 0;
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+}
+
+.nav-list.rail .nav-link {
+  margin-inline-start: calc(-1 * var(--nav-list-rail-width));
+  inline-size: calc(100% + var(--nav-list-rail-width));
+  padding-inline-start: calc(var(--space-30) + var(--nav-list-rail-width));
+  border-radius: 0;
+}
+
+.nav-list.rail .nav-list .nav-link {
+  padding-inline-start: calc(var(--space-30) * 2 + var(--nav-list-rail-width));
+}
+
+.nav-list.rail
+  .nav-link:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
+  background: var(--nav-current-bg, transparent);
+}
+
+/* The band marks aria-current, and :target-current while native scrollspy
+   (scrollspy.css) leads, before the script sets aria-current. :is() is a
+   forgiving list: an engine without :has() or :target-current drops that
+   branch, not the rule. The link stays the subject, so the band is its slot. */
+.nav-list.rail
+  .nav-link:is(
+    [aria-current="page"],
+    [aria-current="location"],
+    [aria-current="true"],
+    .nav-list.rail:not(:has([aria-current="location"])) :target-current
+  )::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-start: var(--nav-list-rail-width) solid var(--focus);
+}
+
+/* Inset, so the leading edge covers the band instead of standing beside it,
+   and a scrollport (a sticky TOC) never clips the ring. */
+.nav-list.rail .nav-link:focus-visible {
+  outline-offset: calc(var(--focus-ring-width) * -1);
+}
+
+/* Forced colors drops the fill and maps both inks to LinkText, so the current
+   link would be indistinguishable: it gets a shape instead. A vertical row
+   takes an inline-start trait, centered in the link's inline padding with
+   rounded ends; a horizontal link an underline. */
+@media (forced-colors: active) {
+  .nav-link:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .nav-list .nav-link:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
+    text-decoration: none;
+  }
+
+  /* The chevron is a mask over a fill that forced colors would remap to
+     Canvas, as in accordion.css. */
+  .nav-list summary.nav-link::after {
+    background-color: CanvasText;
+  }
+
+  .nav-list
+    .nav-link:is([aria-current="page"], [aria-current="location"], [aria-current="true"])::before {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-20);
+    inset-inline-start: calc((var(--space-20) - 2px) / 2);
+    border-inline-start: 2px solid currentColor;
+    border-radius: var(--radius-full);
+  }
+
+  /* On a rail the trait is the band itself (its position outranks the trait
+     above). Forced colors paint the rail and the band in the same CanvasText,
+     so the band differs by shape, not by a repainted color: it grows inward
+     past the rail, into the link's inline padding. */
+  .nav-list.rail
+    .nav-link:is(
+      [aria-current="page"],
+      [aria-current="location"],
+      [aria-current="true"],
+      .nav-list.rail:not(:has([aria-current="location"])) :target-current
+    )::before {
+    border-inline-start-width: calc(var(--nav-list-rail-width) * 2.5);
+    border-radius: 0;
+  }
+}

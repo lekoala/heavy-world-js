@@ -1,0 +1,175 @@
+/*
+ * Switch controls for checkbox inputs with switch semantics.
+ *
+ * Docs: docs/pages/forms/switch.md
+ *
+ * The switch remains an input control, not a decorative toggle. Checked, hover,
+ * focus-visible, and disabled states stay clear.
+ *
+ * Public hooks:
+ * --switch-bg
+ * --switch-border
+ * --switch-knob
+ * --switch-width
+ * --switch-block-size
+ * --switch-knob-margin
+ * --switch-knob-size
+ * --switch-knob-inline-size
+ * --switch-travel
+ *
+ * The track is sized from --choice-control-size (tokens.css), not
+ * --control-size: a switch sits on a line of text next to a checkbox, so it
+ * follows the control typography rather than field density.
+ */
+/* Intent boundary — inherited intents do not tint this component.
+   Local intent classes still win because :where() has zero specificity. */
+:where(.switch) {
+  --intent: initial;
+  --intent-fg: initial;
+}
+
+.switch {
+  /* At rest the track itself is the 3:1 control edge (WCAG 1.4.11): a filled
+     --border-control pill. The track carries the state (neutral off, intent
+     on) and the knob stays one light part that only moves. Two alternatives
+     were measured and set aside: a --border-control ring over a --border
+     fill read as a circled control beside flat fields and buttons, and a
+     dark knob on a quiet track (the knob as the cue) turned the knob dark
+     when off and light when on, as if from two systems. The border takes the
+     fill, so every state stays one uniform shape; a disabled track keeps a
+     quiet --border edge, as a disabled check does. --switch-border is
+     fallback-only (see the border below), so a container can set it. */
+  --switch-bg: var(--border-control);
+  --switch-knob: var(--surface-raised);
+  --switch-block-size: calc(var(--choice-control-size) + 0.125em);
+  --switch-width: calc(var(--switch-block-size) * 1.8);
+  --switch-knob-margin: calc(var(--switch-block-size) * 0.1);
+
+  /* The knob is concentric in the track: --switch-block-size is a border-box
+     height, so the borders have to come out before the inset is applied on
+     both axes. Deriving from the outer height instead leaves the knob
+     --border-width closer to the rails than to the ends — a 1px error on a
+     ~1.6px inset, which reads as a knob squeezed against the track. */
+  --switch-knob-size: calc(
+    var(--switch-block-size) -
+    2 *
+    var(--border-width) -
+    2 *
+    var(--switch-knob-margin)
+  );
+  /* A wider knob is a capsule; the travel follows its width. */
+  --switch-knob-inline-size: var(--switch-knob-size);
+  --switch-travel: calc(
+    var(--switch-width) -
+    var(--switch-knob-inline-size) -
+    2 *
+    var(--border-width) -
+    2 *
+    var(--switch-knob-margin)
+  );
+
+  position: relative;
+  display: inline-grid;
+  inline-size: var(--switch-width);
+  block-size: var(--switch-block-size);
+  margin: 0;
+  border: var(--border-width) solid
+    var(--form-invalid-border, var(--switch-border, var(--switch-bg)));
+  border-radius: var(--radius-full);
+  background: var(--switch-bg);
+  /* A rail, recessed with the fields when a theme sets --shadow-inset. */
+  box-shadow: var(--shadow-inset, none);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+/* The knob keeps one color through the toggle: light in a light scheme (white
+   on the dark checked track), dark in a dark one, where the checked track turns
+   light and its --intent-fg knob dark. A light resting knob there flipped color
+   on every toggle. The dark resting knob is --surface-opaque, not
+   --surface-raised: --border-control is calibrated to 3:1 against that opaque
+   surface, so the knob holds the same 3:1 against the track in any theme that
+   keeps the contract (3.6:1 on the default palette; --surface-raised gave
+   1.47:1). light-dark() follows the switch's own color-scheme, so a theme
+   island resolves its branch. Without it the knob stays --surface-raised. */
+@supports (color: light-dark(red, blue)) {
+  .switch {
+    --switch-knob: light-dark(var(--surface-raised), var(--surface-opaque));
+  }
+}
+
+/* Never --shadow on the knob: it is a surface elevation (card, modal, drawer,
+   fab), and at this size its 12px blur reads as a smudge that spills past the
+   rail while carrying no state. A theme lifts it with the control-scale
+   --shadow-control; unset, the knob stays flat and the concentric inset
+   against the track is what makes it legible. */
+.switch::before {
+  content: "";
+  /* Out of flow like the checkbox mark, so the track carries no in-flow item
+     and the switch synthesizes its baseline from its own border box. A knob
+     laid out as a grid item makes the baseline the knob's bottom edge instead,
+     which is what .choice measures its cap-height offset from. The inset is
+     the same --switch-knob-margin on both axes: it resolves against the
+     padding box, so the border is already out of the way. */
+  position: absolute;
+  inset-block-start: var(--switch-knob-margin);
+  inset-inline-start: var(--switch-knob-margin);
+  inline-size: var(--switch-knob-inline-size);
+  block-size: var(--switch-knob-size);
+  border-radius: var(--radius-full);
+  background: var(--switch-knob);
+  box-shadow: var(--shadow-control, none);
+  transition:
+    inset-inline-start var(--duration),
+    background-color var(--duration);
+}
+
+/* Guard the custom property so older browsers keep the resting fill rather
+   than substituting an unsupported mix into both background and border. */
+@supports (color: color-mix(in oklab, black, white)) {
+  .switch:not(:checked):hover:not(:disabled) {
+    --switch-bg: color-mix(in oklab, var(--text) 15%, var(--border-control));
+  }
+}
+
+/* The checked track is a solid fill: it takes the theme finish. */
+.switch:checked {
+  --switch-bg: var(--intent, var(--state-selected));
+  --switch-knob: var(--intent-fg, var(--state-selected-fg));
+
+  background-image: var(--finish, none);
+}
+
+/* The knob travels on the logical inset, so it moves toward inline-end in
+   either direction with no RTL rule. */
+.switch:checked::before {
+  inset-inline-start: calc(var(--switch-knob-margin) + var(--switch-travel));
+}
+
+.switch:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus);
+  outline-offset: var(--focus-outline-offset);
+}
+
+/* why: without an edge a disabled track is --surface-subtle on --surface,
+   about 1.05:1, so the switch all but disappeared next to a disabled check
+   that keeps its --border frame. Disabled controls are exempt from 3:1; the
+   quiet edge only keeps the shape, the same way across choice controls. */
+.switch:disabled {
+  --switch-bg: var(--surface-subtle);
+  --switch-border: var(--border);
+  --switch-knob: var(--state-disabled);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  /* The host intentionally stays under UA control for platform contrast and
+     focus. The custom knob has no native edge, so this system-color border
+     keeps it distinct from the remapped track. If real HCM testing ever needs
+     an opt-out, scope it to ::before—never to the interactive input host. */
+  .switch::before {
+    border: var(--border-width) solid ButtonText;
+  }
+}

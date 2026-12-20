@@ -1,0 +1,304 @@
+/*
+ * Extra utility helpers — explicit property/value names beside the curated
+ * shortcuts of base.css. Both are imported by utilities/index.css and are
+ * equally public (docs/design-notes/naming.md § Utilities).
+ * They are escape hatches for layout nudges, not a full atomic scale.
+ *
+ * Core principle:
+ * - .compact / .spacious provide inherited rhythm through --gap and
+ *   --density-space.
+ * - utilities consume the current context instead of defining their own -sm/-lg scale.
+ * - optional utilities extend core utilities, they do not re-express them.
+ * - follow verbose .{property}-{value} naming.
+ */
+
+/* Display */
+.display-block {
+  display: block;
+}
+
+.display-inline {
+  display: inline;
+}
+
+.display-inline-block {
+  display: inline-block;
+}
+
+.display-flex {
+  display: flex;
+}
+
+.display-inline-flex {
+  display: inline-flex;
+}
+
+.display-grid {
+  display: grid;
+}
+
+/* Position */
+.position-relative {
+  position: relative;
+}
+
+.position-absolute {
+  position: absolute;
+}
+
+.position-fixed {
+  position: fixed;
+}
+
+.position-sticky {
+  position: sticky;
+}
+
+/* Sizing */
+.inline-size-full {
+  inline-size: 100%;
+}
+
+.block-size-full {
+  block-size: 100%;
+}
+
+.min-inline-size-0 {
+  min-inline-size: 0;
+}
+
+.min-block-size-0 {
+  min-block-size: 0;
+}
+
+.max-inline-size-none {
+  max-inline-size: none;
+}
+
+/* Flex / alignment */
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-nowrap {
+  flex-wrap: nowrap;
+}
+
+/* The property is written directly, so the utility works on any flex row, not
+   only a .cluster. Utilities load last, so the direct declaration beats
+   .cluster at equal specificity. */
+.justify-content-start {
+  justify-content: flex-start;
+}
+
+.justify-content-center {
+  justify-content: center;
+}
+
+.justify-content-end {
+  justify-content: flex-end;
+}
+
+.justify-content-space-between {
+  justify-content: space-between;
+}
+
+.align-self-start {
+  align-self: start;
+}
+
+.align-self-center {
+  align-self: center;
+}
+
+.align-self-end {
+  align-self: end;
+}
+
+/* Spacing */
+.padding-context {
+  padding: var(--density-space);
+}
+
+.margin-inline-auto {
+  margin-inline: auto;
+}
+
+.margin-inline-start-auto {
+  margin-inline-start: auto;
+}
+
+.margin-inline-end-auto {
+  margin-inline-end: auto;
+}
+
+.margin-block-start-auto {
+  margin-block-start: auto;
+}
+
+.margin-block-end-auto {
+  margin-block-end: auto;
+}
+
+/* Consume the inherited --gap rhythm on an arbitrary layout container.
+   Setting --gap alone only defines the custom property; it has no visual
+   effect unless the element already uses gap: var(--gap) (as .stack,
+   .cluster, .grid, etc. do). */
+.gap-context {
+  gap: var(--gap);
+}
+
+.row-gap-context {
+  row-gap: var(--gap);
+}
+
+.column-gap-context {
+  column-gap: var(--gap);
+}
+
+/* Overflow */
+.overflow-hidden {
+  overflow: hidden;
+}
+
+.overflow-clip {
+  overflow: clip;
+}
+
+.overflow-x-auto {
+  overflow-x: auto;
+}
+
+.overflow-y-auto {
+  overflow-y: auto;
+}
+
+/* Text. .text-wrap is the counterpart of base's .text-nowrap: it restores
+   wrapping inside a component that sets nowrap (.badge). */
+.text-wrap {
+  white-space: normal;
+}
+
+.text-break {
+  overflow-wrap: break-word;
+}
+
+.text-uppercase {
+  text-transform: uppercase;
+}
+
+.text-lowercase {
+  text-transform: lowercase;
+}
+
+.text-capitalize {
+  text-transform: capitalize;
+}
+
+.font-weight-normal {
+  font-weight: var(--font-weight-normal);
+}
+
+.font-weight-medium {
+  font-weight: var(--font-weight-medium);
+}
+
+.font-weight-semibold {
+  font-weight: var(--font-weight-semibold);
+}
+
+.font-weight-bold {
+  font-weight: var(--font-weight-bold);
+}
+
+/* Radius */
+.radius-sm-context {
+  border-radius: var(--radius-sm);
+}
+
+.radius-context {
+  border-radius: var(--radius);
+}
+
+.radius-lg-context {
+  border-radius: var(--radius-lg);
+}
+
+/* Border */
+.border-context {
+  border: var(--border-width) solid var(--border);
+}
+
+.border-block-start {
+  border-block-start: var(--border-width) solid var(--border);
+}
+
+.border-block-end {
+  border-block-end: var(--border-width) solid var(--border);
+}
+
+.border-inline-start {
+  border-inline-start: var(--border-width) solid var(--border);
+}
+
+.border-inline-end {
+  border-inline-end: var(--border-width) solid var(--border);
+}
+
+/* Surface. These are semantic surfaces, not arbitrary paint: each owns its
+   matching ink and rebinds --heading to that ink, so it stays readable when it
+   recreates a light surface inside a context that installed a dark one
+   (e.g. a --surface-solid band). Intent ink is not inherited through a surface utility; use
+   .intent-color for that. */
+.background-surface {
+  --heading: currentColor;
+
+  background: var(--surface);
+  color: var(--text);
+}
+
+.background-raised {
+  --heading: currentColor;
+
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.background-subtle {
+  --heading: currentColor;
+
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+/* Shadow */
+.shadow-context {
+  box-shadow: var(--shadow);
+}
+
+.shadow-popout-context {
+  box-shadow: var(--shadow-popout);
+}
+
+/* Interaction */
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.pointer-events-none {
+  pointer-events: none;
+}
+
+.user-select-none {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Visibility */
+.display-none {
+  display: none;
+}
+
+.visibility-hidden {
+  visibility: hidden;
+}

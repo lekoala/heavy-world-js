@@ -1,0 +1,164 @@
+/*
+ * Primary application navigation. The component owns the navigation surface
+ * and item states; app-layout owns whether that surface is a bottom bar or
+ * labelled side navigation.
+ *
+ * Docs: docs/pages/components/app-navigation.md
+ *
+ * Tiles are direct-child links and buttons (a "More" button opening a drawer,
+ * a disabled destination). A direct-child header and footer, at most one each,
+ * belong to the side presentation only (app-layout.css); the bottom bar has
+ * room for destinations alone.
+ *
+ * Public hooks:
+ * --app-nav-size
+ * --app-nav-gap
+ * --app-nav-icon-size
+ * --app-nav-current-bg (fallback-only: current fill, icon pill or side row)
+ * --app-nav-current-fg (fallback-only: ink on that fill)
+ *
+ * Internal:
+ * --app-nav-fill (state fill, read by the icon pill or the whole tile)
+ * --app-nav-ink (state ink on that fill)
+ */
+:where(.app-nav) {
+  --intent: initial;
+  --intent-fg: initial;
+  --intent-soft-fg: initial;
+  --ui-bg: initial;
+  --ui-fg: initial;
+  --ui-border: initial;
+}
+
+.app-nav {
+  --app-nav-size: 4rem;
+  --app-nav-gap: var(--space-10);
+  --app-nav-icon-size: 1.5rem;
+
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--app-nav-gap);
+  min-block-size: calc(var(--app-nav-size) + env(safe-area-inset-bottom));
+  padding-block: var(--space-10) max(var(--space-10), env(safe-area-inset-bottom));
+  padding-inline: var(--space-10);
+  border-block-start: var(--border-width) solid var(--ui-border, var(--border));
+  background: var(--ui-bg, var(--surface));
+  color: var(--ui-fg, var(--text-muted));
+}
+
+.app-nav > :is(header, footer) {
+  display: none;
+}
+
+.app-nav > :is(a, button) {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-10);
+  min-inline-size: 0;
+  min-block-size: var(--control-size-lg);
+  padding-inline: var(--space-10);
+  border-radius: var(--radius);
+  color: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  /* A rounded tile: opt out of the bare-link tap flash from base.css. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-nav > button {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.app-nav > button:disabled {
+  cursor: not-allowed;
+  opacity: var(--disabled-opacity);
+}
+
+/* The fill hugs what it marks. Under a caption, a tile is mostly empty space,
+   so its state paints a pill around the icon, not the tile: a full-tile fill
+   read as a segmented control. States only set --app-nav-fill and
+   --app-nav-ink; the presentation decides what reads them (the labelled side
+   navigation paints the whole row, app-layout.css). Every icon carries the
+   pill's geometry, so becoming current never moves it. */
+.app-nav > :is(a, button) > :where(svg, img, [aria-hidden="true"]) {
+  box-sizing: content-box;
+  inline-size: var(--app-nav-icon-size);
+  block-size: var(--app-nav-icon-size);
+  padding: var(--space-10) var(--space-40);
+  border-radius: var(--radius-full);
+  background: var(--app-nav-fill, transparent);
+  color: var(--app-nav-ink, currentColor);
+  font-size: var(--app-nav-icon-size);
+  line-height: 1;
+}
+
+/* A tile without an icon has nothing else to carry its state. Without :has()
+   it shows the label color alone, and forced colors keep their frame. */
+.app-nav > :is(a, button):not(:has(> :where(svg, img, [aria-hidden="true"]))) {
+  background: var(--app-nav-fill, transparent);
+}
+
+/* :where() keeps hover below the current tile, as when tiles were links only:
+   :is(button:enabled) would raise hover over a[aria-current] and repaint it. */
+.app-nav > :where(a, button:enabled):hover {
+  --app-nav-fill: var(--surface-subtle);
+
+  color: var(--text);
+}
+
+/* Same contextual hover as .nav-link (navbar.css): a tint of the tile's ink
+   reads on any --ui-* bar; the baseline keeps a legible light chip. */
+@supports (color: color-mix(in oklch, red, white)) {
+  .app-nav > :where(a, button:enabled):hover {
+    --app-nav-fill: color-mix(in oklch, currentColor 10%, transparent);
+
+    color: var(--ui-fg, var(--text));
+  }
+}
+
+/* Selection never changes text metrics: the shared medium weight is kept. The
+   label sits on the bar, not on the fill, so it takes the bar's full ink; the
+   selected ink goes to what the fill paints. The forced-colors cue is a
+   transparent border on a ::before overlay of the tile, not on the tile: an
+   element border shrinks the content box, and the side layout starts its
+   content at the inline edge, so the icon and label shifted by --border-width
+   when a tile became current. The overlay costs no layout, yet forced colors
+   still turn its transparent border into a system-color frame once the fill
+   flattens to the bar's own Canvas. No forced-colors repaint: a Highlight fill
+   put HighlightText on Chromium's Canvas backplate, which hid the label. The
+   positioning context is on every link so it does not move when one becomes
+   current or an application places its own decoration. A pale
+   --app-nav-current-bg must still stand out from the nav surface: its
+   contrast is the theme's to keep. */
+.app-nav > a[aria-current="page"] {
+  --app-nav-fill: var(--app-nav-current-bg, var(--state-selected));
+  --app-nav-ink: var(--app-nav-current-fg, var(--state-selected-fg));
+
+  color: var(--ui-fg, var(--text));
+}
+
+.app-nav > a[aria-current="page"]:not(:has(> :where(svg, img, [aria-hidden="true"]))) {
+  color: var(--app-nav-ink);
+}
+
+.app-nav > a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--border-width) solid transparent;
+  border-radius: inherit;
+}
