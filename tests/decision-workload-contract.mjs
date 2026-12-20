@@ -197,6 +197,7 @@ async function main() {
     'items[0].quantity must be an integer from 1 through 100',
     'items[0].unitPriceCents must be an integer from 0 through 10000000',
   ]);
+  assert.match(invalidHtml, /<textarea name="itemsText" rows="4" required>bad, 0, -1<\/textarea>/);
 
   const created = await agent.postForm('/orders', orderFields('ORD-000101', { csrf: agent.csrf }));
   assert.equal(created.status, 303);

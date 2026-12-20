@@ -62,6 +62,7 @@ function normalizeNumericInputs(body: unknown): void {
 export function createDecisionApp(dbPath: string): DecisionApp {
   const store = new OrderStore(dbPath);
   const sessions = new SessionStore();
+  const formItemsText = new WeakMap<Request, string>();
   const app = new Elysia({ strictPath: true }).derive(({ request }) => ({
     session: sessionFor(request) as SessionRecord,
   }));
@@ -117,7 +118,7 @@ export function createDecisionApp(dbPath: string): DecisionApp {
         reference: recordString(value, 'reference'),
         customerName: recordString(value, 'customerName'),
         customerEmail: recordString(value, 'customerEmail'),
-        itemsText: recordString(value, 'itemsText'),
+        itemsText: formItemsText.get(request) ?? recordString(value, 'itemsText'),
       }), 422);
     }
     if (error instanceof StoreError) {
@@ -185,7 +186,9 @@ export function createDecisionApp(dbPath: string): DecisionApp {
       }
       const input = body as Record<string, unknown>;
       if (!isJsonMutation(request)) {
-        input.items = parseRawItemsText(typeof input.itemsText === 'string' ? input.itemsText : '');
+        const itemsText = typeof input.itemsText === 'string' ? input.itemsText : '';
+        formItemsText.set(request, itemsText);
+        input.items = parseRawItemsText(itemsText);
       }
       const normalized = normalizeOrderCandidate(input);
       input.reference = normalized.reference;
